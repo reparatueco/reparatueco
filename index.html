@@ -404,6 +404,17 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .pord-sintec{font-size:11.5px;font-weight:700;color:#fdba74;background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.4);border-radius:20px;padding:2px 8px;}
 .pord-pago{font-size:12.5px;color:#fcd34d;}.pord-pago b{color:#fde68a;}.pord-pago.ok{color:#4ade80;font-weight:700;}
 .pord-aviso{font-size:12px;font-weight:700;color:#86efac;}
+.home-busca{display:flex;align-items:center;gap:10px;background:#111827;border:2px solid rgba(56,189,248,.35);border-radius:16px;padding:12px 14px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s;}
+.home-busca:focus-within{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.15);}
+.home-busca input{flex:1;min-width:0;background:none!important;border:none!important;outline:none;color:#e2e8f0!important;font-family:var(--sans);font-size:16px;padding:0!important;}
+.home-busca input::-webkit-search-cancel-button{display:none;}
+#home-busca-x{display:none;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:12px;}
+#home-busca-res{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px;}
+@media(min-width:1000px){#home-busca-res{grid-template-columns:1fr 1fr;}#home-busca-res>.hb-msg,#home-busca-res>.hb-cnt{grid-column:1/-1;}}
+.hb-msg{font-size:13px;color:#94a3b8;padding:6px 4px;}
+.hb-cnt{font-size:12px;font-weight:700;color:#94a3b8;}
+.hb-foto{width:clamp(90px,26%,120px);}
+.hb-est{font-size:11px;font-weight:700;border:1px solid;border-radius:20px;padding:2px 8px;}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -536,6 +547,14 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
           <span class="home-pill">⚡ Movilidad eléctrica</span>
         </div>
       </div>
+
+      <!-- Buscador de órdenes -->
+      <div class="home-busca">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="home-busca-input" placeholder="Buscar orden: nombre, número o teléfono" autocomplete="off" oninput="buscarOrdenHome(this.value)">
+        <button type="button" id="home-busca-x" onclick="const i=document.getElementById('home-busca-input');i.value='';buscarOrdenHome('');i.focus();" aria-label="Borrar">✕</button>
+      </div>
+      <div id="home-busca-res"></div>
 
       <!-- Stats rápidas -->
       <div id="home-stats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;"></div>
@@ -3982,6 +4001,60 @@ async function cargarSaldosPanel(ordenes) {
       el.classList.toggle('ok', falta <= 0);
     });
   } catch(e) {}
+}
+
+// ===== Buscador de órdenes en Inicio: busca en TODAS las órdenes (también entregadas) =====
+let _buscaHomeTimer = null, _buscaHomeSeq = 0;
+function buscarOrdenHome(q) {
+  const res = document.getElementById('home-busca-res'), x = document.getElementById('home-busca-x');
+  if(x) x.style.display = q ? 'block' : 'none';
+  clearTimeout(_buscaHomeTimer);
+  const t = (q||'').trim();
+  if(t.length < 2) { if(res) res.innerHTML = t ? '<div class="hb-msg">Escribe al menos 2 letras o números…</div>' : ''; return; }
+  if(res) res.innerHTML = '<div class="hb-msg">Buscando…</div>';
+  _buscaHomeTimer = setTimeout(() => _buscarOrdenHome(t), 300);
+}
+async function _buscarOrdenHome(t) {
+  const miSeq = ++_buscaHomeSeq;
+  const res = document.getElementById('home-busca-res'); if(!res) return;
+  const limpio = t.replace(/[(),*%]/g, ' ').trim();
+  const digitos = limpio.replace(/\D/g, '');
+  // En el nombre, las vocales valen con o sin tilde ("maria" encuentra "María"): búsqueda con patrón (imatch)
+  const V = {a:'[aá]',e:'[eé]',i:'[ií]',o:'[oó]',u:'[uúü]',n:'[nñ]'};
+  const patron = limpio.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.^$|?+\[\]{}\\]/g,'')
+    .split('').map(ch => V[ch] || ch).join('');
+  const conds = ['nombre.imatch.' + patron, 'id.ilike.*' + limpio + '*'];
+  if(digitos.length >= 3) { conds.push('tel.ilike.*' + digitos + '*'); conds.push('id.ilike.*' + digitos + '*'); }
+  const url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,marca,referencia,color_vehiculo,tel,fotos_ingreso,fotos_proceso'
+    + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=fecha.desc&limit=30';
+  try {
+    const r = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const rows = await r.json();
+    if(miSeq !== _buscaHomeSeq) return;
+    if(!rows.length) { res.innerHTML = '<div class="hb-msg">No encontré órdenes con "' + t.replace(/</g,'&lt;') + '"</div>'; return; }
+    const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Lista ✓',entregada:'Entregada'};
+    const col = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa'};
+    let html = '<div class="hb-cnt">' + rows.length + (rows.length === 30 ? '+' : '') + ' resultado' + (rows.length !== 1 ? 's' : '') + '</div>';
+    rows.forEach(o => {
+      const c = col[o.estado] || '#94a3b8', foto = primeraFotoOrden(o);
+      const fecha = o.fecha ? new Date(o.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}) : '';
+      const veh = [o.marca, o.referencia].filter(Boolean).join(' ') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '');
+      html += `<div class="pord hb-item" style="--pc:${c}" onclick="abrirModalTecnico('${o.id}')">
+        <div class="pord-foto hb-foto">${foto ? `<img src="${foto}" loading="lazy" alt="Foto de ingreso">` : `<span class="pord-sinfoto">Sin foto</span>`}</div>
+        <div class="pord-info">
+          <div class="pord-top"><span class="pord-id">${o.id}</span><span class="hb-est" style="color:${c};border-color:${c}">${lbl[o.estado]||o.estado}</span></div>
+          <div class="pord-nombre">${o.nombre||''}</div>
+          <div class="pord-serv">${o.servicio||''}</div>
+          ${veh.trim() ? `<div class="pord-veh">${veh}</div>` : ''}
+          <div class="pord-veh">📅 ${fecha}${o.tecnico ? ' · 👤 ' + o.tecnico : ''}</div>
+        </div>
+      </div>`;
+    });
+    res.innerHTML = html;
+  } catch(e) {
+    if(miSeq === _buscaHomeSeq) res.innerHTML = '<div class="hb-msg">No se pudo buscar. Revisa la conexión e intenta de nuevo.</div>';
+  }
 }
 
 async function marcarEntregada(ordenId) {
