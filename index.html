@@ -491,6 +491,52 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-guardado.error{color:#f87171}
 .om-cerrar{width:auto!important;padding:12px 22px!important;margin:0!important}
 @media(min-width:768px){.modal:has(.om){max-width:640px}.om-foto{width:130px}}
+.abg-resumen{background:linear-gradient(135deg,rgba(0,229,255,.1),rgba(0,230,118,.08));border:1.5px solid rgba(0,229,255,.3);border-radius:16px;padding:16px;margin-bottom:14px}
+.abg-tit{font-size:12px;font-weight:800;color:#67e8f9;text-transform:uppercase;letter-spacing:.6px}
+.abg-total{font-family:var(--mono);font-size:30px;font-weight:800;color:#f1f5f9;margin:4px 0}
+.abg-nota{font-size:12px;color:#94a3b8;margin-bottom:12px}
+.abg-partes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abg-partes>div{background:#0f172a;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.abg-partes span{font-size:11px;color:#94a3b8}.abg-partes b{font-family:var(--mono);font-size:16px;color:#4ade80}.abg-partes small{font-size:11px;color:#64748b}
+.abg-alerta{margin-top:10px;background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.35);color:#fbbf24;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
+.abg-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.abg-tabs button{flex:1;min-width:100px;background:#111827;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 10px;color:#cbd5e1;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
+.abg-tabs button.act{border-color:#00e5ff;color:#67e8f9;background:rgba(0,229,255,.1)}
+.abg-sec{font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
+.abg-vacio{font-size:13px;color:#64748b;background:#0f172a;border:1px dashed rgba(255,255,255,.1);border-radius:12px;padding:14px;text-align:center;margin-bottom:8px}
+.abg-card{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:10px}
+.abg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.abg-num{font-family:var(--mono);font-size:13px;font-weight:800;color:#67e8f9}
+.abg-est{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:rgba(148,163,184,.15);color:#cbd5e1}
+.abg-est.est-pedido{background:rgba(255,179,0,.14);color:#fbbf24}.abg-est.est-llego{background:rgba(0,229,255,.14);color:#67e8f9}
+.abg-est.est-avisado{background:rgba(129,140,248,.16);color:#a5b4fc}.abg-est.est-entregado{background:rgba(0,230,118,.14);color:#4ade80}
+.abg-dias{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:700}.abg-dias.viejo{color:#fbbf24}
+.abg-nombre{font-size:16px;font-weight:800;color:#f1f5f9}
+.abg-prod{font-size:13px;color:#94a3b8;margin:2px 0 10px}
+.abg-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.abg-nums>div{background:#0f172a;border-radius:8px;padding:8px;text-align:center}
+.abg-nums small{display:block;font-size:10px;color:#64748b;margin-bottom:2px}.abg-nums b{font-family:var(--mono);font-size:13px;color:#e2e8f0}
+.abg-nums b.v{color:#4ade80}.abg-nums b.a{color:#fbbf24}
+.abg-pasos{display:flex;gap:6px;margin-top:10px}
+.abg-pasos button{flex:1;background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 4px;color:#94a3b8;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
+.abg-pasos button.act{border-color:#00e5ff;color:#67e8f9;background:rgba(0,229,255,.08)}
+.abg-acc{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;margin-top:8px}
+.abg-acc button,.abg-acc2 button{background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 6px;color:#e2e8f0;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
+.abg-acc button.wa{color:#4ade80;border-color:rgba(37,211,102,.35)}
+.abg-acc button.abg-go{background:linear-gradient(135deg,#00e676,#00e5ff);color:#022c22!important;border:none}
+.abg-acc2{display:flex;gap:6px;margin-top:6px}.abg-acc2 button{flex:1;font-size:11px;color:#94a3b8;padding:7px 6px}
+.abg-pie{font-size:12px;color:#64748b;margin-top:8px}
+.abg-ov{position:fixed;inset:0;background:rgba(2,6,23,.7);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.abg-box{background:#111827;border:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px 30px;max-height:88vh;overflow-y:auto}
+@media(min-width:768px){.abg-ov{align-items:center}.abg-box{border-radius:18px}}
+.abg-box-tit{font-size:17px;font-weight:800;color:#f1f5f9;margin-bottom:12px}
+.abg-box-info{background:#0f172a;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#cbd5e1}
+.abg-box-nota{font-size:12px;color:#94a3b8;margin:4px 0 12px}
+.abg-box .field input,.abg-box .field select{width:100%;background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#e2e8f0;font-family:var(--sans);font-size:14px;padding:9px 10px;outline:none}
+.abg-cuenta{background:#0f172a;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.abg-cuenta>div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cbd5e1;padding:4px 0}
+.abg-cuenta b{font-family:var(--mono)}.abg-cuenta .v{color:#4ade80}
+.abg-cuenta .big{font-size:16px;font-weight:800;color:#f1f5f9;border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:8px}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -960,7 +1006,7 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
       <div class="filter-tabs" id="caja-tabs" style="margin-bottom:14px;">
         <div class="filter-tab active" onclick="cambiarTabCaja('venta',this)" id="ctab-venta">Ventas</div>
         <div class="filter-tab" onclick="cambiarTabCaja('caja',this)" id="ctab-caja">Caja del dia</div>
-        <div class="filter-tab" onclick="cambiarTabCaja('abonos',this)" id="ctab-abonos">Abonos</div>
+        <div class="filter-tab" onclick="cambiarTabCaja('abonos',this)" id="ctab-abonos">Abonos y encargos</div>
         <div class="filter-tab" onclick="cambiarTabCaja('historial_caja',this)" id="ctab-historial_caja">Historial</div>
         <div class="filter-tab" onclick="cambiarTabCaja('nomina',this)" id="ctab-nomina">Nómina</div>
       </div>
@@ -4500,9 +4546,10 @@ async function _finalizarEntregaInterno(ordenId, ventaId, total, overlay) {
       headers:{...H,'Content-Type':'application/json','Prefer':'return=representation'},
       body: JSON.stringify({
         items: itemsFinal,
-        subtotal: totalFinal,
-        total: totalFinal,
-        metodo_pago: metodoPagoEntrega,
+        // Valor completo: los abonos guardados de la orden pasan hoy a ser ingreso. En pago_* va solo lo cobrado hoy.
+        subtotal: Math.max(valorTotalOrden, totalFinal),
+        total: Math.max(valorTotalOrden, totalFinal),
+        metodo_pago: (totalFinal > 0 ? metodoPagoEntrega : 'abonos'),
         cliente_nombre: oData.nombre || '',
         cliente_tel: oData.tel || '',
         orden_id: ordenId,
@@ -4527,7 +4574,7 @@ async function _finalizarEntregaInterno(ordenId, ventaId, total, overlay) {
     if(!rOrd || !rOrd.ok) showToast('⚠ El pago quedó guardado, pero la orden no cambió a entregada. Márcala a mano.');
 
     overlay.remove();
-    imprimirReciboCaja(venta || {items:itemsFinal, total:totalFinal, metodo_pago:metodoPagoEntrega, ...pagos});
+    imprimirReciboCaja(venta || {items:itemsFinal, total:Math.max(valorTotalOrden, totalFinal), metodo_pago:metodoPagoEntrega, tipo:'servicio_entregado', fecha:new Date().toISOString(), ...pagos});
     actualizarBadge();
     renderPanel();
     showToast('✅ Entrega completada y recibo generado');
@@ -5342,6 +5389,8 @@ function imprimirReciboCaja(venta) {
   <div class="row"><span>${i.cantidad}x ${i.nombre}</span><span>$${(i.precio_unitario*i.cantidad).toLocaleString('es-CO')}</span></div>`).join('')}
   <div class="line"></div>
   <div class="row total"><span>TOTAL</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
+  ${abonoAplicadoVenta(venta)>0?`<div class="row"><span>Abonos anteriores</span><span>-$${abonoAplicadoVenta(venta).toLocaleString('es-CO')}</span></div>
+  <div class="row bold"><span>PAGADO HOY</span><span>$${pagadoVenta(venta).toLocaleString('es-CO')}</span></div>`:''}
   <div class="line"></div>
   <div class="bold" style="margin-bottom:4px;">FORMA DE PAGO</div>
   ${metodosStr.map(m=>`<div>${m}</div>`).join('')}
@@ -5667,7 +5716,8 @@ async function renderCajaDelDia(el) {
     const ordenes = todasOrdenes;
     const desdeMs = new Date(inicioDia).getTime();
 
-    const totVentas = ventas.reduce((s,v)=>{ const t = Number(v.total||0); if(t>0) return s+t; return s+Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0); },0);
+    const totVentas = ventas.reduce((s,v)=>s+cobradoVenta(v),0);
+    const totAplicados = ventas.reduce((s,v)=>s+abonoAplicadoVenta(v),0);
     const totServicios = 0; // Servicios excluidos de caja
     const totIngresos = movCaja.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+Number(m.valor||0),0);
     const totGastos = movCaja.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.valor||0),0);
@@ -5711,6 +5761,12 @@ async function renderCajaDelDia(el) {
       html += '<div style="background:#fffbeb;border:1px solid rgba(217,119,6,0.3);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px;">';
       html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>📋 Abonos del turno ('+abonosTurno.length+')</span><span style="font-family:var(--mono);">$'+totAb.toLocaleString('es-CO')+'</span></div>';
       html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;">En efectivo: $'+totAbEf.toLocaleString('es-CO')+' — se guardan aparte, no están en el total del turno.</div>';
+      html += '</div>';
+    }
+    if(totAplicados > 0) {
+      html += '<div style="background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.3);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;">';
+      html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>🔄 Abonos que hoy se volvieron ingreso</span><span style="font-family:var(--mono);">$'+totAplicados.toLocaleString('es-CO')+'</span></div>';
+      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;">Ya estaban guardados; no entran al cajón hoy. Ingreso real del turno: $'+(totalCaja+totAplicados).toLocaleString('es-CO')+'</div>';
       html += '</div>';
     }
 
@@ -6472,7 +6528,8 @@ async function cierreCajaTurno() {
 
   showToast('Ventas del turno: '+ventas.length);
 
-  const totVentas = ventas.reduce((s,v)=>{ const t = Number(v.total||0); if(t>0) return s+t; return s+Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0); },0);
+  const totVentas = ventas.reduce((s,v)=>s+cobradoVenta(v),0);
+  const totAbonosAplicados = ventas.reduce((s,v)=>s+abonoAplicadoVenta(v),0);
   const totServicios = ordenes.reduce((s,o)=>s+Number(o.presupuesto||0)+(o.repuestos||[]).reduce((r,rep)=>r+Number(rep.precio||0),0),0);
   const totIngresos = movs.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+Number(m.valor||0),0);
   const totGastos = movs.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.valor||0),0);
@@ -6492,14 +6549,15 @@ async function cierreCajaTurno() {
     porMetodo.tarjeta += Number(v.pago_tarjeta||0);
   });
 
-  const totVentasMostrador = ventas.filter(v=>!v.orden_id).reduce((s,v)=>{ const t=Number(v.total||0); if(t>0) return s+t; return s+Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0); },0);
-  const totVentasServicios = ventas.filter(v=>v.orden_id).reduce((s,v)=>{ const t=Number(v.total||0); if(t>0) return s+t; return s+Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0); },0);
+  const totVentasMostrador = ventas.filter(v=>!v.orden_id).reduce((s,v)=>s+cobradoVenta(v),0);
+  const totVentasServicios = ventas.filter(v=>v.orden_id).reduce((s,v)=>s+cobradoVenta(v),0);
 
   const resumen = {
     desde: desdeStrCO, hasta: hastaStrCO, fecha_dia: fechaDiaStr,
     ventas: ventas.length, tot_ventas: totVentas,
     tot_ventas_mostrador: totVentasMostrador, tot_ventas_servicios: totVentasServicios,
     tot_abonos: totAbonos, num_abonos: abonos.length,
+    tot_abonos_aplicados: totAbonosAplicados,
     servicios: ordenes.length, tot_servicios: 0,
     tot_ingresos: totIngresos, tot_gastos: totGastos,
     efectivo_ventas: totEfectivoVentas,
@@ -6681,6 +6739,11 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
     abonosD.forEach(function(a){ html2 += '<div class="sub row"><span>• '+(a.cliente||'Cliente')+'</span><span>$'+Number(a.valor||0).toLocaleString('es-CO')+'</span></div>'; });
     html2 += '<div class="sub" style="font-size:10px;color:#666;">⚠ Dinero en custodia — no disponible aún</div>';
   }
+  var totAplic = Number(r.tot_abonos_aplicados||0);
+  if(totAplic > 0) {
+    html2 += '<div class="row"><span>🔄 Abonos que hoy pasaron a ingreso</span><span>$'+totAplic.toLocaleString('es-CO')+'</span></div>';
+    html2 += '<div class="sub">Ya estaban guardados; no entran al cajón hoy.</div>';
+  }
   if(totIng>0) html2 += '<div class="row"><span>💰 Otros ingresos</span><span>$'+totIng.toLocaleString('es-CO')+'</span></div>';
   html2 += '<div class="dash"></div>';
   // Gastos
@@ -6702,6 +6765,7 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   html2 += '<div class="line"></div>';
   var totalSinAbonos = totNeto; // el total neto no incluye abonos
   html2 += '<div class="total-box"><div>TOTAL NETO DEL TURNO</div><div class="big">$'+totNeto.toLocaleString('es-CO')+'</div>';
+  if(totAplic > 0) html2 += '<div style="font-size:11px;margin-top:4px;">Ingreso real con abonos aplicados: $'+(totNeto+totAplic).toLocaleString('es-CO')+'</div>';
   if(totAbonos>0) html2 += '<div style="font-size:11px;margin-top:4px;">Ventas+Servicios: $'+totalSinAbonos.toLocaleString('es-CO')+'<br>Abonos (custodiar): $'+totAbonos.toLocaleString('es-CO')+'</div>';
   html2 += '</div>';
   html2 += '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
@@ -6878,185 +6942,347 @@ async function reimprimir(id) {
 }
 
 // ===== ABONOS =====
-async function renderAbonos(el) {
-  const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.desc&select=*', {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const abonos = await resp.json();
+// ===== Ventas: lo que entra hoy al cajón y los abonos que pasan a ingreso =====
+// Desde este cambio, al entregar una orden o un encargo la venta guarda el VALOR COMPLETO en total,
+// y en pago_* solo lo que se cobró ese día. La diferencia son abonos guardados que ese día se vuelven ingreso.
+const ABONOS_A_INGRESO_DESDE = Date.parse('2026-12-05T00:00:00Z');
+function pagadoVenta(v) { return Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0); }
+function abonoAplicadoVenta(v) {
+  if(!v || (v.tipo!=='venta' && v.tipo!=='servicio_entregado')) return 0;
+  if(!v.fecha || Date.parse(v.fecha) < ABONOS_A_INGRESO_DESDE) return 0;
+  return Math.max(0, Number(v.total||0) - pagadoVenta(v));
+}
+function cobradoVenta(v) { const t = Number(v.total||0); return t > 0 ? t - abonoAplicadoVenta(v) : pagadoVenta(v); }
 
-  // Group by cliente (cc)
-  const porCliente = {};
+// ===== ABONOS GUARDADOS Y ENCARGOS =====
+// Los abonos NO son ingreso del día: quedan "guardados" hasta que se entrega el encargo o la orden.
+// Ese día se registra UNA venta por el valor completo; lo que ya estaba abonado pasa a ser ingreso.
+// Encargo = fila de caja tipo 'encargo' (valor 0) con concepto JSON {num, nombre, cc, tel, producto, total, estado, creado}.
+// Abono de encargo = fila de caja tipo 'abono' con concepto JSON {encargo:num, nombre, cc, tel, producto, total}.
+const ESTADOS_ENC = [{v:'pedido',l:'Pedido'},{v:'llego',l:'Llegó'},{v:'avisado',l:'Avisado'},{v:'entregado',l:'Entregado'}];
+let _encLista = [], _encOrdenes = [], _abVista = 'activos', _encOcupado = false;
+function _jsonSeguro(t){ try { const x = JSON.parse(t||'{}'); return (x && typeof x === 'object') ? x : {nombre:String(t||'')}; } catch(e){ return {nombre:String(t||'')}; } }
+function _claveLegado(d){ return String(d.cc || d.nombre || '').trim(); }
+function _diasDesde(f){ return f ? Math.floor((Date.now() - new Date(f).getTime())/86400000) : 0; }
+function _pesos(n){ return '$'+Number(n||0).toLocaleString('es-CO'); }
+function _escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function cargarEncargos() {
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+  const [ra, re, ro] = await Promise.all([
+    fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {headers:H}),
+    fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.encargo&order=fecha.asc&select=*', {headers:H}),
+    fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono_orden&order=fecha.asc&select=*', {headers:H})
+  ]);
+  if(!ra.ok || !re.ok || !ro.ok) throw new Error('Sin conexión');
+  const abonos = await ra.json(), filas = await re.json(), abOrd = await ro.json();
+  const porNum = {}, legadoANum = {};
+  filas.forEach(f => {
+    const d = _jsonSeguro(f.concepto); if(!d.num) return;
+    porNum[d.num] = {num:d.num, filaId:f.id, datos:d, abonos:[], estado:d.estado||'pedido', creado:d.creado||f.fecha};
+    if(d.legado) legadoANum[d.legado] = d.num;
+  });
+  const legados = {};
   abonos.forEach(a => {
-    let datos = {};
-    try { datos = JSON.parse(a.concepto); } catch(e) { datos = {nombre:a.concepto}; }
-    const key = datos.cc || datos.nombre || a.id;
-    if(!porCliente[key]) porCliente[key] = {datos, abonos:[], total:datos.total||0};
-    porCliente[key].abonos.push({...a, datos});
+    const d = _jsonSeguro(a.concepto);
+    const num = d.encargo || legadoANum[_claveLegado(d)];
+    if(num && porNum[num]) { porNum[num].abonos.push({...a, datos:d}); return; }
+    const k = _claveLegado(d) || a.id;
+    if(!legados[k]) legados[k] = {num:null, legado:k, datos:d, abonos:[], estado:null, creado:a.fecha};
+    legados[k].abonos.push({...a, datos:d});
   });
+  _encLista = [...Object.values(porNum), ...Object.values(legados)].map(e => {
+    const abonado = e.abonos.reduce((s,x)=>s+Number(x.valor||0),0);
+    const total = Number(e.datos.total||0);
+    const primero = e.abonos.length ? e.abonos[0].fecha : e.creado;
+    const ultimo = e.abonos.length ? e.abonos[e.abonos.length-1].fecha : e.creado;
+    let estado = e.estado;
+    // Abonos de antes de este cambio (sin número): si ya están pagados y el último abono tiene más de 30 días, se asume que ya se entregaron.
+    if(!e.num) estado = (total > 0 && abonado >= total && _diasDesde(ultimo) > 30) ? 'anterior' : 'sin_estado';
+    return {...e, total, abonado, saldo:Math.max(0,total-abonado), estado, primero, ultimo, dias:_diasDesde(primero)};
+  }).sort((x,y) => new Date(y.ultimo) - new Date(x.ultimo));
 
-  const totalAbonos = abonos.reduce((s,a)=>s+Number(a.valor||0),0);
-
-  el.innerHTML = `
-  <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="abrirFormAbono()">+ Registrar abono</button>
-  
-  ${Object.keys(porCliente).length === 0 ? '<div class="empty"><div class="empty-icon">💳</div><div class="empty-text">Sin abonos registrados</div></div>' :
-  Object.entries(porCliente).map(([key, cliente]) => {
-    const totalAbonado = cliente.abonos.reduce((s,a)=>s+Number(a.valor||0),0);
-    const pendiente = Number(cliente.total||0) - totalAbonado;
-    const completo = pendiente <= 0;
-    return `
-    <div style="background:var(--bg2);border:1px solid ${completo?'rgba(0,230,118,0.3)':'var(--border)'};border-radius:14px;padding:14px;margin-bottom:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
-        <div>
-          <div style="font-size:15px;font-weight:700;">${cliente.datos.nombre||'Sin nombre'}</div>
-          <div style="font-size:11px;color:var(--text3);">CC: ${cliente.datos.cc||'—'} · Tel: ${cliente.datos.tel||'—'}</div>
-          <div style="font-size:12px;color:var(--text2);margin-top:2px;">${cliente.datos.producto||''}</div>
-        </div>
-        ${completo?'<span style="background:var(--green-dim);color:var(--green);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">✓ Pagado</span>':''}
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
-        <div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center;">
-          <div style="font-family:var(--mono);font-size:13px;font-weight:700;">$${Number(cliente.total||0).toLocaleString('es-CO')}</div>
-          <div style="font-size:10px;color:var(--text3);">Total</div>
-        </div>
-        <div style="background:var(--green-dim);border-radius:8px;padding:8px;text-align:center;">
-          <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green);">$${totalAbonado.toLocaleString('es-CO')}</div>
-          <div style="font-size:10px;color:var(--text3);">Abonado</div>
-        </div>
-        <div style="background:${completo?'var(--green-dim)':'rgba(255,179,0,0.1)'};border-radius:8px;padding:8px;text-align:center;">
-          <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:${completo?'var(--green)':'var(--amber)'};">$${Math.max(0,pendiente).toLocaleString('es-CO')}</div>
-          <div style="font-size:10px;color:var(--text3);">Pendiente</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        ${!completo?`<button onclick="abrirFormAbono('${key}')" style="flex:1;background:var(--green);color:#000;border:none;border-radius:8px;padding:8px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;">+ Abonar</button>`:''}
-        <button onclick="imprimirRecibosAbono('${key}')" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--sans);font-size:12px;color:var(--text2);cursor:pointer;">🖨️ Recibo</button>
-      </div>
-    </div>`;
-  }).join('')}`;
-}
-
-let abonoClienteKey = null;
-let abonosCache = {};
-
-async function abrirFormAbono(clienteKey) {
-  // Load existing if editing
-  let datosCliente = {};
-  let totalProducto = 0;
-  let totalAbonado = 0;
-
-  if(clienteKey) {
-    const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
+  // Órdenes que tienen abonos y todavía no se han entregado
+  const porOrden = {};
+  abOrd.forEach(a => { const d = _jsonSeguro(a.concepto); if(!d.orden_id) return; (porOrden[d.orden_id] = porOrden[d.orden_id] || []).push(a); });
+  const ids = Object.keys(porOrden);
+  _encOrdenes = [];
+  for(let i=0; i<ids.length; i+=80) {
+    const lote = ids.slice(i,i+80).map(x=>'"'+x.replace(/"/g,'')+'"').join(',');
+    const r = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,tel,estado,fecha,presupuesto,repuestos&estado=neq.entregada&id=in.('+encodeURIComponent(lote)+')', {headers:H});
+    if(r.ok) (await r.json()).forEach(o => {
+      const ab = porOrden[o.id];
+      const total = Number(o.presupuesto||0) + (o.repuestos||[]).filter(x=>!x._tipo).reduce((s,x)=>s+Number(x.precio||0),0);
+      const abonado = ab.reduce((s,x)=>s+Number(x.valor||0),0);
+      _encOrdenes.push({id:o.id, nombre:o.nombre, tel:o.tel, estado:o.estado, total, abonado, saldo:Math.max(0,total-abonado), primero:ab[0].fecha, dias:_diasDesde(ab[0].fecha)});
     });
-    const todos = await resp.json();
-    const del_cliente = todos.filter(a => {
-      try { const d = JSON.parse(a.concepto); return (d.cc||d.nombre) === clienteKey; } catch(e) { return false; }
-    });
-    if(del_cliente.length) {
-      try { datosCliente = JSON.parse(del_cliente[0].concepto); } catch(e) {}
-      totalProducto = datosCliente.total || 0;
-      totalAbonado = del_cliente.reduce((s,a)=>s+Number(a.valor||0),0);
-    }
   }
-
-  const pendiente = totalProducto - totalAbonado;
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.45);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:flex-end;justify-content:center;';
-  overlay.innerHTML = `
-  <div style="background:var(--bg2);border-top:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px 36px;max-height:85vh;overflow-y:auto;">
-    <div style="width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto 16px;"></div>
-    <div style="font-size:16px;font-weight:700;margin-bottom:16px;">${clienteKey ? 'Nuevo abono' : 'Registrar abono'}</div>
-    
-    ${clienteKey ? `
-    <div style="background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:14px;">
-      <div style="font-size:14px;font-weight:600;">${datosCliente.nombre||''}</div>
-      <div style="font-size:12px;color:var(--text2);">${datosCliente.producto||''}</div>
-      <div style="display:flex;gap:12px;margin-top:8px;font-size:12px;">
-        <span>Total: <strong style="font-family:var(--mono);">$${Number(totalProducto).toLocaleString('es-CO')}</strong></span>
-        <span>Abonado: <strong style="font-family:var(--mono);color:var(--green);">$${totalAbonado.toLocaleString('es-CO')}</strong></span>
-        <span>Pendiente: <strong style="font-family:var(--mono);color:var(--amber);">$${pendiente.toLocaleString('es-CO')}</strong></span>
-      </div>
-    </div>` : `
-    <div class="field"><label>Nombre del cliente</label><input type="text" id="ab-nombre" placeholder="Ej: Juan Carlos" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>
-    <div class="row2">
-      <div class="field"><label>Cédula</label><input type="text" id="ab-cc" placeholder="CC 112233" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>
-      <div class="field"><label>Teléfono</label><input type="tel" id="ab-tel" placeholder="3001234567" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>
-    </div>
-    <div class="field"><label>Producto / Servicio</label><input type="text" id="ab-producto" placeholder="Ej: Cargador 48V" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>
-    <div class="field"><label>Valor total del producto $</label><input type="number" id="ab-total" placeholder="200000" oninput="calcPendienteAbono()" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>`}
-    
-    <div class="field"><label>Valor del abono $</label><input type="number" id="ab-valor" placeholder="100000" oninput="calcPendienteAbono()" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>
-    <div id="ab-resumen" style="background:var(--bg3);border-radius:10px;padding:12px;margin-bottom:14px;display:none;">
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Total producto:</span><span id="ab-r-total" style="font-family:var(--mono);">$0</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Abono:</span><span id="ab-r-abono" style="font-family:var(--mono);color:var(--green);">$0</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>Saldo pendiente:</span><span id="ab-r-pendiente" style="font-family:var(--mono);color:var(--amber);">$0</span></div>
-    </div>
-    <button onclick="guardarAbono('${clienteKey||''}')" style="width:100%;background:var(--green);color:#000;border:none;border-radius:12px;padding:14px;font-family:var(--sans);font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;">Registrar abono e imprimir recibo</button>
-    <button onclick="this.closest('div[style*=fixed]').remove()" style="width:100%;background:none;border:1px solid var(--border);border-radius:12px;padding:10px;font-family:var(--sans);font-size:13px;color:var(--text2);cursor:pointer;">Cancelar</button>
-  </div>`;
-  document.body.appendChild(overlay);
-
-  // Store for calcPendienteAbono
-  window._abonoExistente = {totalProducto, totalAbonado, pendiente, clienteKey, datosCliente};
+  _encOrdenes.sort((x,y)=>y.dias-x.dias);
 }
 
-function calcPendienteAbono() {
-  const ex = window._abonoExistente || {};
-  const total = ex.clienteKey ? ex.totalProducto : Number(document.getElementById('ab-total')?.value||0);
-  const abonado = ex.clienteKey ? ex.totalAbonado : 0;
-  const nuevoAbono = Number(document.getElementById('ab-valor')?.value||0);
-  const pendiente = total - abonado - nuevoAbono;
-  const resDiv = document.getElementById('ab-resumen');
-  if(resDiv && (total > 0 || nuevoAbono > 0)) {
-    resDiv.style.display = '';
-    const rTotal = document.getElementById('ab-r-total');
-    const rAbono = document.getElementById('ab-r-abono');
-    const rPend = document.getElementById('ab-r-pendiente');
-    if(rTotal) rTotal.textContent = '$'+total.toLocaleString('es-CO');
-    if(rAbono) rAbono.textContent = '$'+nuevoAbono.toLocaleString('es-CO');
-    if(rPend) { rPend.textContent = '$'+Math.max(0,pendiente).toLocaleString('es-CO'); rPend.style.color = pendiente<=0?'var(--green)':'var(--amber)'; }
-  }
-}
+async function renderAbonos(el) {
+  el = el || document.getElementById('caja-contenido');
+  if(!el) return;
+  try { await cargarEncargos(); }
+  catch(e) { el.innerHTML = '<div class="empty"><div class="empty-text">No se pudieron cargar los abonos. Revisa el internet e intenta de nuevo.</div></div>'; return; }
+  const activos = _encLista.filter(e => e.estado !== 'entregado' && e.estado !== 'anterior');
+  const guardEnc = activos.reduce((s,e)=>s+e.abonado,0);
+  const guardOrd = _encOrdenes.reduce((s,o)=>s+o.abonado,0);
+  const viejos = activos.filter(e=>e.dias>30).length + _encOrdenes.filter(o=>o.dias>30).length;
+  const puedeCobrar = usuarioActual && (usuarioActual.rol==='admin' || usuarioActual.rol==='recepcion');
 
-async function guardarAbono(clienteKey) {
-  const ex = window._abonoExistente || {};
-  const valor = Number(document.getElementById('ab-valor')?.value||0);
-  if(!valor) { showToast('Ingresa el valor del abono'); return; }
+  let h = '<div class="abg-resumen">';
+  h += '<div class="abg-tit">Plata de clientes guardada</div>';
+  h += '<div class="abg-total">'+_pesos(guardEnc+guardOrd)+'</div>';
+  h += '<div class="abg-nota">No cuenta como ingreso del día. Se vuelve ingreso cuando se entrega y se paga todo.</div>';
+  h += '<div class="abg-partes"><div><span>Encargos de repuestos</span><b>'+_pesos(guardEnc)+'</b><small>'+activos.length+' activos</small></div><div><span>Órdenes de taller</span><b>'+_pesos(guardOrd)+'</b><small>'+_encOrdenes.length+' con abono</small></div></div>';
+  if(viejos) h += '<div class="abg-alerta">⚠️ '+viejos+(viejos===1?' abono lleva':' abonos llevan')+' más de 30 días guardado'+(viejos===1?'':'s')+'</div>';
+  h += '</div>';
+  if(puedeCobrar) h += '<button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="abrirFormEncargo()">+ Nuevo encargo con abono</button>';
 
-  let datos;
-  if(clienteKey) {
-    datos = ex.datosCliente;
+  const nEnt = _encLista.filter(e=>e.estado==='entregado').length, nAnt = _encLista.filter(e=>e.estado==='anterior').length;
+  h += '<div class="abg-tabs">';
+  [['activos','Activos ('+(activos.length+_encOrdenes.length)+')'],['entregados','Entregados ('+nEnt+')'],['anteriores','Anteriores ('+nAnt+')']].forEach(([k,l]) => {
+    h += '<button class="'+(_abVista===k?'act':'')+'" onclick="_abVista=\''+k+'\';renderAbonos()">'+l+'</button>';
+  });
+  h += '</div>';
+
+  if(_abVista === 'activos') {
+    h += '<div class="abg-sec">Encargos de repuestos</div>';
+    h += activos.length ? activos.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">No hay encargos con abono pendientes.</div>';
+    h += '<div class="abg-sec">Órdenes de taller con abono</div>';
+    h += _encOrdenes.length ? _encOrdenes.map(o => {
+      return '<div class="abg-card" onclick="abrirModalTecnico(\''+o.id+'\')" style="cursor:pointer;">'+
+        '<div class="abg-top"><span class="abg-num">'+o.id+'</span>'+(estadoBadge(o.estado)||'')+'<span class="abg-dias'+(o.dias>30?' viejo':'')+'">'+(o.dias>30?'⚠️ ':'')+o.dias+' días</span></div>'+
+        '<div class="abg-nombre">'+_escH(o.nombre)+'</div>'+
+        '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(o.saldo)+'</b></div></div>'+
+        '<div class="abg-pie">Se vuelve ingreso cuando se entregue la orden. Toca para abrirla.</div></div>';
+    }).join('') : '<div class="abg-vacio">No hay órdenes abiertas con abonos.</div>';
   } else {
-    const nombre = document.getElementById('ab-nombre')?.value.trim();
-    const cc = document.getElementById('ab-cc')?.value.trim();
-    const tel = document.getElementById('ab-tel')?.value.trim();
-    const producto = document.getElementById('ab-producto')?.value.trim();
-    const total = Number(document.getElementById('ab-total')?.value||0);
-    if(!nombre) { showToast('Ingresa el nombre del cliente'); return; }
-    datos = {nombre, cc, tel, producto, total};
+    const lista = _encLista.filter(e => e.estado === (_abVista==='entregados' ? 'entregado' : 'anterior'));
+    if(_abVista==='anteriores') h += '<div class="abg-vacio" style="text-align:left;">Abonos registrados antes de este cambio que ya estaban pagados completos hace más de 30 días. Se asume que ya se entregaron y no cuentan como plata guardada.</div>';
+    h += lista.length ? lista.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">Nada por aquí.</div>';
   }
+  el.innerHTML = h;
+}
 
-  const totalProducto = datos.total || ex.totalProducto || 0;
-  const totalAbonado = (ex.totalAbonado||0) + valor;
-  const pendiente = totalProducto - totalAbonado;
+function tarjetaEncargo(e, puedeCobrar) {
+  const i = _encLista.indexOf(e);
+  const d = e.datos;
+  const activo = e.estado !== 'entregado' && e.estado !== 'anterior';
+  const lbl = e.estado==='sin_estado' ? 'Sin estado' : e.estado==='anterior' ? 'Anterior' : (ESTADOS_ENC.find(x=>x.v===e.estado)||{}).l || e.estado;
+  let h = '<div class="abg-card">';
+  h += '<div class="abg-top"><span class="abg-num">'+(e.num||'Sin número')+'</span><span class="abg-est est-'+e.estado+'">'+lbl+'</span>';
+  if(activo) h += '<span class="abg-dias'+(e.dias>30?' viejo':'')+'">'+(e.dias>30?'⚠️ ':'')+e.dias+' días</span>';
+  h += '</div>';
+  h += '<div class="abg-nombre">'+_escH(d.nombre||'Sin nombre')+'</div>';
+  h += '<div class="abg-prod">'+_escH(d.producto||'')+(d.tel?' · '+_escH(d.tel):'')+'</div>';
+  h += '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(e.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(e.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(e.saldo)+'</b></div></div>';
+  if(activo && puedeCobrar) {
+    h += '<div class="abg-pasos">';
+    ESTADOS_ENC.slice(0,3).forEach(st => { h += '<button class="'+(e.estado===st.v?'act':'')+'" onclick="cambiarEstadoEncargo('+i+',\''+st.v+'\')">'+st.l+'</button>'; });
+    h += '</div>';
+    h += '<div class="abg-acc">';
+    h += '<button onclick="abrirFormEncargo('+i+')">+ Abono</button>';
+    if(d.tel) h += '<button class="wa" onclick="avisarEncargo('+i+')">Avisar que llegó</button>';
+    h += '<button class="abg-go" onclick="entregarEncargo('+i+')">Entregar y cobrar</button>';
+    h += '</div>';
+    h += '<div class="abg-acc2"><button onclick="imprimirRecibosAbono('+i+')">Reimprimir recibo</button>';
+    if(!e.num) h += '<button onclick="marcarEncargoEntregadoAntes('+i+')">Ya se entregó antes</button>';
+    h += '</div>';
+  } else if(e.estado==='entregado') {
+    h += '<div class="abg-pie">Entregado'+(d.entregado_en?' el '+formatFecha(d.entregado_en):'')+(d.antes?' (antes de este cambio, sin venta nueva)':' · el valor completo quedó como ingreso ese día')+'</div>';
+  }
+  h += '</div>';
+  return h;
+}
 
-  await fetch(SUPA_URL+'/rest/v1/caja', {
-    method:'POST',
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-    body: JSON.stringify({
-      tipo: 'abono',
-      concepto: JSON.stringify(datos),
-      valor,
-      created_by: usuarioActual?.nombre||'admin'
-    })
-  });
+async function _siguienteNumEncargo() {
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+  const r = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.encargo&select=concepto&order=fecha.desc&limit=300', {headers:H});
+  let max = 0;
+  if(r.ok) (await r.json()).forEach(f => { const m = String(_jsonSeguro(f.concepto).num||'').match(/E-(\d+)/); if(m) max = Math.max(max, Number(m[1])); });
+  return 'E-' + String(max+1).padStart(4,'0');
+}
+async function _guardarFilaEncargo(e, cambios) {
+  // Crea la ficha del encargo si todavía no tiene número (abonos de antes) o la actualiza.
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+  if(!e.num) {
+    const num = await _siguienteNumEncargo();
+    const datos = {num, nombre:e.datos.nombre||'', cc:e.datos.cc||'', tel:e.datos.tel||'', producto:e.datos.producto||'', total:Number(e.datos.total||0), estado:'pedido', creado:e.primero||new Date().toISOString(), legado:e.legado||undefined, ...cambios};
+    const r = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST', headers:H, body:JSON.stringify({tipo:'encargo', valor:0, concepto:JSON.stringify(datos), created_by:usuarioActual?.nombre||'admin'})});
+    if(!r.ok) throw new Error('No se guardó el encargo');
+    e.num = num; e.datos = datos; return datos;
+  }
+  const r0 = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+e.filaId+'&select=concepto', {headers:H});
+  const act = r0.ok ? _jsonSeguro(((await r0.json())[0]||{}).concepto) : e.datos;
+  const datos = {...act, ...cambios};
+  const r = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+e.filaId, {method:'PATCH', headers:H, body:JSON.stringify({concepto:JSON.stringify(datos)})});
+  if(!r.ok) throw new Error('No se guardó el encargo');
+  e.datos = datos; return datos;
+}
 
-  // Print receipt
-  imprimirReciboAbono(datos, valor, totalAbonado, pendiente);
-  document.querySelector('div[style*="position:fixed"]')?.remove();
-  showToast('✓ Abono registrado');
-  renderAbonos(document.getElementById('caja-contenido'));
+async function cambiarEstadoEncargo(i, estado) {
+  const e = _encLista[i]; if(!e || _encOcupado) return;
+  _encOcupado = true;
+  try { await _guardarFilaEncargo(e, {estado}); showToast('✓ Encargo '+e.num+': '+(ESTADOS_ENC.find(x=>x.v===estado)||{}).l); }
+  catch(err) { showToast('❌ '+err.message); }
+  finally { _encOcupado = false; renderAbonos(); }
+}
+function avisarEncargo(i) {
+  const e = _encLista[i]; if(!e) return;
+  const taller = cfg.nombre || 'ReparaTuEco';
+  let t = String(e.datos.tel||'').replace(/\D/g,''); if(!t) { showToast('Este encargo no tiene teléfono'); return; }
+  if(!t.startsWith('57')) t = '57'+t;
+  const msg = 'Hola '+(e.datos.nombre||'')+' 👋\n\nTu encargo *'+(e.datos.producto||'')+'* ya llegó a '+taller+' ✅\n\n'+
+    'Abonado: '+_pesos(e.abonado)+'\nSaldo por pagar: *'+_pesos(e.saldo)+'*\n\nTe esperamos para entregártelo. ¡Gracias por confiar en nosotros! ⚡';
+  window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
+  if(e.estado !== 'avisado') cambiarEstadoEncargo(i, 'avisado');
+}
+
+function _overlayAbg(html) {
+  const ov = document.createElement('div');
+  ov.className = 'abg-ov';
+  ov.innerHTML = '<div class="abg-box">'+html+'</div>';
+  ov.addEventListener('click', ev => { if(ev.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  return ov;
+}
+const _METODOS_AB = [['efectivo','Efectivo'],['nequi','Nequi'],['daviplata','Daviplata'],['transferencia','Transferencia'],['tarjeta','Tarjeta']];
+function _selMetodoHTML(id) {
+  return '<div class="field"><label>Cómo pagó</label><select id="'+id+'">'+_METODOS_AB.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+'</select></div>';
+}
+
+function abrirFormEncargo(i) {
+  const e = (i===undefined || i===null) ? null : _encLista[i];
+  let h = '<div class="abg-box-tit">'+(e ? 'Nuevo abono · '+(e.num||'encargo anterior') : 'Nuevo encargo con abono')+'</div>';
+  if(e) {
+    h += '<div class="abg-box-info"><b>'+_escH(e.datos.nombre||'')+'</b><br>'+_escH(e.datos.producto||'')+'<div class="abg-nums" style="margin-top:8px;"><div><small>Total</small><b>'+_pesos(e.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(e.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(e.saldo)+'</b></div></div></div>';
+  } else {
+    h += '<div class="field"><label>Nombre del cliente</label><input type="text" id="enc-nombre" placeholder="Ej: Juan Carlos"></div>';
+    h += '<div class="row2"><div class="field"><label>Teléfono</label><input type="tel" id="enc-tel" placeholder="3001234567"></div><div class="field"><label>Cédula</label><input type="text" id="enc-cc" placeholder="Opcional"></div></div>';
+    h += '<div class="field"><label>Repuesto o producto encargado</label><input type="text" id="enc-producto" placeholder="Ej: Cargador 48V"></div>';
+    h += '<div class="field"><label>Valor total $</label><input type="number" id="enc-total" placeholder="200000"></div>';
+  }
+  h += '<div class="row2"><div class="field"><label>Valor del abono $</label><input type="number" id="enc-valor" placeholder="100000"></div>'+_selMetodoHTML('enc-metodo')+'</div>';
+  h += '<div class="abg-box-nota">El abono queda guardado. No cuenta como ingreso del día.</div>';
+  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="guardarAbonoEncargo('+(e?i:'null')+',this)">Guardar abono e imprimir recibo</button>';
+  h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
+  _overlayAbg(h);
+}
+
+async function guardarAbonoEncargo(i, btn) {
+  if(_encOcupado) return;
+  const e = (i===null || i===undefined) ? null : _encLista[i];
+  const valor = Number(document.getElementById('enc-valor')?.value||0);
+  const metodo = document.getElementById('enc-metodo')?.value || 'efectivo';
+  if(!(valor > 0)) { showToast('⚠ Escribe el valor del abono'); return; }
+  let datos;
+  if(!e) {
+    const nombre = document.getElementById('enc-nombre').value.trim();
+    const producto = document.getElementById('enc-producto').value.trim();
+    const total = Number(document.getElementById('enc-total').value||0);
+    if(!nombre || !producto || !(total > 0)) { showToast('⚠ Faltan nombre, producto o valor total'); return; }
+    if(valor > total) { showToast('⚠ El abono no puede ser mayor que el total'); return; }
+    datos = {nombre, tel:document.getElementById('enc-tel').value.trim(), cc:document.getElementById('enc-cc').value.trim(), producto, total};
+  } else if(valor > e.saldo && e.saldo > 0) { showToast('⚠ El abono es mayor que lo que falta ('+_pesos(e.saldo)+')'); return; }
+  _encOcupado = true;
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando...'; }
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+    let enc = e;
+    if(!enc) {
+      const num = await _siguienteNumEncargo();
+      const ficha = {num, ...datos, estado:'pedido', creado:new Date().toISOString()};
+      const r = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST', headers:H, body:JSON.stringify({tipo:'encargo', valor:0, concepto:JSON.stringify(ficha), created_by:usuarioActual?.nombre||'admin'})});
+      if(!r.ok) throw new Error('No se guardó el encargo');
+      enc = {num, datos:ficha, total:datos.total, abonado:0};
+    } else if(!enc.num) {
+      await _guardarFilaEncargo(enc, {});
+    }
+    const d = enc.datos;
+    const conc = {encargo:enc.num, nombre:d.nombre||'', cc:d.cc||'', tel:d.tel||'', producto:d.producto||'', total:Number(d.total||0)};
+    const r2 = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST', headers:H, body:JSON.stringify({tipo:'abono', valor, metodo_pago:metodo, concepto:JSON.stringify(conc), created_by:usuarioActual?.nombre||'admin'})});
+    if(!r2.ok) throw new Error('El abono NO se guardó. Revisa el internet.');
+    const totalAbonado = Number(enc.abonado||0) + valor;
+    btn?.closest('.abg-ov')?.remove();
+    showToast('✓ Abono guardado en '+enc.num);
+    imprimirReciboAbono({...conc, nombre:(conc.nombre||'')+' · '+enc.num}, valor, totalAbonado, Number(conc.total) - totalAbonado);
+  } catch(err) {
+    showToast('❌ '+err.message);
+    if(btn){ btn.disabled = false; btn.textContent = 'Guardar abono e imprimir recibo'; }
+  } finally { _encOcupado = false; renderAbonos(); }
+}
+
+function entregarEncargo(i) {
+  const e = _encLista[i]; if(!e) return;
+  const totalVenta = Math.max(e.total, e.abonado);
+  let h = '<div class="abg-box-tit">Entregar '+(e.num||'encargo')+'</div>';
+  h += '<div class="abg-box-info"><b>'+_escH(e.datos.nombre||'')+'</b><br>'+_escH(e.datos.producto||'')+'</div>';
+  h += '<div class="abg-cuenta"><div><span>Valor total</span><b>'+_pesos(totalVenta)+'</b></div>';
+  h += '<div class="v"><span>Abonos guardados que hoy pasan a ingreso</span><b>'+_pesos(e.abonado)+'</b></div>';
+  h += '<div class="big"><span>Saldo a cobrar hoy</span><b>'+_pesos(e.saldo)+'</b></div></div>';
+  if(e.saldo > 0) h += _selMetodoHTML('enc-ent-metodo');
+  h += '<div class="abg-box-nota">Se registra una sola venta por '+_pesos(totalVenta)+'. Al cajón solo entra el saldo de hoy.</div>';
+  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="confirmarEntregaEncargo('+i+',this)">Entregar e imprimir recibo</button>';
+  h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
+  _overlayAbg(h);
+}
+
+async function confirmarEntregaEncargo(i, btn) {
+  const e = _encLista[i]; if(!e || _encOcupado) return;
+  _encOcupado = true;
+  if(btn){ btn.disabled = true; btn.textContent = 'Guardando...'; }
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    // No entregar dos veces
+    if(e.filaId) {
+      const r0 = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+e.filaId+'&select=concepto', {headers:H});
+      if(!r0.ok) throw new Error('Sin conexión. No se cobró nada.');
+      const act = _jsonSeguro(((await r0.json())[0]||{}).concepto);
+      if(act.estado === 'entregado') { showToast('⚠ Este encargo ya estaba entregado. No se cobró otra vez.'); btn?.closest('.abg-ov')?.remove(); return; }
+    }
+    const cajaOK = await asegurarCajaAbiertaHoy();
+    if(!cajaOK) throw new Error('No se pudo abrir la caja');
+    if(!e.num) await _guardarFilaEncargo(e, {});
+    const metodo = e.saldo > 0 ? (document.getElementById('enc-ent-metodo')?.value || 'efectivo') : 'abonos';
+    const totalVenta = Math.max(e.total, e.abonado);
+    const pagos = {pago_efectivo:0, pago_nequi:0, pago_daviplata:0, pago_transferencia:0, pago_tarjeta:0};
+    if(e.saldo > 0) pagos['pago_'+metodo] = e.saldo;
+    const rv = await fetch(SUPA_URL+'/rest/v1/ventas', {
+      method:'POST', headers:{...H,'Content-Type':'application/json','Prefer':'return=representation'},
+      body: JSON.stringify({items:[{nombre:(e.datos.producto||'Encargo')+' (encargo '+e.num+')', cantidad:1, precio_unitario:totalVenta, tipo:'encargo'}],
+        subtotal:totalVenta, total:totalVenta, metodo_pago:metodo, cliente_nombre:e.datos.nombre||'', cliente_tel:e.datos.tel||'',
+        tipo:'venta', created_by:usuarioActual?.nombre||'admin', ...pagos})
+    }).catch(()=>null);
+    if(!rv || !rv.ok) throw new Error('La venta NO se guardó. El encargo sigue sin entregar.');
+    const vd = await rv.json(); const venta = Array.isArray(vd) ? vd[0] : vd;
+    try { await _guardarFilaEncargo(e, {estado:'entregado', entregado_en:new Date().toISOString(), venta_id:venta?.id||null}); }
+    catch(err) { showToast('⚠ La venta quedó guardada, pero el encargo no cambió a entregado. Márcalo a mano.'); }
+    btn?.closest('.abg-ov')?.remove();
+    imprimirReciboCaja(venta || {items:[], total:totalVenta, ...pagos});
+    showToast('✅ Encargo '+e.num+' entregado');
+  } catch(err) {
+    showToast('❌ '+err.message);
+    if(btn){ btn.disabled = false; btn.textContent = 'Entregar e imprimir recibo'; }
+  } finally { _encOcupado = false; renderAbonos(); }
+}
+
+function marcarEncargoEntregadoAntes(i) {
+  const e = _encLista[i]; if(!e) return;
+  let h = '<div class="abg-box-tit">¿Ya se entregó antes?</div>';
+  h += '<div class="abg-box-info"><b>'+_escH(e.datos.nombre||'')+'</b><br>'+_escH(e.datos.producto||'')+'</div>';
+  h += '<div class="abg-box-nota">Úsalo solo si este encargo ya se entregó antes de este cambio. Sale de la plata guardada y no se registra ninguna venta nueva hoy.</div>';
+  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="this.closest(\'.abg-ov\').remove();_encEntregadoAntes('+i+')">Sí, ya se entregó</button>';
+  h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
+  _overlayAbg(h);
+}
+async function _encEntregadoAntes(i) {
+  const e = _encLista[i]; if(!e || _encOcupado) return;
+  _encOcupado = true;
+  try { await _guardarFilaEncargo(e, {estado:'entregado', antes:true, entregado_en:e.ultimo||new Date().toISOString()}); showToast('✓ Marcado como entregado antes'); }
+  catch(err) { showToast('❌ '+err.message); }
+  finally { _encOcupado = false; renderAbonos(); }
 }
 
 function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
@@ -7102,21 +7328,10 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
   w.document.close();
 }
 
-async function imprimirRecibosAbono(clienteKey) {
-  const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const todos = await resp.json();
-  const del_cliente = todos.filter(a => {
-    try { const d = JSON.parse(a.concepto); return (d.cc||d.nombre) === clienteKey; } catch(e) { return false; }
-  });
-  if(!del_cliente.length) return;
-  let datos = {};
-  try { datos = JSON.parse(del_cliente[0].concepto); } catch(e) {}
-  const totalAbonado = del_cliente.reduce((s,a)=>s+Number(a.valor||0),0);
-  const pendiente = Number(datos.total||0) - totalAbonado;
-  const ultimo = del_cliente[del_cliente.length-1];
-  imprimirReciboAbono(datos, Number(ultimo.valor||0), totalAbonado, pendiente);
+function imprimirRecibosAbono(i) {
+  const e = _encLista[i]; if(!e || !e.abonos.length) { showToast('Este encargo no tiene abonos'); return; }
+  const ultimo = e.abonos[e.abonos.length-1];
+  imprimirReciboAbono({...e.datos, nombre:(e.datos.nombre||'')+(e.num?' · '+e.num:'')}, Number(ultimo.valor||0), e.abonado, e.total - e.abonado);
 }
 
 
@@ -7899,7 +8114,7 @@ aplicarConfig();
 <script>
 /* Estilo oscuro: oscurece fondos claros y aclara textos oscuros que vienen escritos dentro del HTML o del JS */
 (function(){
-  const SKIP = '.rec-color,.rte-ico,.om-main,.om-bola,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
+  const SKIP = '.rec-color,.rte-ico,.om-main,.om-bola,.abg-acc .abg-go,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
   function rgb(s){ const m = s && s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
   function lum(c){ return (0.2126*c.r+0.7152*c.g+0.0722*c.b)/255; }
   function hsl(c){ let r=c.r/255,g=c.g/255,b=c.b/255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2; if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h = mx===r?(g-b)/d+(g<b?6:0) : mx===g?(b-r)/d+2 : (r-g)/d+4; h*=60; } return {h,s,l}; }
