@@ -672,7 +672,7 @@ async function cargarUsuariosDB() {
     const url = document.querySelector('script') && window._SUPA_URL ? window._SUPA_URL : null;
     const key = window._SUPA_KEY || null;
     if(!url || !key) { USUARIOS_DB = []; return; }
-    const r = await fetch(url+'/rest/v1/usuarios?activo=eq.true&select=*', {
+    const r = await fetch(url+'/rest/v1/usuarios?activo=eq.true&select=id,nombre,rol,activo', {
       headers:{'apikey':key,'Authorization':'Bearer '+key}
     });
     if(r.ok) { USUARIOS_DB = await r.json(); }
@@ -738,12 +738,23 @@ async function intentarLogin() {
   if(!user) { errEl.textContent = 'Escribe tu usuario.'; userEl.focus(); return; }
   if(!pin)  { errEl.textContent = 'Escribe tu PIN.'; pinEl.focus(); return; }
 
-  // Si no hay usuarios cargados, recargar
-  if(!USUARIOS_DB.length) await cargarUsuariosDB();
-
-  const u = USUARIOS_DB.find(x => x.nombre.toLowerCase() === user.toLowerCase());
-  if(!u) { errEl.textContent = 'Usuario no encontrado: "' + user + '"'; return; }
-  if(String(u.pin) !== String(pin)) { errEl.textContent = 'PIN incorrecto. Intenta de nuevo.'; pinEl.value=''; pinEl.focus(); return; }
+  // El PIN se verifica en el servidor (Supabase). El navegador nunca recibe los PIN.
+  let resp = null;
+  try {
+    const r = await fetch(SUPA_URL+'/rest/v1/rpc/login_usuario', {
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({p_nombre: user, p_pin: pin})
+    });
+    if(r.ok) resp = await r.json();
+  } catch(e) {}
+  if(!resp) { errEl.textContent = 'No se pudo conectar. Revisa el internet e intenta de nuevo.'; return; }
+  if(!resp.ok) {
+    if(resp.error === 'no_existe') { errEl.textContent = 'Usuario no encontrado: "' + user + '"'; return; }
+    if(resp.error === 'bloqueado') { errEl.textContent = 'Demasiados intentos. Espera ' + (resp.minutos||5) + ' minuto(s) e intenta de nuevo.'; pinEl.value=''; return; }
+    errEl.textContent = 'PIN incorrecto. Intenta de nuevo.'; pinEl.value=''; pinEl.focus(); return;
+  }
+  const u = resp.usuario;
 
   // Login exitoso
   if(btnEl) btnEl.textContent = 'Ingresando...';
@@ -6894,7 +6905,7 @@ async function actualizarHeaderHorarioCaja() {
 // ===== GESTIÓN DE USUARIOS (Config admin) =====
 async function renderGestionUsuarios(el) {
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando usuarios...</div>';
-  const r = await fetch(SUPA_URL+'/rest/v1/usuarios?select=*&order=nombre.asc', {
+  const r = await fetch(SUPA_URL+'/rest/v1/usuarios?select=id,nombre,rol,activo&order=nombre.asc', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const usuarios = r.ok ? await r.json() : [];
@@ -6933,7 +6944,7 @@ async function renderGestionUsuarios(el) {
 async function abrirFormUsuario(id) {
   let u = {nombre:'',pin:'',rol:'tecnico',activo:true};
   if(id) {
-    const r = await fetch(SUPA_URL+'/rest/v1/usuarios?id=eq.'+id+'&select=*', {
+    const r = await fetch(SUPA_URL+'/rest/v1/usuarios?id=eq.'+id+'&select=id,nombre,rol,activo', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const rows = r.ok ? await r.json() : [];
@@ -6946,7 +6957,7 @@ async function abrirFormUsuario(id) {
     <div style="width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto 16px;"></div>
     <div style="font-size:16px;font-weight:700;margin-bottom:16px;">${id?'Editar usuario':'Nuevo usuario'}</div>
     <div class="field"><label>Nombre (usuario para login)</label><input type="text" id="fu-nombre" value="${u.nombre}" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>
-    <div class="field"><label>PIN</label><input type="text" id="fu-pin" value="${u.pin}" placeholder="Ej: 1234" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>
+    <div class="field"><label>PIN</label><input type="text" id="fu-pin" value="" placeholder="${id?'Déjalo vacío para no cambiarlo':'Ej: 1234'}" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>
     <div class="field"><label>Rol</label>
       <select id="fu-rol" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;">
         <option value="admin" ${u.rol==='admin'?'selected':''}>Admin</option>
@@ -6964,7 +6975,8 @@ async function guardarUsuario(id) {
   const nombre = document.getElementById('fu-nombre')?.value.trim();
   const pin = document.getElementById('fu-pin')?.value.trim();
   const rol = document.getElementById('fu-rol')?.value;
-  if(!nombre||!pin) { showToast('Completa nombre y PIN'); return; }
+  if(!nombre) { showToast('Completa el nombre'); return; }
+  if(!id && !pin) { showToast('Completa nombre y PIN'); return; }
 
   // Evitar nombres de usuario duplicados (comparación sin importar mayúsculas/minúsculas)
   const rChk = await fetch(SUPA_URL+'/rest/v1/usuarios?select=id,nombre', {
@@ -6974,7 +6986,8 @@ async function guardarUsuario(id) {
   const choque = existentes.find(u => u.nombre.trim().toLowerCase() === nombre.toLowerCase() && u.id !== id);
   if(choque) { showToast('⚠️ Ya existe un usuario con el nombre "'+nombre+'"'); return; }
 
-  const datos = {nombre, pin, rol, activo:true};
+  const datos = {nombre, rol, activo:true};
+  if(pin) datos.pin = pin; // El servidor lo guarda cifrado; si se deja vacío, no cambia
   if(id) {
     await fetch(SUPA_URL+'/rest/v1/usuarios?id=eq.'+id, {
       method:'PATCH',
