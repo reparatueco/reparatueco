@@ -624,6 +624,20 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .ct-decide .iv-pie{margin-top:8px}.ct-decide .ad-btn2{flex:1;text-align:center}.ct-no{border-color:rgba(248,113,113,.45)!important;color:#f87171!important}
 .ct-aviso{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b1222!important;border:1px solid rgba(103,232,249,.45);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#e2e8f0!important}.ct-aviso b{color:#67e8f9!important}
 @media(max-width:760px){.ct-it{grid-template-columns:auto 1fr auto;grid-template-areas:"n n x" "c p s"}.ct-it-n{grid-area:n}.ct-cant{grid-area:c}.ct-pr{grid-area:p}.ct-sub{grid-area:s}.ct-it>.ad-x{grid-area:x}}
+/* ===== Clientes ===== */
+.cli-av{width:44px;height:44px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;background:rgba(103,232,249,.12)!important;color:#67e8f9!important;border:1px solid rgba(103,232,249,.3)}
+.cli-acc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cli-acc>*{flex:1;min-width:100px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.cli-res{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.cli-res>div{background:#0b1222!important;border-radius:10px;padding:9px 10px}.cli-res span{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8!important}
+.cli-res b{font-size:15px;color:#e2e8f0!important}.cli-res b.v{font-family:var(--mono);color:#4ade80!important}
+.cli-nv{background:rgba(248,113,113,.06)!important;border:1px solid rgba(248,113,113,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px}.cli-nv-t{font-size:13px;font-weight:800;color:#fca5a5!important;margin-bottom:8px}.cli-nv .iv-chips{margin-bottom:8px}
+.cli-veh{background:#0b1222!important;border-radius:12px;padding:10px 12px;margin:6px 0 8px}
+.cli-veh-t{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}.cli-veh-t b{font-size:14px;color:#e2e8f0!important}.cli-veh-t small{font-size:12px;color:#94a3b8!important}.cli-veh-t span{margin-left:auto;font-size:11.5px;font-weight:700;color:#67e8f9!important}
+.cli-ord{display:grid;grid-template-columns:78px 1fr auto auto;gap:8px;align-items:center;padding:7px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;cursor:pointer}
+.cli-ord:hover{background:rgba(103,232,249,.05)!important}.cli-ord-f{color:#94a3b8!important;font-size:12px}.cli-ord-s{color:#e2e8f0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cli-ord-n{font-family:var(--mono);font-size:12px;color:#67e8f9!important}
+.cli-enc{background:rgba(74,222,128,.07)!important;border:1px solid rgba(74,222,128,.35);border-radius:12px;padding:10px 12px;margin:-4px 0 12px}
+.cli-enc-t{font-size:13px;color:#4ade80!important}.cli-enc-t b{color:#e2e8f0!important}.cli-enc-s{font-size:12px;color:#94a3b8!important;margin-top:4px}.cli-veh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+@media(max-width:760px){.cli-res{grid-template-columns:repeat(2,1fr)}.cli-res>div:last-child{grid-column:1/-1}.cli-ord{grid-template-columns:64px 1fr auto;grid-template-areas:"f s e" "f n e"}.cli-ord-f{grid-area:f}.cli-ord-s{grid-area:s}.cli-ord-n{grid-area:n}.cli-ord .ct-est{grid-area:e}}
 /* ===== Inventario ===== */
 .iv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .iv-stat{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer}
@@ -1013,7 +1027,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
             <div class="field"><label>Nº Documento</label><input type="text" id="r-documento" placeholder="Cédula o ID"></div>
           </div>
           <div class="rec-tip">Si el cliente ya vino antes, al escribir su teléfono se llenan sus datos.</div>
-          <div id="r-cliente-encontrado" style="display:none;font-size:12px;color:var(--green,#16a34a);font-weight:600;margin-top:-6px;margin-bottom:10px;"></div>
+          <div id="r-cliente-encontrado" style="display:none;"></div>
           <div class="row2">
             <div class="field"><label>Nombre</label><input type="text" id="r-nombre" placeholder="Ej: María"></div>
             <div class="field"><label>Apellido</label><input type="text" id="r-apellido" placeholder="Ej: García"></div>
@@ -1322,21 +1336,11 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 
     <!-- CLIENTES -->
     <div id="screen-clientes" class="screen">
-      <div style="padding-top:4px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button onclick="goScreen('home',document.getElementById('ttab-home'))" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.25);border-radius:10px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Inicio</button>
-          <div class="section-title" style="margin:0;">Registro Clientes</div>
-        </div>
-        <button onclick="exportarClientesExcel()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid rgba(22,163,74,0.3);border-radius:10px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;color:#15803d;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='linear-gradient(135deg,#dcfce7,#bbf7d0)'" onmouseout="this.style.background='linear-gradient(135deg,#f0fdf4,#dcfce7)'">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Excel
-        </button>
+      <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <button onclick="goScreen('home',document.getElementById('nav-home'))" class="ad-volver">‹ Inicio</button>
+        <div class="section-title" style="margin:0;">Clientes</div>
       </div>
-      <div class="search-bar" style="margin-bottom:14px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="clientes-search" placeholder="Buscar por nombre, apellido o documento..." oninput="buscarClientes(this.value)" style="background:none;border:none;outline:none;color:#1e1b4b;font-family:var(--sans);font-size:14px;flex:1;">
-      </div>
-      <div id="clientes-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;"></div>
-      <div id="clientes-lista"></div>
+      <div id="clientes-contenido"></div>
     </div>
 
     <!-- CONFIG -->
@@ -2278,93 +2282,289 @@ async function guardarOrden() {
 
 
 // ===== CLIENTES =====
+// La tabla clientes se llena sola: cada orden nueva crea su cliente (trigger en Supabase, archivo 07_clientes.sql).
+// Una orden = una visita. Las órdenes se juntan con el cliente por teléfono (solo números, sin 57).
+const CLI_NO_VOLVIO_DIAS = 90;   // sin venir hace más de esto = "No han vuelto"
+const CLI_MOTIVOS = ['Precio','Se demoró la reparación','No quedó bien','Vendió el vehículo','Se mudó','No contesta'];
+function telLimpio(t) {
+  let d = String(t || '').replace(/\D/g, '');
+  if(d.length === 12 && d.startsWith('57')) d = d.slice(2);
+  return d;
+}
+const _cliDias = f => f ? Math.floor((Date.now() - new Date(f).getTime()) / 86400e3) : null;
+function _cliHace(f) {
+  const d = _cliDias(f); if(d == null) return '—';
+  if(d <= 0) return 'hoy'; if(d === 1) return 'ayer';
+  if(d < 60) return 'hace '+d+' días';
+  const m = Math.round(d / 30); return 'hace '+m+' meses';
+}
+const _CLI_MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function _cliFecha(f) { if(!f) return '—'; const d = new Date(new Date(f).getTime() - 5*3600e3); return d.getUTCDate()+' '+_CLI_MES[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2); }
+const _cliNombre = c => ((c.nombre || '') + (c.apellido ? ' '+c.apellido : '')).trim() || 'Sin nombre';
+const CLI_EST = {pendiente:'Pendiente', en_proceso:'En proceso', pendiente_admin:'Por aprobar', listo:'Terminada', entregada:'Entregada'};
+function _cliVehKey(o) { return ((o.marca || '').trim()+' '+(o.referencia || '').trim()).toLowerCase().replace(/\s+/g, ' ').trim(); }
+function _cliVehiculos(ordenes) {
+  const m = new Map();
+  ordenes.forEach(o => {
+    const k = _cliVehKey(o) || '(sin marca)';
+    if(!m.has(k)) m.set(k, {marca:(o.marca||'').trim(), referencia:(o.referencia||'').trim(), color:(o.color_vehiculo||'').trim(), ordenes:[]});
+    m.get(k).ordenes.push(o);
+  });
+  return [...m.values()];
+}
+// Promedio de días entre visitas (solo si vino 2 o más veces)
+function _cliCadaCuanto(ordenes) {
+  if(ordenes.length < 2) return null;
+  const f = ordenes.map(o => new Date(o.fecha || o.created_at).getTime()).sort((a, b) => a - b);
+  return Math.max(1, Math.round((f[f.length-1] - f[0]) / 86400e3 / (f.length - 1)));
+}
+
+// ---------- Autollenado en Nueva orden ----------
 let _telBusquedaTimeout = null;
+async function cliBuscarPorTel(tel) {
+  const t = telLimpio(tel);
+  if(t.length < 7) return null;
+  const [cr, or] = await Promise.all([
+    db.from('clientes').select('*').eq('tel', t).limit(1),
+    db.from('ordenes').select('id,nombre,fecha,marca,referencia,color_vehiculo,servicio,estado').ilike('tel', '%'+t+'%').order('fecha', {ascending:false}).limit(50)
+  ]);
+  const cli = (cr.data && cr.data[0]) || null;
+  const ords = or.data || [];
+  if(!cli && !ords.length) return null;
+  return {cli: cli || {tel:t, nombre:ords[0].nombre || '', apellido:'', documento:''}, ordenes: ords};
+}
 function buscarClientePorTel(valor) {
   clearTimeout(_telBusquedaTimeout);
-  const tel = (valor||'').trim();
   const badge = document.getElementById('r-cliente-encontrado');
-  if(tel.length < 7) { if(badge) badge.style.display='none'; return; }
+  if(telLimpio(valor).length < 7) { if(badge) badge.style.display='none'; return; }
   _telBusquedaTimeout = setTimeout(async () => {
     try {
-      const {data,error} = await db.from('clientes').select('*').eq('tel', tel).limit(1);
-      if(error || !data || !data.length) { if(badge) badge.style.display='none'; return; }
-      const c = data[0];
-      // Autocompletar solo si el usuario no ha escrito ya un nombre distinto
-      const nombreEl = document.getElementById('r-nombre');
-      const apellidoEl = document.getElementById('r-apellido');
-      const documentoEl = document.getElementById('r-documento');
-      if(nombreEl && !nombreEl.value.trim()) nombreEl.value = c.nombre||'';
-      if(apellidoEl && !apellidoEl.value.trim()) apellidoEl.value = c.apellido||'';
-      if(documentoEl && !documentoEl.value.trim()) documentoEl.value = c.documento||'';
-      if(badge) {
-        badge.style.display = 'block';
-        badge.textContent = '✅ Cliente encontrado: ' + (c.nombre||'') + (c.apellido?' '+c.apellido:'') + ' — datos autocompletados';
+      const r = await cliBuscarPorTel(valor);
+      if(!r) { if(badge) badge.style.display='none'; return; }
+      const c = r.cli, set = (id, v) => { const e = document.getElementById(id); if(e && !e.value.trim() && v) e.value = v; };
+      set('r-nombre', c.nombre); set('r-apellido', c.apellido); set('r-documento', c.documento);
+      if(!badge) return;
+      const n = r.ordenes.length;
+      let h = '<div class="cli-enc-t">✅ Cliente conocido: <b>'+_escA(_cliNombre(c))+'</b></div>';
+      if(n) h += '<div class="cli-enc-s">Ha venido '+n+' '+(n===1?'vez':'veces')+' · la última '+_cliHace(r.ordenes[0].fecha)+' ('+_escA(r.ordenes[0].servicio || '')+')</div>';
+      const veh = _cliVehiculos(r.ordenes).filter(v => v.marca || v.referencia);
+      if(veh.length) {
+        window._cliVehRec = veh;
+        h += '<div class="cli-enc-s">¿Trae el mismo vehículo? Toca para llenarlo:</div><div class="cli-veh-chips">'
+          + veh.map((v, i) => '<button type="button" class="iv-chip" onclick="cliUsarVehiculo('+i+')">'+_escA([v.marca, v.referencia].filter(Boolean).join(' '))+(v.color?' · '+_escA(v.color):'')+'</button>').join('')
+          + '</div>';
       }
+      badge.innerHTML = h; badge.className = 'cli-enc'; badge.style.display = 'block';
     } catch(e) { if(badge) badge.style.display='none'; }
+  }, 400);
+}
+function cliUsarVehiculo(i) {
+  const v = (window._cliVehRec || [])[i]; if(!v) return;
+  const set = (id, val) => { const e = document.getElementById(id); if(e) e.value = val || ''; };
+  set('r-marca', v.marca); set('r-referencia', v.referencia); set('r-color', v.color);
+  if(typeof pintarColoresRec === 'function') pintarColoresRec();
+  if(typeof revisarFaltantesRec === 'function') revisarFaltantesRec();
+  showToast('Vehículo llenado: '+[v.marca, v.referencia].filter(Boolean).join(' '));
+}
+// Autollenado en Nueva cotización
+let _cotTelTimeout = null;
+function cliAutollenarCot(valor) {
+  clearTimeout(_cotTelTimeout);
+  if(telLimpio(valor).length < 7) return;
+  _cotTelTimeout = setTimeout(async () => {
+    try {
+      const r = await cliBuscarPorTel(valor); if(!r) return;
+      const set = (id, v) => { const e = document.getElementById(id); if(e && !e.value.trim() && v) e.value = v; };
+      set('ct-nombre', _cliNombre(r.cli) === 'Sin nombre' ? '' : _cliNombre(r.cli));
+      if(r.ordenes[0]) { set('ct-marca', r.ordenes[0].marca); set('ct-ref', r.ordenes[0].referencia); }
+      showToast('✅ Cliente conocido: '+_cliNombre(r.cli));
+    } catch(e) {}
   }, 400);
 }
 
 async function registrarCliente(datos) {
-  // Guarda o actualiza el cliente usando el teléfono como identificador único
-  if(!datos || !datos.tel) return;
+  // Guarda o actualiza el cliente usando el teléfono (solo números) como identificador único
+  const tel = telLimpio(datos && datos.tel);
+  if(!tel) return;
   try {
-    const {data: existentes, error: errBusqueda} = await db.from('clientes').select('id').eq('tel', datos.tel).limit(1);
+    const {data: existentes, error: errBusqueda} = await db.from('clientes').select('id').eq('tel', tel).limit(1);
     if(errBusqueda) throw errBusqueda;
+    const cambios = {};
+    ['nombre','apellido','documento'].forEach(k => { if(datos[k]) cambios[k] = datos[k]; });
     if(existentes && existentes.length) {
-      // Ya existe: actualizar datos (por si cambió nombre/documento)
-      await db.from('clientes').update({
-        nombre: datos.nombre || undefined,
-        apellido: datos.apellido || undefined,
-        documento: datos.documento || undefined
-      }).eq('id', existentes[0].id);
+      if(Object.keys(cambios).length) await db.from('clientes').update(cambios).eq('id', existentes[0].id);
     } else {
-      // No existe: crear
-      await db.from('clientes').insert({
-        nombre: datos.nombre || '',
-        apellido: datos.apellido || '',
-        tel: datos.tel || '',
-        documento: datos.documento || ''
-      });
+      await db.from('clientes').insert(Object.assign({tel}, cambios));
     }
   } catch(e) {
     console.warn('No se pudo registrar/actualizar cliente:', e.message);
   }
 }
-let _clientesCache=[];
-async function renderClientes(){
-  const el=document.getElementById('clientes-lista');
-  if(!el)return;
-  el.innerHTML='<div class="loading"><div class="spinner"></div>Cargando clientes...</div>';
-  try{
-    const {data,error}=await db.from('clientes').select('*').order('nombre',{ascending:true});
-    if(error) throw error;
-    _clientesCache=data||[];
-    renderClientesLista(_clientesCache);
-  }catch(e){
-    el.innerHTML='<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Para activar el módulo de clientes, crea la tabla <b>clientes</b> en Supabase con las columnas: id, nombre, apellido, tel, documento.</div></div>';
+
+// ---------- Pantalla Clientes ----------
+let _clientesCache = [];          // [{cli, ordenes, cots, ultima, primera}]
+const cliVista = {filtro:'todos', q:'', max:60};
+async function renderClientes() {
+  const el = document.getElementById('clientes-contenido'); if(!el) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando clientes...</div>';
+  const H = {headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY}};
+  try {
+    const [rc, ro, rt] = await Promise.all([
+      fetchTodo(SUPA_URL+'/rest/v1/clientes?select=*&order=id.asc', H),
+      fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,tel,fecha,created_at,marca,referencia,color_vehiculo,servicio,estado,valor_pagado&order=fecha.desc', H),
+      fetchTodo(SUPA_URL+'/rest/v1/cotizaciones?select=id,fecha,cliente_tel,total,estado,orden_id,marca,referencia&order=fecha.desc', H)
+    ]);
+    if(!rc.ok) throw new Error(rc.status === 404 ? 'Falta crear la tabla de clientes en Supabase (archivo 07_clientes.sql)' : 'No se pudieron leer los clientes (revisa el internet)');
+    if(!ro.ok) throw new Error('No se pudieron leer las órdenes (revisa el internet)');
+    const clientes = await rc.json(), ordenes = await ro.json(), cots = rt.ok ? await rt.json() : [];
+    const m = new Map();
+    clientes.forEach(c => m.set(telLimpio(c.tel), {cli:c, ordenes:[], cots:[]}));
+    ordenes.forEach(o => {
+      const t = telLimpio(o.tel); if(!t) return;
+      if(!m.has(t)) m.set(t, {cli:{id:null, tel:t, nombre:o.nombre || '', apellido:'', documento:'', notas:'', motivo_no_volvio:''}, ordenes:[], cots:[]});
+      m.get(t).ordenes.push(o);
+    });
+    cots.forEach(c => { const t = telLimpio(c.cliente_tel); if(t && m.has(t)) m.get(t).cots.push(c); });
+    _clientesCache = [...m.values()].map(x => {
+      const f = x.ordenes.map(o => o.fecha || o.created_at).filter(Boolean).sort();
+      x.primera = f[0] || x.cli.created_at; x.ultima = f[f.length-1] || null;
+      x.activa = x.ordenes.some(o => o.estado !== 'entregada');
+      return x;
+    }).sort((a, b) => String(b.ultima || '').localeCompare(String(a.ultima || '')));
+  } catch(e) {
+    el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return;
   }
+  let h = '<div id="cli-stats" class="iv-stats"></div>';
+  h += '<div class="iv-buscar"><input type="text" id="cli-q" placeholder="Buscar por nombre, teléfono, cédula o vehículo…" autocomplete="off" value="'+_escA(cliVista.q)+'" oninput="cliVista.q=this.value;cliVista.max=60;cliPintarLista()">'
+     + '<button class="ad-btn2" onclick="exportarClientesExcel()">Excel</button></div>';
+  h += '<div class="iv-chips" id="cli-chips"></div><div class="iv-cuenta" id="cli-cuenta"></div><div id="cli-lista"></div>';
+  el.innerHTML = h;
+  cliPintarLista();
 }
-function renderClientesLista(lista){
-  const el=document.getElementById('clientes-lista');
-  if(!el)return;
-  const cnt=document.getElementById('clientes-count');
-  if(cnt)cnt.textContent=lista.length+' cliente'+(lista.length!==1?'s':'');
-  if(!lista.length){el.innerHTML='<div class="empty"><div class="empty-icon">👤</div><div class="empty-text">Sin resultados</div></div>';return;}
-  el.innerHTML=lista.map(c=>`<div style="background:#fff;border:1.5px solid rgba(99,102,241,0.12);border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(99,102,241,0.06);"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:15px;font-weight:600;color:#1e1b4b;">${c.nombre||''}${c.apellido?' '+c.apellido:''}</div><div style="font-size:12px;color:#94a3b8;margin-top:3px;">📱 ${c.tel||'—'}</div>${c.documento?`<div style="font-size:12px;color:#94a3b8;">🪪 ${c.documento}</div>`:''}</div><div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#eef2ff,#e0e7ff);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#4f46e5;">${(c.nombre||'?')[0].toUpperCase()}</div></div></div>`).join('');
+const _cliNoVolvio = x => !x.activa && x.ultima && _cliDias(x.ultima) > CLI_NO_VOLVIO_DIAS;
+const _cliVolvio = x => x.ordenes.length >= 2;
+const _cliNuevoMes = x => x.primera && _cliDias(x.primera) <= 30;
+const CLI_FILTROS = [['todos','Todos',() => true],['volvieron','Volvieron',_cliVolvio],['novolvieron','No han vuelto',_cliNoVolvio],['nuevos','Nuevos (30 días)',_cliNuevoMes]];
+function cliFiltro(f) { cliVista.filtro = f; cliVista.max = 60; cliPintarLista(); }
+function cliPintarLista() {
+  const L = _clientesCache;
+  const st = document.getElementById('cli-stats');
+  if(st) st.innerHTML =
+    '<div class="iv-stat" onclick="cliFiltro(\'todos\')"><span>Clientes</span><b>'+L.length.toLocaleString('es-CO')+'</b></div>'
+   +'<div class="iv-stat ok" onclick="cliFiltro(\'volvieron\')"><span>Han vuelto</span><b>'+L.filter(_cliVolvio).length+'</b></div>'
+   +'<div class="iv-stat neg" onclick="cliFiltro(\'novolvieron\')"><span>No han vuelto (+3 meses)</span><b>'+L.filter(_cliNoVolvio).length+'</b></div>'
+   +'<div class="iv-stat amb" onclick="cliFiltro(\'nuevos\')"><span>Nuevos (30 días)</span><b>'+L.filter(_cliNuevoMes).length+'</b></div>';
+  const ch = document.getElementById('cli-chips');
+  if(ch) ch.innerHTML = CLI_FILTROS.map(f => '<button class="iv-chip'+(cliVista.filtro===f[0]?' on':'')+'" onclick="cliFiltro(\''+f[0]+'\')">'+f[1]+'</button>').join('');
+  const fil = CLI_FILTROS.find(f => f[0] === cliVista.filtro) || CLI_FILTROS[0];
+  let l = L.filter(fil[2]);
+  const q = cliVista.q.trim().toLowerCase(), qn = q.replace(/\D/g, '');
+  if(q) l = l.filter(x => _cliNombre(x.cli).toLowerCase().includes(q) || (qn.length >= 3 && (x.cli.tel.includes(qn) || String(x.cli.documento || '').includes(qn)))
+    || x.ordenes.some(o => _cliVehKey(o).includes(q)));
+  const cu = document.getElementById('cli-cuenta');
+  if(cu) cu.textContent = l.length.toLocaleString('es-CO')+' cliente'+(l.length===1?'':'s')+(cliVista.filtro==='novolvieron' ? ' · los que más tiempo llevan sin venir están abajo' : '');
+  const el = document.getElementById('cli-lista'); if(!el) return;
+  if(!l.length) { el.innerHTML = '<div class="ad-vacio">No hay clientes aquí.</div>'; return; }
+  window._cliLista = l;
+  el.innerHTML = l.slice(0, cliVista.max).map((x, i) => {
+    const c = x.cli, n = x.ordenes.length, cada = _cliCadaCuanto(x.ordenes);
+    const veh = _cliVehiculos(x.ordenes).map(v => [v.marca, v.referencia].filter(Boolean).join(' ')).filter(Boolean);
+    let tags = '';
+    if(x.activa) tags += '<span class="iv-tag" style="color:#67e8f9!important;border-color:rgba(103,232,249,.45)">Tiene orden abierta</span>';
+    if(cada) tags += '<span class="iv-tag">Viene cada ~'+cada+' días</span>';
+    if(_cliNoVolvio(x)) tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">No ha vuelto</span>';
+    if(c.motivo_no_volvio) tags += '<span class="iv-tag amb">'+_escA(c.motivo_no_volvio)+'</span>';
+    if(x.cots.length) tags += '<span class="iv-tag">'+x.cots.length+' cotización'+(x.cots.length===1?'':'es')+'</span>';
+    return '<div class="iv-item" onclick="cliVer('+i+')">'
+      +'<div class="cli-av">'+_escA(_cliNombre(c)[0].toUpperCase())+'</div>'
+      +'<div class="iv-info"><div class="iv-nom">'+_escA(_cliNombre(c))+'</div>'
+      +'<div class="iv-sub">'+_escA(c.tel)+(veh.length ? ' · '+_escA(veh.join(', ')) : '')+'</div>'
+      +'<div class="iv-tags">'+tags+'</div></div>'
+      +'<div class="iv-der"><div class="iv-st">'+n+'</div><small>'+(n===1?'visita':'visitas')+'<br>última '+_cliHace(x.ultima)+'</small></div></div>';
+  }).join('') + (l.length > cliVista.max ? '<button class="ad-btn2" style="width:100%;margin-top:6px" onclick="cliVista.max+=200;cliPintarLista()">Ver más clientes ('+(l.length-cliVista.max)+')</button>' : '');
 }
-function buscarClientes(q){
-  const term=q.trim().toLowerCase();
-  if(!term){renderClientesLista(_clientesCache);return;}
-  const f=_clientesCache.filter(c=>(c.nombre||'').toLowerCase().includes(term)||(c.apellido||'').toLowerCase().includes(term)||(c.documento||'').includes(term)||(c.tel||'').includes(term));
-  renderClientesLista(f);
+
+// ---------- Ficha del cliente ----------
+function cliVer(i) {
+  const x = (window._cliLista || [])[i]; if(!x) return;
+  window._cliAbierto = x;
+  const c = x.cli, n = x.ordenes.length, cada = _cliCadaCuanto(x.ordenes);
+  const telWa = c.tel ? '57'+c.tel : '';
+  const pagado = x.ordenes.filter(o => o.estado === 'entregada').reduce((s, o) => s + Number(o.valor_pagado || 0), 0);
+  let h = _invCab(_escA(_cliNombre(c)));
+  h += '<div class="cli-acc">'
+     + (telWa ? '<a class="ad-btn2" href="https://api.whatsapp.com/send?phone='+telWa+'" target="_blank" rel="noopener">WhatsApp</a><a class="ad-btn2" href="tel:'+_escA(c.tel)+'">Llamar</a>' : '')
+     + '<button class="ad-btn" onclick="cliNuevaOrden()">＋ Nueva orden</button></div>';
+  h += '<div class="cli-res">'
+     + '<div><span>Visitas</span><b>'+n+'</b></div>'
+     + '<div><span>Cliente desde</span><b>'+_cliFecha(x.primera)+'</b></div>'
+     + '<div><span>Última visita</span><b>'+_cliHace(x.ultima)+'</b></div>'
+     + '<div><span>Viene cada</span><b>'+(cada ? '~'+cada+' días' : '—')+'</b></div>'
+     + '<div><span>Ha pagado</span><b class="v">'+_pesos(pagado)+'</b></div></div>';
+  if(_cliNoVolvio(x) || c.motivo_no_volvio) {
+    h += '<div class="cli-nv"><div class="cli-nv-t">No ha vuelto hace '+_cliDias(x.ultima)+' días. ¿Por qué?</div>'
+       + '<div class="iv-chips">'+CLI_MOTIVOS.map(mo => '<button class="iv-chip'+(c.motivo_no_volvio===mo?' on':'')+'" onclick="document.getElementById(\'cli-motivo\').value=\''+mo+'\';this.parentNode.querySelectorAll(\'.iv-chip\').forEach(b=>b.classList.toggle(\'on\',b===this))">'+mo+'</button>').join('')+'</div>'
+       + '<input id="cli-motivo" class="iv-in" maxlength="120" placeholder="Otro motivo o lo que dijo el cliente" value="'+_escA(c.motivo_no_volvio)+'"></div>';
+  }
+  h += '<div class="ct-sec">Vehículos y lo que se les ha hecho</div>';
+  const veh = _cliVehiculos(x.ordenes);
+  h += veh.length ? veh.map(v => {
+      const tit = [v.marca, v.referencia].filter(Boolean).join(' ') || 'Vehículo sin marca';
+      return '<div class="cli-veh"><div class="cli-veh-t"><b>'+_escA(tit)+'</b>'+(v.color ? '<small>'+_escA(v.color)+'</small>' : '')+'<span>'+v.ordenes.length+' visita'+(v.ordenes.length===1?'':'s')+'</span></div>'
+        + v.ordenes.map(o => '<div class="cli-ord" onclick="cliAbrirOrden(\''+_escA(o.id)+'\')"><span class="cli-ord-f">'+_cliFecha(o.fecha || o.created_at)+'</span><span class="cli-ord-s">'+_escA(o.servicio || '—')+'</span><span class="cli-ord-n">'+_escA(o.id)+'</span><span class="ct-est ct-'+(o.estado==='entregada'?'aceptada':'pendiente')+'">'+(CLI_EST[o.estado] || _escA(o.estado))+'</span></div>').join('')
+        + '</div>';
+    }).join('') : '<div class="ad-vacio">Todavía no tiene órdenes.</div>';
+  if(x.cots.length) {
+    h += '<div class="ct-sec">Cotizaciones</div>'
+       + x.cots.map(q => '<div class="cli-ord" onclick="cliAbrirCot('+q.id+')"><span class="cli-ord-f">'+_cliFecha(q.fecha)+'</span><span class="cli-ord-s">'+_escA([q.marca, q.referencia].filter(Boolean).join(' ') || 'Cotización')+' · '+_pesos(q.total)+'</span><span class="cli-ord-n">'+cotNum(q.id)+'</span><span class="ct-est ct-'+q.estado+'">'+(COT_ESTADOS[q.estado] || q.estado)+'</span></div>').join('');
+  }
+  h += '<div class="ct-sec">Datos del cliente</div><div class="iv-form">'
+     + '<label>Nombre<input id="cli-nombre" class="iv-in" maxlength="60" value="'+_escA(c.nombre)+'"></label>'
+     + '<label>Apellido<input id="cli-apellido" class="iv-in" maxlength="60" value="'+_escA(c.apellido)+'"></label>'
+     + '<label>Teléfono<input class="iv-in" value="'+_escA(c.tel)+'" disabled></label>'
+     + '<label>Cédula<input id="cli-doc" class="iv-in" maxlength="20" inputmode="numeric" placeholder="Opcional" value="'+_escA(c.documento)+'"></label>'
+     + '<label class="iv-full">Notas<input id="cli-notas" class="iv-in" maxlength="200" placeholder="Ej: Prefiere que le escriban, no llamar" value="'+_escA(c.notas)+'"></label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" onclick="cliGuardar()">Guardar</button></div>';
+  invModal(h, 'iv-ancha', 'cli-ov');
+}
+async function cliGuardar() {
+  const x = window._cliAbierto; if(!x) return;
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const cambios = {nombre:v('cli-nombre'), apellido:v('cli-apellido'), documento:v('cli-doc'), notas:v('cli-notas')};
+  if(document.getElementById('cli-motivo')) cambios.motivo_no_volvio = v('cli-motivo');
+  try {
+    const r = x.cli.id ? await db.from('clientes').update(cambios).eq('id', x.cli.id).select()
+                       : await db.from('clientes').insert(Object.assign({tel:x.cli.tel}, cambios)).select();
+    if(r.error) throw r.error;
+    Object.assign(x.cli, (r.data && r.data[0]) || cambios);
+    document.getElementById('cli-ov')?.remove();
+    cliPintarLista();
+    showToast('✅ Cliente guardado');
+  } catch(e) { showToast('❌ '+(e.message || 'No se pudo guardar')); }
+}
+function cliAbrirOrden(id) { document.getElementById('cli-ov')?.remove(); abrirModalTecnico(id); }
+async function cliAbrirCot(id) {
+  document.getElementById('cli-ov')?.remove();
+  if(!cotTodas.find(c => c.id === id)) { try { await cotCargar(); } catch(e) {} }
+  cotVer(id);
+}
+function cliNuevaOrden() {
+  const x = window._cliAbierto; if(!x) return;
+  document.getElementById('cli-ov')?.remove();
+  resetRecepcion();
+  const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+  set('r-tel', x.cli.tel); set('r-nombre', x.cli.nombre); set('r-apellido', x.cli.apellido); set('r-documento', x.cli.documento);
+  goScreen('recepcion', document.getElementById('nav-recepcion'));
+  buscarClientePorTel(x.cli.tel);
+  if(typeof revisarFaltantesRec === 'function') revisarFaltantesRec();
 }
 function exportarClientesExcel(){
   if(!_clientesCache.length){showToast('No hay clientes');return;}
   try{
     const wb=XLSX.utils.book_new();
-    const datos=_clientesCache.map(c=>({'Nombre':c.nombre||'','Apellido':c.apellido||'','Teléfono':c.tel||'','Documento':c.documento||''}));
+    const datos=_clientesCache.map(x=>{const c=x.cli;return {'Nombre':c.nombre||'','Apellido':c.apellido||'','Teléfono':c.tel||'','Cédula':c.documento||'','Visitas':x.ordenes.length,'Primera visita':_cliFecha(x.primera),'Última visita':_cliFecha(x.ultima),'Viene cada (días)':_cliCadaCuanto(x.ordenes)||'','Vehículos':_cliVehiculos(x.ordenes).map(v=>[v.marca,v.referencia].filter(Boolean).join(' ')).filter(Boolean).join(', '),'Por qué no volvió':c.motivo_no_volvio||'','Notas':c.notas||''};});
     const ws=XLSX.utils.json_to_sheet(datos);
-    ws['!cols']=[{wch:20},{wch:20},{wch:15},{wch:16}];
+    ws['!cols']=[{wch:20},{wch:18},{wch:13},{wch:13},{wch:8},{wch:13},{wch:13},{wch:10},{wch:30},{wch:22},{wch:30}];
     XLSX.utils.book_append_sheet(wb,ws,'Clientes');
     XLSX.writeFile(wb,'clientes_'+new Date().toISOString().split('T')[0]+'.xlsx');
     showToast('✅ Excel descargado');
@@ -5537,7 +5737,7 @@ function cotAbrirEditor(id) {
   const v = k => _escA(c ? (c[k] || '') : '');
   let h = _invCab(c ? 'Editar cotización '+cotNum(c.id) : 'Nueva cotización', "cotCerrarEditor()");
   h += '<div class="ct-sec">Cliente y bici</div>';
-  h += '<div class="iv-form"><label>Teléfono / WhatsApp<input id="ct-tel" class="iv-in" type="tel" inputmode="tel" placeholder="3001234567" value="'+v('cliente_tel')+'"></label>';
+  h += '<div class="iv-form"><label>Teléfono / WhatsApp<input id="ct-tel" class="iv-in" type="tel" inputmode="tel" placeholder="3001234567" oninput="if(!_cotEditId)cliAutollenarCot(this.value)" value="'+v('cliente_tel')+'"></label>';
   h += '<label>Nombre del cliente *<input id="ct-nombre" class="iv-in" maxlength="80" placeholder="Ej: María García" value="'+v('cliente_nombre')+'"></label>';
   h += '<label>Marca<input id="ct-marca" class="iv-in" maxlength="40" placeholder="Ej: Starker" value="'+v('marca')+'"></label>';
   h += '<label>Referencia / Modelo<input id="ct-ref" class="iv-in" maxlength="60" placeholder="Ej: Lithium" value="'+v('referencia')+'"></label>';
