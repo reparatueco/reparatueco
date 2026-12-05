@@ -597,6 +597,11 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .vt-rapido{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;background:#0b1222!important;border:1px dashed rgba(251,191,36,.55);border-radius:12px;color:#fbbf24!important;font-family:var(--sans);font-size:14px;font-weight:800;padding:11px 14px;cursor:pointer;text-align:left}
 .vt-rapido small{font-weight:600;font-size:12px;color:#94a3b8!important;margin-left:auto}
 .vt-rapido:hover{border-style:solid}
+.sr-rep{background:#0b1222!important;border-radius:12px;padding:10px;margin:4px 0 8px}
+.sr-rep-t{font-size:12.5px;font-weight:800;color:#cbd5e1!important;margin-bottom:8px}.sr-rep-t small{font-weight:600;color:#94a3b8!important}
+.sr-item{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important}.sr-item span{flex:1}.sr-item b{font-family:var(--mono);color:#4ade80!important}
+.sr-total{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;color:#94a3b8!important}.sr-total b{font-family:var(--mono);font-size:22px;color:#4ade80!important}.sr-total small{font-size:11px}
+.vt-recibo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:-6px 0 16px;cursor:pointer}.vt-recibo input{width:18px;height:18px}
 /* ===== Inventario ===== */
 .iv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .iv-stat{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer}
@@ -5617,22 +5622,67 @@ function abrirPago() {
 
 // ===== Servicio rápido (sin orden, precio libre) =====
 const SERV_RAPIDOS = ['Calibración de llantas','Ajuste de frenos','Ajuste general','Revisión sencilla','Apretar tornillos','Despinche'];
+let _srRepuestos = [];
 function servicioRapido() {
+  _srRepuestos = [];
+  const tecs = getTecnicos();
   let h = _invCab('⚡ Servicio rápido');
   h += '<div class="iv-nota" style="margin-top:0">Para trabajos cortos que se cobran sin crear orden.</div>';
   h += '<div class="iv-chips">'+SERV_RAPIDOS.map(x=>'<button class="iv-chip" onclick="document.getElementById(\'sr-que\').value=this.textContent;document.getElementById(\'sr-valor\').focus()">'+x+'</button>').join('')+'</div>';
   h += '<div class="iv-form"><label class="iv-full">¿Qué se hizo?<input id="sr-que" class="iv-in" maxlength="80" placeholder="Ej: Calibración de llantas y ajuste de freno trasero"></label>';
-  h += '<label class="iv-full">¿Cuánto se cobra?<input id="sr-valor" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="0" onkeydown="if(event.key===\'Enter\')agregarServicioRapido()"></label></div>';
+  h += '<label>Mano de obra (valor)<input id="sr-valor" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="0"></label>';
+  h += '<label>Técnico que lo hizo<select id="sr-tec" class="iv-in"><option value="">Elegir…</option>'+tecs.map(t=>'<option>'+_escA(t)+'</option>').join('')+(tecs.includes(usuarioActual?.nombre)?'':'<option>'+_escA(usuarioActual?.nombre||'Recepción')+'</option>')+'</select></label></div>';
+  h += '<div class="sr-rep"><div class="sr-rep-t">¿Usó algún repuesto? <small>(se descuenta del inventario)</small></div>';
+  h += '<div class="iv-fila"><input id="sr-buscar" class="iv-in" placeholder="Buscar repuesto por nombre o código…" autocomplete="off" oninput="srBuscarRep(this.value)">'
+     + '<button type="button" class="ad-btn2" title="Escanear" onclick="invEscanear(srCodigoRep)">📷</button></div>';
+  h += '<div id="sr-res" class="iv-asig"></div><div id="sr-lista"></div></div>';
+  h += '<div class="sr-total" id="sr-total"></div>';
   h += '<div class="iv-pie"><button class="ad-btn" onclick="agregarServicioRapido()">Agregar a la venta</button></div>';
   invModal(h, '', 'sr-ov');
+  document.getElementById('sr-valor').addEventListener('input', srPintar);
+  srPintar();
   setTimeout(() => document.getElementById('sr-que')?.focus(), 60);
+}
+function srCodigoRep(c) {
+  const p = inventarioCache.find(x => x.codigo_barras === c);
+  if(p) srAgregarRep(p.id); else showToast('Código '+c+' no encontrado');
+}
+function srBuscarRep(q) {
+  const el = document.getElementById('sr-res'); if(!el) return;
+  q = q.trim().toLowerCase(); if(q.length < 2) { el.innerHTML = ''; return; }
+  const l = inventarioCache.filter(p => !p.es_servicio && ((p.nombre||'').toLowerCase().includes(q) || (p.codigo_barras||'') === q)).slice(0,6);
+  el.innerHTML = l.map(p => '<div class="iv-asig-f" onclick="srAgregarRep(\''+p.id+'\')"><b>'+_escA(p.nombre)+'</b><small>'+_pesos(p.precio_venta)+' · hay '+Number(p.stock||0)+'</small></div>').join('') || '<div class="ad-vacio">Sin resultados</div>';
+}
+function srAgregarRep(id) {
+  const p = inventarioCache.find(x => x.id === id); if(!p) return;
+  const ya = _srRepuestos.find(r => r.id === id);
+  if(ya) ya.cantidad++; else _srRepuestos.push({...p, tipo:'repuesto', cantidad:1, precio_unitario:Number(p.precio_venta)||0});
+  const b = document.getElementById('sr-buscar'); if(b) b.value = '';
+  const r = document.getElementById('sr-res'); if(r) r.innerHTML = '';
+  srPintar();
+}
+function srQuitarRep(i) { _srRepuestos.splice(i,1); srPintar(); }
+function srPintar() {
+  const l = document.getElementById('sr-lista');
+  if(l) l.innerHTML = _srRepuestos.map((r,i) => '<div class="sr-item"><span>'+r.cantidad+' × '+_escA(r.nombre)+'</span><b>'+_pesos(r.precio_unitario*r.cantidad)+'</b><button class="ad-x" onclick="srQuitarRep('+i+')">✕</button></div>').join('');
+  const mo = Math.round(Number(document.getElementById('sr-valor')?.value||0));
+  const rep = _srRepuestos.reduce((t,r) => t + r.precio_unitario*r.cantidad, 0);
+  const t = document.getElementById('sr-total');
+  if(t) t.innerHTML = 'Total <b>'+_pesos(mo+rep)+'</b>'+(rep?'<small>mano de obra '+_pesos(mo)+' + repuestos '+_pesos(rep)+'</small>':'');
 }
 function agregarServicioRapido() {
   const que = (document.getElementById('sr-que')?.value||'').trim();
   const valor = Math.round(Number(document.getElementById('sr-valor')?.value||0));
+  const tec = document.getElementById('sr-tec')?.value||'';
   if(!que) { showToast('⚠ Escribe qué se hizo'); return; }
-  if(!(valor > 0)) { showToast('⚠ Escribe cuánto se cobra'); return; }
-  carritoVenta.push({id:'rapido_'+Date.now(), nombre:'Servicio rápido: '+que, tipo:'servicio', codigo_barras:'', cantidad:1, precio_venta:valor, precio_unitario:valor});
+  if(!(valor > 0) && !_srRepuestos.length) { showToast('⚠ Escribe cuánto se cobra'); return; }
+  if(!tec) { showToast('⚠ Elige el técnico que lo hizo'); return; }
+  if(valor > 0) carritoVenta.push({id:'rapido_'+Date.now(), nombre:'Servicio rápido: '+que, tipo:'servicio', codigo_barras:'', cantidad:1, precio_venta:valor, precio_unitario:valor, tecnico:tec});
+  _srRepuestos.forEach(r => {
+    const ya = carritoVenta.find(c => c.id === r.id);
+    if(ya) { ya.cantidad += r.cantidad; if(!ya.tecnico) ya.tecnico = tec; }
+    else carritoVenta.push({...r, tecnico:tec});
+  });
   document.getElementById('sr-ov')?.remove();
   renderTablaPos();
   showToast('✓ Agregado: '+que);
@@ -5671,6 +5721,7 @@ function renderFormPago(subtotal) {
       <div class="field"><label>Teléfono</label><input type="tel" id="pago-cliente-tel" placeholder="3001234567"></div>
     </div>
     <div class="field" style="margin-bottom:18px;"><label>Orden de servicio asociada</label><input type="text" id="pago-orden-id" placeholder="ORD-001 (opcional)" oninput="this.value=this.value.toUpperCase()"></div>
+    <label class="vt-recibo"><input type="checkbox" id="pago-recibo" ${localStorage.getItem('rte_recibo_venta')==='no'?'':'checked'} onchange="localStorage.setItem('rte_recibo_venta',this.checked?'si':'no')"> 🧾 Imprimir recibo para el cliente</label>
 
     <!-- Método de pago -->
     <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Método de pago</div>
@@ -5723,7 +5774,7 @@ function renderFormPago(subtotal) {
     <!-- Botón cobrar -->
     <button onclick="procesarVenta(${subtotal})" style="width:100%;background:var(--green);color:#000;border:none;border-radius:12px;padding:16px;font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      Registrar venta y generar recibo
+      Registrar venta
     </button>
     <button onclick="document.getElementById('venta-pago').style.display='none'" style="width:100%;margin-top:8px;background:none;border:1px solid var(--border);border-radius:12px;padding:10px;font-family:var(--sans);font-size:13px;color:var(--text2);cursor:pointer;">Cancelar</button>
   </div>`;
@@ -5855,7 +5906,8 @@ async function _procesarVentaInterno(total) {
     }
   }
 
-  imprimirReciboCaja(ventaGuardada||venta);
+  if(document.getElementById('pago-recibo')?.checked !== false) imprimirReciboCaja(ventaGuardada||venta);
+  else showToast('✓ Venta guardada sin recibo. Si lo piden después, se reimprime desde Caja del día.');
   // Clear cart
   carritoVenta = [];
   renderTablaPos();
@@ -5911,6 +5963,7 @@ function imprimirReciboCaja(venta) {
   <div class="bold" style="margin-bottom:4px;">PRODUCTOS / SERVICIOS</div>
   ${items.map(i=>`
   <div class="row"><span>${i.cantidad}x ${i.nombre}</span><span>$${(i.precio_unitario*i.cantidad).toLocaleString('es-CO')}</span></div>`).join('')}
+  ${(()=>{const t=[...new Set(items.map(i=>i.tecnico).filter(Boolean))];return t.length?`<div class="row"><span>Técnico:</span><span>${t.join(', ')}</span></div>`:'';})()}
   <div class="line"></div>
   <div class="row total"><span>TOTAL</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
   ${abonoAplicadoVenta(venta)>0?`<div class="row"><span>Abonos anteriores</span><span>-$${abonoAplicadoVenta(venta).toLocaleString('es-CO')}</span></div>
