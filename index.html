@@ -2338,7 +2338,13 @@ function mostrarFormAbonoOrden(id) {
   const f = document.getElementById('abono-form-'+id);
   if(f) f.style.display = f.style.display === 'none' ? 'block' : 'none';
 }
+let _guardandoAbono = false;
 async function guardarAbonoOrden(id) {
+  if(_guardandoAbono) return;
+  _guardandoAbono = true;
+  try { await _guardarAbonoOrdenInterno(id); } finally { _guardandoAbono = false; }
+}
+async function _guardarAbonoOrdenInterno(id) {
   const valor = Number(document.getElementById('abono-valor-'+id)?.value||0);
   const metodo = document.getElementById('abono-metodo-'+id)?.value || 'efectivo';
   const detalle = document.getElementById('abono-concepto-'+id)?.value.trim() || '';
@@ -3743,11 +3749,18 @@ function calcMixtoEntrega(total) {
 }
 
 async function finalizarEntrega(ordenId, ventaId, total, overlay) {
+  if(_cobroEnCurso) return;
+  _cobroEnCurso = true;
+  try { await _finalizarEntregaInterno(ordenId, ventaId, total, overlay); } finally { _cobroEnCurso = false; }
+}
+
+async function _finalizarEntregaInterno(ordenId, ventaId, total, overlay) {
   // Validar método de pago
   if(!metodoPagoEntrega){ showToast('⚠ Selecciona el método de pago'); return; }
 
   const itemsFinal = window._entregaItems || [];
-  const totalFinal = window._entregaTotal || total;
+  // Si ya pagó todo con abonos, el saldo es 0 (no volver a cobrar el total)
+  const totalFinal = (window._entregaTotal != null ? Number(window._entregaTotal) : Number(total));
   const valorTotalOrden = (window._entregaSubtotal!=null ? window._entregaSubtotal : totalFinal);
   const oData = window._entregaOrden || {};
 
@@ -3757,8 +3770,12 @@ async function finalizarEntrega(ordenId, ventaId, total, overlay) {
     pagos.pago_nequi = Number(document.getElementById('emix-nequi')?.value||0);
     pagos.pago_transferencia = Number(document.getElementById('emix-transferencia')?.value||0);
     pagos.pago_tarjeta = Number(document.getElementById('emix-tarjeta')?.value||0);
-    const sumaMixto = Object.values(pagos).reduce((a,b)=>a+b,0);
+    const sumaMixto = _sumaPagos(pagos);
     if(sumaMixto <= 0){ showToast('⚠ Ingresa los montos del pago mixto'); return; }
+    if(sumaMixto !== Number(totalFinal)){
+      showToast(sumaMixto < totalFinal ? '⚠ Pago mixto: faltan $'+(totalFinal-sumaMixto).toLocaleString('es-CO') : '⚠ Pago mixto: sobran $'+(sumaMixto-totalFinal).toLocaleString('es-CO'));
+      return;
+    }
   } else {
     pagos['pago_'+metodoPagoEntrega] = totalFinal;
   }
@@ -3767,21 +3784,26 @@ async function finalizarEntrega(ordenId, ventaId, total, overlay) {
   if(btn){ btn.textContent='Guardando...'; btn.disabled=true; }
 
   try {
-    // 1. Marcar orden como entregada AHORA (solo si el usuario confirmó el pago)
-    await fetch(SUPA_URL+'/rest/v1/ordenes?id=eq.'+ordenId, {
-      method:'PATCH',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body: JSON.stringify({estado:'entregada', aviso_admin_listo:false, fecha_entrega:new Date().toISOString(), valor_pagado:valorTotalOrden})
-    });
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    const restaurarBtn = () => { if(btn){ btn.textContent='🖨️ Guardar pago e imprimir recibo'; btn.disabled=false; } };
 
-    // 1b. Auto-apertura de caja si es la primera venta del dia
+    // 0. No cobrar dos veces la misma orden
+    const rPrev = await fetch(SUPA_URL+'/rest/v1/ventas?orden_id=eq.'+encodeURIComponent(ordenId)+'&tipo=eq.servicio_entregado&select=id,total,fecha&limit=1', {headers:H});
+    if(!rPrev.ok){ showToast('❌ Sin conexión. No se cobró nada; intenta de nuevo.'); restaurarBtn(); return; }
+    const prev = await rPrev.json();
+    if(prev.length){
+      showToast('⚠ Esta orden YA fue cobrada ($'+Number(prev[0].total||0).toLocaleString('es-CO')+'). No se cobró otra vez.');
+      overlay.remove(); renderPanel(); return;
+    }
+
+    // 1. Auto-apertura de caja si es la primera venta del dia
     const cajaOK = await asegurarCajaAbiertaHoy();
-    if(!cajaOK){ showToast('❌ No se pudo abrir la caja'); if(btn){btn.textContent='🖨️ Guardar pago e imprimir recibo'; btn.disabled=false;} return; }
+    if(!cajaOK){ showToast('❌ No se pudo abrir la caja'); restaurarBtn(); return; }
 
-    // 2. Registrar en caja AHORA
+    // 2. Registrar el pago PRIMERO
     const ventaResp = await fetch(SUPA_URL+'/rest/v1/ventas', {
       method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+      headers:{...H,'Content-Type':'application/json','Prefer':'return=representation'},
       body: JSON.stringify({
         items: itemsFinal,
         subtotal: totalFinal,
@@ -3794,9 +3816,21 @@ async function finalizarEntrega(ordenId, ventaId, total, overlay) {
         created_by: usuarioActual?.nombre||'admin',
         ...pagos
       })
-    });
+    }).catch(() => null);
+    if(!ventaResp || !ventaResp.ok){
+      showToast('❌ El pago NO se guardó (revisa el internet). La orden sigue sin entregar; intenta de nuevo.');
+      restaurarBtn(); return;
+    }
     const ventaData = await ventaResp.json();
     const venta = Array.isArray(ventaData) ? ventaData[0] : ventaData;
+
+    // 3. Solo con el pago guardado, marcar la orden como entregada
+    const rOrd = await fetch(SUPA_URL+'/rest/v1/ordenes?id=eq.'+ordenId, {
+      method:'PATCH',
+      headers:{...H,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({estado:'entregada', aviso_admin_listo:false, fecha_entrega:new Date().toISOString(), valor_pagado:valorTotalOrden})
+    }).catch(() => null);
+    if(!rOrd || !rOrd.ok) showToast('⚠ El pago quedó guardado, pero la orden no cambió a entregada. Márcala a mano.');
 
     overlay.remove();
     imprimirReciboCaja(venta || {items:itemsFinal, total:totalFinal, metodo_pago:metodoPagoEntrega, ...pagos});
@@ -4467,8 +4501,18 @@ function calcMixto(total) {
   }
 }
 
+// Evita que un doble toque guarde el mismo cobro dos veces
+let _cobroEnCurso = false;
+function _sumaPagos(p) { return Object.values(p).reduce((a,b)=>a+Number(b||0),0); }
+
 async function procesarVenta(total) {
+  if(_cobroEnCurso) return;
   if(!carritoVenta.length) { showToast('Agrega productos al carrito'); return; }
+  _cobroEnCurso = true;
+  try { await _procesarVentaInterno(total); } finally { _cobroEnCurso = false; }
+}
+
+async function _procesarVentaInterno(total) {
   const nombre = document.getElementById('pago-cliente-nombre')?.value.trim()||'';
   const tel = document.getElementById('pago-cliente-tel')?.value.trim()||'';
   const ordenId = document.getElementById('pago-orden-id')?.value.trim()||'';
@@ -4479,6 +4523,11 @@ async function procesarVenta(total) {
     pagos.pago_daviplata = Number(document.getElementById('mix-daviplata')?.value||0);
     pagos.pago_transferencia = Number(document.getElementById('mix-transferencia')?.value||0);
     pagos.pago_tarjeta = Number(document.getElementById('mix-tarjeta')?.value||0);
+    const sumaMix = _sumaPagos(pagos);
+    if(sumaMix !== Number(total)) {
+      showToast(sumaMix < total ? '⚠ Pago mixto: faltan $'+(total-sumaMix).toLocaleString('es-CO') : '⚠ Pago mixto: sobran $'+(sumaMix-total).toLocaleString('es-CO'));
+      return;
+    }
   } else {
     if(metodoPagoSel==='daviplata') { pagos.pago_daviplata = total; } else { pagos['pago_'+metodoPagoSel] = total; }
   }
@@ -4506,7 +4555,11 @@ async function procesarVenta(total) {
     method:'POST',
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
     body: JSON.stringify(venta)
-  });
+  }).catch(() => null);
+  if(!resp || !resp.ok) {
+    showToast('❌ La venta NO se guardó (revisa el internet). No entregues recibo; intenta de nuevo.');
+    return;
+  }
   const data = await resp.json();
 
   // Descontar stock de inventario
@@ -4690,7 +4743,13 @@ function abrirAnulacion(ventaId) {
   setTimeout(function(){ input.focus(); }, 150);
 }
 
+let _anulando = false;
 async function procesarAnulacion(ventaId, motivo) {
+  if(_anulando) return;
+  _anulando = true;
+  try { await _procesarAnulacionInterno(ventaId, motivo); } finally { _anulando = false; }
+}
+async function _procesarAnulacionInterno(ventaId, motivo) {
   showToast('Anulando...');
   const resp = await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+ventaId+'&select=*', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
@@ -4698,6 +4757,7 @@ async function procesarAnulacion(ventaId, motivo) {
   const rows = await resp.json();
   const venta = rows[0];
   if(!venta) { showToast('Error: venta no encontrada'); return; }
+  if(venta.tipo === 'anulada') { showToast('⚠ Esta venta ya estaba anulada'); cargarVentasHoy(); return; }
   // Restaurar stock
   const items = venta.items || [];
   for(let i=0; i<items.length; i++) {
@@ -4717,11 +4777,12 @@ async function procesarAnulacion(ventaId, motivo) {
     }
   }
   // Marcar como anulada
-  await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+ventaId, {
+  const rAnu = await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+ventaId, {
     method:'PATCH',
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
     body: JSON.stringify({tipo:'anulada', motivo_anulacion:motivo, anulada_por:usuarioActual?.nombre||'admin', total:0})
-  });
+  }).then(r => r.ok ? r : null).catch(() => null);
+  if(!rAnu) { showToast('❌ No se pudo anular (revisa el internet)'); return; }
   showToast('✓ Venta anulada — stock restaurado');
   cargarVentasHoy();
 }
@@ -5063,17 +5124,24 @@ async function borrarMovCaja(id) {
   }
 }
 
+let _guardandoMov = false;
 async function registrarMovCaja() {
   const concepto = document.getElementById('mov-concepto')?.value.trim();
   const valor = Number(document.getElementById('mov-valor')?.value||0);
   const metodo = document.getElementById('mov-metodo')?.value||'efectivo';
   if(!concepto) { showToast('Escribe el concepto'); return; }
   if(!valor) { showToast('Escribe el valor'); return; }
-  await fetch(SUPA_URL+'/rest/v1/caja', {
-    method:'POST',
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-    body: JSON.stringify({tipo:tipoMovSel, concepto, valor, metodo_pago:metodo, created_by:usuarioActual?.nombre||'admin'})
-  });
+  if(_guardandoMov) return;
+  _guardandoMov = true;
+  let rMov = null;
+  try {
+    rMov = await fetch(SUPA_URL+'/rest/v1/caja', {
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({tipo:tipoMovSel, concepto, valor, metodo_pago:metodo, created_by:usuarioActual?.nombre||'admin'})
+    }).catch(() => null);
+  } finally { _guardandoMov = false; }
+  if(!rMov || !rMov.ok) { showToast('❌ El movimiento NO se guardó (revisa el internet)'); return; }
   showToast('Movimiento registrado');
   renderCajaDelDia(document.getElementById('caja-contenido'));
 }
