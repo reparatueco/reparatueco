@@ -794,29 +794,18 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
             <div class="rec-chips" id="rec-chips"></div>
             <select id="r-servicio" onchange="mostrarBadgeServicio(this.value)" style="display:none;">
               <option value="">Seleccionar...</option>
+              <option>Despinche</option>
+              <option>Cambio de llanta</option>
               <option>Mantenimiento Full</option>
               <option>Mantenimiento Básico</option>
-              <option>Despinche</option>
-              <option>Revisión eléctrica</option>
               <option>Lavada</option>
-              <option>Revisión de frenos</option>
-              <option>Reparación de tapas</option>
-              <option>Revisión general</option>
-              <option>Cambio de batería</option>
-              <option>Cambio de motor</option>
-              <option>Frenos y mecánica</option>
-              <option>Pantalla / controlador</option>
-              <option>Diagnóstico completo</option>
-              <option>Cambio de llanta</option>
+              <option>Revisión y diagnóstico</option>
+              <option>Frenos</option>
+              <option>Sistema eléctrico</option>
+              <option>Batería</option>
+              <option>Motor</option>
               <option>Dirección y suspensión</option>
-              <option>Cambio de pastillas / bandas</option>
-              <option>Escaneo de batería</option>
-              <option>Luces y direccionales</option>
-              <option>Acelerador</option>
-              <option>Instalación de accesorios</option>
-              <option>Cableado</option>
-              <option>Cargador</option>
-              <option>Soldadura</option>
+              <option>Carcasa, soldadura y accesorios</option>
               <option>Otro</option>
             </select>
             <!-- Campo para escribir si es Otro -->
@@ -2101,8 +2090,8 @@ function resetRecepcion() {
 }
 // ===== Nueva orden: botones de servicio, colores y aviso de datos faltantes (solo visual) =====
 // Lista única de servicios del taller (Nueva orden usa el <select id="r-servicio">, que tiene la misma lista)
-const SERVICIOS_TALLER = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Cambio de llanta','Revisión eléctrica','Lavada','Revisión de frenos','Cambio de pastillas / bandas','Dirección y suspensión','Reparación de tapas','Revisión general','Escaneo de batería','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Acelerador','Luces y direccionales','Cableado','Cargador','Instalación de accesorios','Soldadura','Diagnóstico completo','Otro'];
-const REC_SERV_EMOJI = {'Cambio de llanta':'🛞','Dirección y suspensión':'🦾','Cambio de pastillas / bandas':'🛑','Escaneo de batería':'🔋','Luces y direccionales':'💡','Acelerador':'🎚️','Instalación de accesorios':'🧩','Cableado':'🔌','Cargador':'🔌','Soldadura':'🔥','Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
+const SERVICIOS_TALLER = ['Despinche','Cambio de llanta','Mantenimiento Full','Mantenimiento Básico','Lavada','Revisión y diagnóstico','Frenos','Sistema eléctrico','Batería','Motor','Dirección y suspensión','Carcasa, soldadura y accesorios','Otro'];
+const REC_SERV_EMOJI = {'Cambio de llanta':'🛞','Dirección y suspensión':'🦾','Revisión y diagnóstico':'🔍','Frenos':'🛑','Sistema eléctrico':'⚡','Batería':'🔋','Motor':'⚙️','Carcasa, soldadura y accesorios':'🧩','Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
 function contarFotosRec() {
   const g = document.getElementById('pg-ingreso'), c = document.getElementById('rec-fotos-cnt');
   if(!g || !c) return;
@@ -2120,7 +2109,7 @@ const ALERTA_DIAS = {
   pendiente_admin: {dias:2, txt:'Esperando tu aprobación'},
   listo:           {dias:7, txt:'Lista sin recoger'}
 };
-const REC_SERV_TOP = ['Despinche','Cambio de llanta','Mantenimiento Full','Lavada','Revisión general','Mantenimiento Básico','Revisión eléctrica','Otro'];
+const REC_SERV_TOP = ['Despinche','Cambio de llanta','Mantenimiento Full','Mantenimiento Básico','Lavada','Revisión y diagnóstico','Otro'];
 function pintarChipsServicio() {
   const cont = document.getElementById('rec-chips'), sel = document.getElementById('r-servicio');
   if(!cont || !sel) return;
@@ -2839,7 +2828,7 @@ async function editarServicioExtra(ordenId, idx) {
   if(!ex) return;
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.4);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
-  const servicioOpts = SERVICIOS_TALLER.map(s=>`<option value="${s}" ${ex.servicio===s?'selected':''}>${s}</option>`).join('');
+  const servicioOpts = (SERVICIOS_TALLER.includes(ex.servicio)||!ex.servicio?SERVICIOS_TALLER:[ex.servicio,...SERVICIOS_TALLER]).map(s=>`<option value="${s}" ${ex.servicio===s?'selected':''}>${s}</option>`).join('');
   overlay.innerHTML = `
   <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;padding:24px 20px 36px;box-shadow:0 -8px 40px rgba(249,115,22,0.15);">
     <div style="width:40px;height:4px;background:#ffedd5;border-radius:2px;margin:0 auto 20px;"></div>
