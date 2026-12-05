@@ -462,6 +462,8 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-accion{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .om-main{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:none;border-radius:14px;padding:15px;font-family:var(--sans);font-size:16px;font-weight:800;color:#022c22!important;background:linear-gradient(135deg,#00e676,#00e5ff);cursor:pointer;box-shadow:0 6px 22px rgba(0,229,255,.25)}
 .om-main:disabled{opacity:.6}
+.om-main-wa{background:linear-gradient(135deg,#25d366,#4ade80)}
+.om-btn-ancho{width:100%;margin-top:8px}
 .om-info{border-radius:12px;padding:12px 14px;text-align:center;font-size:13px;font-weight:600;background:rgba(148,163,184,.1);color:#cbd5e1;border:1px solid rgba(148,163,184,.25)}
 .om-info-amber{background:rgba(255,179,0,.1);color:#fbbf24;border-color:rgba(255,179,0,.3)}
 .om-info-verde{background:rgba(0,230,118,.1);color:#4ade80;border-color:rgba(0,230,118,.3)}
@@ -3268,17 +3270,23 @@ async function abrirModalTecnico(id) {
   } else if(o.estado === 'en_proceso') {
     html += '<button class="om-main" onclick="marcarListo(\''+id+'\')">'+ico(IC.check,18)+'Marcar como terminada</button>';
   } else if(o.estado === 'pendiente_admin') {
-    if(esAdmin) html += '<button class="om-main" onclick="omAprobarLista(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\',this)">'+ico(IC.check,18)+'Aprobar: la orden quedó lista</button>';
+    // Admin y recepción (Lina, Mayra) aprueban aquí mismo, sin ir al panel de órdenes
+    if(puedeCobrar) html += '<button class="om-main" onclick="omAprobarLista(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\',this)">'+ico(IC.check,18)+'Aprobar: la orden quedó lista</button>';
     else html += '<div class="om-info om-info-amber">Esperando que la administradora la revise y apruebe</div>';
   } else if(o.estado === 'listo') {
-    if(puedeCobrar) html += '<button class="om-main" onclick="cambiarEstadoOrden(\''+id+'\',\'entregada\')">'+ico(IC.flag,18)+'Entregar y cobrar</button>';
+    if(puedeCobrar && o.aviso_admin_listo && telDig) {
+      // Recién aprobada: el siguiente paso es avisar al cliente; cobrar queda justo debajo
+      html += '<button class="om-main om-main-wa" onclick="omAvisarLista(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\')">'+ico(IC.wa,18)+'Avisar al cliente que está lista</button>';
+      html += '<button class="om-btn2 om-btn-ancho" onclick="cambiarEstadoOrden(\''+id+'\',\'entregada\')">'+ico(IC.flag,15)+'Entregar y cobrar</button>';
+    }
+    else if(puedeCobrar) html += '<button class="om-main" onclick="cambiarEstadoOrden(\''+id+'\',\'entregada\')">'+ico(IC.flag,18)+'Entregar y cobrar</button>';
     else html += '<div class="om-info om-info-verde">Lista. La administradora avisará al cliente</div>';
   } else if(o.estado === 'entregada') {
     html += '<div class="om-info">Esta orden ya fue entregada al cliente</div>';
   }
   if(puedeCobrar && telDig) {
     html += '<div class="om-wa2">';
-    if(o.estado === 'listo' || o.estado === 'pendiente_admin') html += '<button class="om-btn2 om-wa" onclick="reenviarWAListo(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\')">'+ico(IC.send,14)+'Avisar que está lista</button>';
+    if((o.estado === 'listo' && !o.aviso_admin_listo) || o.estado === 'pendiente_admin') html += '<button class="om-btn2 om-wa" onclick="reenviarWAListo(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\')">'+ico(IC.send,14)+'Avisar que está lista</button>';
     html += '<button class="om-btn2" onclick="reenviarWARecepcion(\''+id+'\')">'+ico(IC.send,14)+'Reenviar registro</button>';
     html += '</div>';
   }
@@ -3428,6 +3436,12 @@ async function omGuardarPendiente() {
 async function omAprobarLista(id, nombre, tel, btn) {
   await omGuardarPendiente();
   await adminAprobarListo(id, nombre, tel, btn);
+  ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
+  allOrdenes = [];
+  abrirModalTecnico(id);
+}
+async function omAvisarLista(id, nombre, tel) {
+  await adminAvisarListoCliente(id, nombre, tel);
   ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
   allOrdenes = [];
   abrirModalTecnico(id);
