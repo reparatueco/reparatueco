@@ -4800,8 +4800,8 @@ function renderPanelLista(ordenes, estado) {
 
 
   const filtradas = ordenes.filter(o=>o.estado===estado);
-  // Las que más llevan esperando van primero (excepto terminadas: las más nuevas arriba)
-  if(estado !== 'listo') filtradas.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
+  // Las más recientes arriba y las más viejas al final (pedido de Leidy)
+  filtradas.sort((a,b) => new Date(b.fecha) - new Date(a.fecha));
   _panelFiltradas = filtradas; // guardar para búsqueda de tab
 
   const countEl = document.getElementById('panel-tab-count');
