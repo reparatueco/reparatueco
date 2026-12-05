@@ -558,7 +558,42 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 body.recepcion-mode .solo-admin{display:none!important}
 #caja-tabs{display:none!important}
 .tecnico-mode .sb-grupo,.tecnico-mode .sb-sep{display:none!important}
-.sb-grupo{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#64748b!important;padding:14px 14px 4px}
+.sb-grupo{display:flex;align-items:center;justify-content:space-between;width:100%;background:none!important;border:none;cursor:pointer;font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#64748b!important;padding:14px 14px 4px;text-align:left}
+.sb-grupo:hover{color:#cbd5e1!important}
+.sb-chev{width:14px;height:14px;transition:transform .2s ease}.sb-grupo.cerrado .sb-chev{transform:rotate(-90deg)}
+.sb-items{display:flex;flex-direction:column;gap:3px}.sb-items.cerrado{display:none}
+body.recepcion-mode .sb-items.solo-admin{display:none!important}
+.ad-volver{background:#0b1222!important;border:1px solid rgba(103,232,249,.35);border-radius:10px;color:#67e8f9!important;font-family:var(--sans);font-size:13px;font-weight:700;padding:7px 12px;cursor:pointer}
+.ad-card{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;margin-bottom:12px}
+.ad-card-t{font-size:14px;font-weight:800;color:#e2e8f0!important;margin-bottom:10px}
+.ad-form{display:grid;grid-template-columns:150px 1fr 1fr 1fr 140px;gap:10px;margin-bottom:10px}
+.ad-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#94a3b8!important;min-width:0}
+.ad-form input,.ad-form select,#mg-mes,#rd-dia{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#e2e8f0!important;font-family:var(--sans);font-size:14px;padding:9px 10px;outline:none;min-width:0}
+.ad-btn{background:linear-gradient(135deg,#16a34a,#0ea5e9)!important;border:none;border-radius:10px;color:#fff!important;font-family:var(--sans);font-size:14px;font-weight:800;padding:11px 18px;cursor:pointer}
+.ad-btn2{background:#0b1222!important;border:1px solid rgba(103,232,249,.4);border-radius:10px;color:#67e8f9!important;font-family:var(--sans);font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer}
+.ad-nota{font-size:12px;color:#94a3b8!important;margin:10px 0 2px}.ad-nota b{color:#fbbf24!important}
+.ad-fila-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ad-fila-t .ad-card-t{margin:0}
+.ad-total{font-size:13px;color:#94a3b8!important;margin:12px 0 8px}.ad-total b{font-family:var(--mono);font-size:17px;color:#f87171!important;margin-left:6px}
+.ad-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ad-tr{display:grid;grid-template-columns:80px 1fr 170px 130px 110px 30px;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.ad-tr4{grid-template-columns:80px 1fr 140px 110px}
+.ad-th{background:#0b1222!important;border-radius:8px 8px 0 0}.ad-th>div.v{color:#94a3b8!important}.ad-th>div{font-size:10.5px!important;font-weight:800;text-transform:uppercase;color:#94a3b8!important}
+.ad-f,.ad-m,.ad-k{color:#94a3b8!important;font-size:12px}.ad-c{color:#e2e8f0!important;min-width:0;word-break:break-word}
+.ad-tr .v{text-align:right;font-family:var(--mono);font-weight:700;color:#4ade80!important;white-space:nowrap}.ad-tr .v.neg{color:#f87171!important}
+.ad-x{background:none!important;border:none;color:#64748b!important;cursor:pointer;font-size:13px}.ad-x:hover{color:#f87171!important}
+.ad-vacio{font-size:13px;color:#94a3b8!important;padding:10px 0}
+.rd-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.rd-col,.rd-res{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
+.rd-col-t{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#4ade80!important;margin-bottom:8px}.rd-col.neg .rd-col-t{color:#f87171!important}
+.rd-l{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;color:#cbd5e1!important}.rd-l b{font-family:var(--mono);color:#e2e8f0!important}
+.rd-l.tot{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:8px;font-weight:800}.rd-l.tot b{color:#4ade80!important}.rd-col.neg .rd-l.tot b{color:#f87171!important}
+.rd-res{display:flex;flex-direction:column;justify-content:center;border-color:rgba(74,222,128,.4)}.rd-res span{font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8!important}
+.rd-res b{font-family:var(--mono);font-size:26px;color:#4ade80!important}.rd-res small{font-size:11px;color:#64748b!important}
+.rd-res.neg{border-color:rgba(248,113,113,.4)}.rd-res.neg b{color:#f87171!important}
+@media(max-width:760px){.ad-form{grid-template-columns:1fr 1fr}.ad-form .ad-ancho{grid-column:1/-1}.rd-grid{grid-template-columns:1fr}
+ .ad-th{display:none}.ad-tr{grid-template-columns:56px 1fr auto 24px;grid-template-areas:"f c v x" "f k k k" "f m m m";gap:2px 8px}
+ .ad-tr>.ad-f{grid-area:f}.ad-tr>.ad-c{grid-area:c}.ad-tr>.ad-k{grid-area:k}.ad-tr>.ad-m{grid-area:m}.ad-tr>.v{grid-area:v}.ad-tr>div:last-child:not(.v){grid-area:x}
+ .ad-tr4{grid-template-columns:56px 1fr auto;grid-template-areas:"f c v" "f m m"}}
 .sb-sep{height:1px;background:rgba(255,255,255,.06);margin:8px 10px}
 .sb-pronto{font-size:9.5px;font-weight:700;color:#fbbf24!important;border:1px solid rgba(251,191,36,.4);border-radius:5px;padding:0 5px;margin-left:auto}
 .sidebar-nav{overflow-y:auto}
@@ -681,7 +716,8 @@ body.recepcion-mode .solo-admin{display:none!important}
       <button class="sidebar-nav-item active" id="nav-home" onclick="goScreen('home',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio
       </button>
-      <div class="sb-grupo">Taller</div>
+      <button type="button" class="sb-grupo" data-grupo="taller" onclick="toggleGrupoMenu(this)">Taller<svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="sb-items" data-grupo="taller">
       <button class="sidebar-nav-item" id="nav-recepcion" onclick="goScreen('recepcion',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7-7 7 7"/></svg>Nueva orden
       </button>
@@ -697,6 +733,7 @@ body.recepcion-mode .solo-admin{display:none!important}
       <button class="sidebar-nav-item" id="nav-historial-sb" onclick="goScreen('historial',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Historial de órdenes
       </button>
+      </div>
       <div class="sb-sep"></div>
       <button class="sidebar-nav-item" id="nav-clientes" onclick="goScreen('clientes',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes
@@ -704,18 +741,27 @@ body.recepcion-mode .solo-admin{display:none!important}
       <button class="sidebar-nav-item" id="nav-ventas" onclick="irCaja('ventas',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Ventas
       </button>
-      <div class="sb-grupo">Caja</div>
+      <button type="button" class="sb-grupo" data-grupo="caja" onclick="toggleGrupoMenu(this)">Caja<svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="sb-items" data-grupo="caja">
       <button class="sidebar-nav-item" id="nav-caja" onclick="irCaja('caja',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Caja del día
       </button>
       <button class="sidebar-nav-item" id="nav-abonos" onclick="irCaja('abonos',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>Abonos y encargos
       </button>
+      </div>
       <div class="sb-sep"></div>
       <button class="sidebar-nav-item" id="nav-inventario" onclick="goScreen('inventario',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>Inventario
       </button>
-      <div class="sb-grupo solo-admin">Administración</div>
+      <button type="button" class="sb-grupo solo-admin" data-grupo="admin" onclick="toggleGrupoMenu(this)">Administración<svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="sb-items solo-admin" data-grupo="admin">
+      <button class="sidebar-nav-item solo-admin" id="nav-resumen" onclick="irAdmin('resumen',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3M8 17h6"/></svg>Resumen del día
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-misgastos" onclick="irAdmin('gastos',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Mis gastos
+      </button>
       <button class="sidebar-nav-item solo-admin" id="nav-cierres" onclick="irCaja('cierres',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Cierres de caja
       </button>
@@ -731,6 +777,7 @@ body.recepcion-mode .solo-admin{display:none!important}
       <button class="sidebar-nav-item solo-admin" id="nav-config" onclick="abrirConfiguracion(this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración
       </button>
+      </div>
     </nav>
   </div>
 
@@ -1172,6 +1219,14 @@ body.recepcion-mode .solo-admin{display:none!important}
     </div>
 
     <!-- CONFIG -->
+    <div id="screen-admin" class="screen">
+      <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <button onclick="goScreen('home',document.getElementById('nav-home'))" class="ad-volver">‹ Inicio</button>
+        <div class="section-title" id="admin-titulo" style="margin:0;">Administración</div>
+      </div>
+      <div id="admin-contenido"></div>
+    </div>
+
     <div id="screen-config" class="screen">
       <div style="padding-top:4px;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
         <button onclick="goScreen('home',document.getElementById('ttab-home'))" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.25);border-radius:10px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Inicio</button>
@@ -1488,7 +1543,7 @@ function aplicarConfig() {
 
 // ===== NAV =====
 // Pantallas y pestañas que recepción no puede abrir
-const RECEP_PANTALLAS_PROHIBIDAS = ['config','historial','clientes'];
+const RECEP_PANTALLAS_PROHIBIDAS = ['config','historial','clientes','admin'];
 const RECEP_TABS_CAJA_PROHIBIDAS = ['historial_caja','nomina'];
 function esRecepcionActual() { return !!(usuarioActual && usuarioActual.rol === 'recepcion'); }
 function marcarSoloAdmin() {
@@ -1515,6 +1570,158 @@ function irCaja(sec, el) {
 }
 function abrirUsuarios(el) { _modoConfig = 'usuarios'; goScreen('config', el); }
 function abrirConfiguracion(el) { _modoConfig = 'config'; goScreen('config', el); }
+// ----- Menú: grupos que se abren y cierran (se recuerda cuáles cerró la persona) -----
+function _gruposCerrados() { try { return JSON.parse(localStorage.getItem('rte_menu_cerrados')||'[]'); } catch(e) { return []; } }
+function toggleGrupoMenu(btn) {
+  const items = btn.nextElementSibling; if(!items) return;
+  const cerrar = !items.classList.contains('cerrado');
+  items.classList.toggle('cerrado', cerrar); btn.classList.toggle('cerrado', cerrar);
+  if(btn.closest('#sidebarNav')) {
+    let c = _gruposCerrados().filter(g => g !== btn.dataset.grupo);
+    if(cerrar) c.push(btn.dataset.grupo);
+    try { localStorage.setItem('rte_menu_cerrados', JSON.stringify(c)); } catch(e) {}
+  }
+}
+function aplicarGruposCerrados(raiz) {
+  const c = _gruposCerrados();
+  (raiz||document).querySelectorAll('.sb-grupo[data-grupo]').forEach(b => {
+    const cerr = c.includes(b.dataset.grupo);
+    b.classList.toggle('cerrado', cerr); if(b.nextElementSibling) b.nextElementSibling.classList.toggle('cerrado', cerr);
+  });
+}
+function abrirGrupoDe(el) {
+  const items = el && el.closest && el.closest('.sb-items');
+  if(items && items.classList.contains('cerrado')) { items.classList.remove('cerrado'); if(items.previousElementSibling) items.previousElementSibling.classList.remove('cerrado'); }
+}
+document.addEventListener('DOMContentLoaded', () => aplicarGruposCerrados(document.getElementById('sidebarNav')));
+
+// ----- Administración: Resumen del día y Mis gastos (gastos de la dueña, fuera del cajón) -----
+// Mis gastos = filas de caja tipo 'gasto_admin' con concepto JSON {concepto, categoria}. No cuentan en el
+// efectivo del cajón ni en el cierre de recepción (esas consultas solo leen 'ingreso' y 'gasto').
+const CATEG_GASTO = ['Arriendo','Servicios públicos','Proveedores y repuestos','Pagos a personal','Impuestos','Mantenimiento del local','Publicidad','Transporte','Otros'];
+const METODO_GASTO = [['nequi','Nequi'],['daviplata','Daviplata'],['transferencia','Transferencia'],['tarjeta','Tarjeta'],['efectivo_propio','Efectivo propio']];
+let _adminVista = 'resumen', _adDia = '', _adMes = '', _gastoGuardando = false;
+const _hoyCO = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0,10);
+const _escA = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function irAdmin(vista, el) {
+  if(esRecepcionActual()) { showToast('🔒 Solo el administrador puede entrar aquí'); return; }
+  _adminVista = vista; goScreen('admin', el || document.getElementById(vista==='gastos'?'nav-misgastos':'nav-resumen'));
+}
+function renderAdmin() {
+  const t = document.getElementById('admin-titulo');
+  if(t) t.textContent = _adminVista === 'gastos' ? 'Mis gastos' : 'Resumen del día';
+  if(_adminVista === 'gastos') renderMisGastos(); else renderResumenDia();
+}
+function _leerGasto(m) { let c = {}; try { c = JSON.parse(m.concepto||'{}') || {}; } catch(e) { c = {concepto:m.concepto}; } return {id:m.id, fecha:m.fecha, valor:Number(m.valor||0), metodo:m.metodo_pago, concepto:c.concepto||'', categoria:c.categoria||'Otros'}; }
+const _metNom = k => (METODO_GASTO.find(x=>x[0]===k)||[k,({efectivo:'Efectivo de caja'})[k]||k||''])[1];
+async function renderMisGastos() {
+  const el = document.getElementById('admin-contenido'); if(!el) return;
+  if(!_adMes) _adMes = _hoyCO().slice(0,7);
+  let h = '<div class="ad-card"><div class="ad-card-t">Registrar un gasto mío</div>';
+  h += '<div class="ad-form"><label>Fecha<input type="date" id="mg-fecha" value="'+_hoyCO()+'" max="'+_hoyCO()+'"></label>';
+  h += '<label class="ad-ancho">Concepto<input type="text" id="mg-concepto" maxlength="120" placeholder="Ej: Arriendo de diciembre"></label>';
+  h += '<label>Categoría<select id="mg-categoria">'+CATEG_GASTO.map(c=>'<option>'+c+'</option>').join('')+'</select></label>';
+  h += '<label>Pagado con<select id="mg-metodo">'+METODO_GASTO.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+'</select></label>';
+  h += '<label>Valor<input type="number" id="mg-valor" min="0" inputmode="numeric" placeholder="0"></label></div>';
+  h += '<button class="ad-btn" id="mg-guardar" onclick="guardarMiGasto()">Guardar gasto</button>';
+  h += '<div class="ad-nota">Estos gastos no salen del cajón: no cambian el efectivo ni el cierre de recepción. Si pagas algo con plata del cajón, regístralo en Caja del día.</div></div>';
+  h += '<div class="ad-card"><div class="ad-fila-t"><div class="ad-card-t">Gastos del mes</div><input type="month" id="mg-mes" value="'+_adMes+'" onchange="_adMes=this.value;cargarMisGastos()"></div><div id="mg-lista"><div class="loading"><div class="spinner"></div>Cargando...</div></div></div>';
+  el.innerHTML = h;
+  cargarMisGastos();
+}
+async function cargarMisGastos() {
+  const cont = document.getElementById('mg-lista'); if(!cont) return;
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    const [y,m] = _adMes.split('-').map(Number);
+    const desde = new Date(Date.UTC(y,m-1,1,5)).toISOString(), hasta = new Date(Date.UTC(y,m,1,5)).toISOString();
+    const r = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.gasto_admin&fecha=gte.'+encodeURIComponent(desde)+'&fecha=lt.'+encodeURIComponent(hasta)+'&order=fecha.desc&select=id,fecha,valor,concepto,metodo_pago', {headers:H});
+    if(!r.ok) throw new Error('No se pudieron leer los gastos');
+    const lista = (await r.json()).map(_leerGasto);
+    if(!lista.length) { cont.innerHTML = '<div class="ad-vacio">No hay gastos registrados en este mes.</div>'; return; }
+    const total = lista.reduce((t,g)=>t+g.valor,0);
+    const porCat = {}; lista.forEach(g => porCat[g.categoria] = (porCat[g.categoria]||0) + g.valor);
+    let h = '<div class="ad-total">Total del mes <b>'+_pesos(total)+'</b></div>';
+    h += '<div class="ad-chips">'+Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(kv=>'<span class="hc-chip">'+_escA(kv[0])+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
+    h += '<div class="ad-tabla"><div class="ad-tr ad-th"><div>Fecha</div><div>Concepto</div><div>Categoría</div><div>Pagado con</div><div class="v">Valor</div><div></div></div>';
+    lista.forEach(g => {
+      const f = new Date(g.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'});
+      h += '<div class="ad-tr"><div class="ad-f">'+f+'</div><div class="ad-c">'+_escA(g.concepto)+'</div><div class="ad-k">'+_escA(g.categoria)+'</div><div class="ad-m">'+_escA(_metNom(g.metodo))+'</div><div class="v neg">−'+_pesos(g.valor)+'</div><div><button class="ad-x" title="Borrar" onclick="borrarMiGasto(\''+g.id+'\')">✕</button></div></div>';
+    });
+    cont.innerHTML = h + '</div>';
+  } catch(e) { cont.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+e.message+'</div>'; }
+}
+async function guardarMiGasto() {
+  if(_gastoGuardando) return;
+  const fecha = document.getElementById('mg-fecha').value, concepto = document.getElementById('mg-concepto').value.trim();
+  const categoria = document.getElementById('mg-categoria').value, metodo = document.getElementById('mg-metodo').value;
+  const valor = Math.round(Number(document.getElementById('mg-valor').value||0));
+  if(!concepto) { showToast('⚠ Escribe el concepto'); return; }
+  if(!(valor > 0)) { showToast('⚠ Escribe el valor'); return; }
+  if(!fecha || fecha > _hoyCO()) { showToast('⚠ Revisa la fecha'); return; }
+  const btn = document.getElementById('mg-guardar');
+  _gastoGuardando = true; if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+  try {
+    const cuando = fecha === _hoyCO() ? new Date().toISOString() : new Date(fecha+'T12:00:00-05:00').toISOString();
+    const r = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({tipo:'gasto_admin', valor, metodo_pago:metodo, fecha:cuando, concepto:JSON.stringify({concepto, categoria}), created_by:usuarioActual?.nombre||'admin'})});
+    if(!r.ok) throw new Error('No se pudo guardar ('+r.status+')');
+    showToast('✅ Gasto guardado');
+    document.getElementById('mg-concepto').value = ''; document.getElementById('mg-valor').value = '';
+    _adMes = fecha.slice(0,7); const mm = document.getElementById('mg-mes'); if(mm) mm.value = _adMes;
+    cargarMisGastos();
+  } catch(e) { showToast('❌ '+e.message); }
+  finally { _gastoGuardando = false; if(btn) { btn.disabled = false; btn.textContent = 'Guardar gasto'; } }
+}
+async function borrarMiGasto(id) {
+  if(!confirm('¿Borrar este gasto?')) return;
+  const r = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+encodeURIComponent(id)+'&tipo=eq.gasto_admin', {method:'DELETE', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
+  showToast(r.ok ? '🗑 Gasto borrado' : '❌ No se pudo borrar');
+  cargarMisGastos();
+}
+async function renderResumenDia() {
+  const el = document.getElementById('admin-contenido'); if(!el) return;
+  if(!_adDia) _adDia = _hoyCO();
+  el.innerHTML = '<div class="ad-fila-t" style="margin-bottom:12px"><input type="date" id="rd-dia" value="'+_adDia+'" max="'+_hoyCO()+'" onchange="_adDia=this.value;renderResumenDia()"><button class="ad-btn2" onclick="irAdmin(\'gastos\')">+ Registrar un gasto mío</button></div><div id="rd-cuerpo"><div class="loading"><div class="spinner"></div>Cargando...</div></div>';
+  const cuerpo = document.getElementById('rd-cuerpo');
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    const desde = new Date(_adDia+'T05:00:00Z'), hasta = new Date(desde.getTime()+86400e3);
+    const rango = 'fecha=gte.'+encodeURIComponent(desde.toISOString())+'&fecha=lt.'+encodeURIComponent(hasta.toISOString());
+    const [rv, rc] = await Promise.all([
+      fetchTodo(SUPA_URL+'/rest/v1/ventas?select=id,fecha,total,tipo,metodo_pago,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,orden_id&'+rango, {headers:H}),
+      fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago,created_by&tipo=in.(ingreso,gasto,gasto_admin,abono,abono_orden)&'+rango+'&order=fecha.asc', {headers:H})
+    ]);
+    if(!rv.ok || !rc.ok) throw new Error('No se pudo leer la información del día');
+    const ventas = (await rv.json()).filter(v => v.tipo !== 'anulada');
+    const caja = await rc.json();
+    const totVentas = ventas.reduce((t,v)=>t+cobradoVenta(v),0);
+    const porMet = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
+    ventas.forEach(v => { porMet.efectivo+=Number(v.pago_efectivo||0); porMet.nequi+=Number(v.pago_nequi||0); porMet.daviplata+=Number(v.pago_daviplata||0); porMet.transferencia+=Number(v.pago_transferencia||0); porMet.tarjeta+=Number(v.pago_tarjeta||0); });
+    const suma = tp => caja.filter(m=>m.tipo===tp).reduce((t,m)=>t+Number(m.valor||0),0);
+    const ingresos = suma('ingreso'), gCaja = suma('gasto'), gMios = suma('gasto_admin'), abonos = suma('abono') + suma('abono_orden');
+    const entro = totVentas + ingresos, salio = gCaja + gMios, res = entro - salio;
+    const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
+    let h = '<div class="rd-grid">';
+    h += '<div class="rd-col"><div class="rd-col-t">Entró</div><div class="rd-l"><span>Ventas ('+ventas.length+')</span><b>'+_pesos(totVentas)+'</b></div><div class="rd-l"><span>Otros ingresos</span><b>'+_pesos(ingresos)+'</b></div><div class="rd-l tot"><span>Total entró</span><b>'+_pesos(entro)+'</b></div></div>';
+    h += '<div class="rd-col neg"><div class="rd-col-t">Salió</div><div class="rd-l"><span>Gastos de caja (recepción)</span><b>'+_pesos(gCaja)+'</b></div><div class="rd-l"><span>Mis gastos</span><b>'+_pesos(gMios)+'</b></div><div class="rd-l tot"><span>Total salió</span><b>'+_pesos(salio)+'</b></div></div>';
+    h += '<div class="rd-res'+(res<0?' neg':'')+'"><span>Resultado del día</span><b>'+(res<0?'−':'')+_pesos(Math.abs(res))+'</b><small>Lo que entró menos lo que salió</small></div>';
+    h += '</div>';
+    const mets = Object.entries(porMet).filter(kv=>kv[1]>0);
+    if(mets.length) h += '<div class="hc-mets"><span class="hc-mets-l">Ventas por método:</span>'+mets.map(kv=>'<span class="hc-chip">'+metN[kv[0]]+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
+    if(abonos) h += '<div class="ad-nota">Además se recibieron <b>'+_pesos(abonos)+'</b> en abonos. Se guardan aparte y no cuentan como ingreso hasta que se entrega.</div>';
+    const filas = (tp, titulo) => {
+      const l = caja.filter(m=>m.tipo===tp); if(!l.length) return '';
+      let x = '<div class="ad-card"><div class="ad-card-t">'+titulo+'</div><div class="ad-tabla">';
+      l.forEach(m => { const g = tp==='gasto_admin' ? _leerGasto(m) : {concepto:m.concepto, categoria:'', metodo:m.metodo_pago, valor:Number(m.valor||0), fecha:m.fecha};
+        x += '<div class="ad-tr ad-tr4"><div class="ad-f">'+new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'})+'</div><div class="ad-c">'+_escA(g.concepto)+(g.categoria?' <span class="ad-k">· '+_escA(g.categoria)+'</span>':'')+'</div><div class="ad-m">'+_escA(_metNom(g.metodo))+'</div><div class="v '+(tp==='ingreso'?'':'neg')+'">'+(tp==='ingreso'?'+':'−')+_pesos(g.valor)+'</div></div>'; });
+      return x + '</div></div>';
+    };
+    h += filas('gasto_admin','Mis gastos') + filas('gasto','Gastos de caja (recepción)') + filas('ingreso','Otros ingresos');
+    cuerpo.innerHTML = h;
+  } catch(e) { cuerpo.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+e.message+'</div>'; }
+}
 function irReportes(el) { showToast('📊 Reportes está en preparación'); }
 let _modoConfig = 'config';
 function abrirMenuMas() {
@@ -1527,6 +1734,7 @@ function abrirMenuMas() {
   nav.removeAttribute('id'); nav.className = 'sidebar-nav mm-nav';
   nav.querySelectorAll('[id]').forEach(x => { x.dataset.orig = x.id; x.removeAttribute('id'); });
   nav.querySelectorAll('.sidebar-nav-item').forEach(b => b.addEventListener('click', cerrarMenuMas));
+  nav.querySelectorAll('.sb-items.cerrado,.sb-grupo.cerrado').forEach(x => x.classList.remove('cerrado'));
   hoja.innerHTML = '<div class="mm-asa"></div>';
   hoja.appendChild(nav);
   fondo.appendChild(hoja);
@@ -1557,6 +1765,8 @@ function goScreen(name, el) {
   }
   if(name==='home'){renderHome();}
   if(name==='tecnico'){renderTecnicoDashboard();}
+  if(name==='admin'){ renderAdmin(); }
+  abrirGrupoDe(el);
   if(name==='config'){
     const sc = document.getElementById('screen-config');
     if(sc) sc.classList.toggle('modo-usuarios', _modoConfig === 'usuarios');
