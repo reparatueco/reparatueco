@@ -1031,15 +1031,50 @@ async function comprimirFoto(file, maxW=1024) {
   });
 }
 
+// Achica una foto antes de subirla: lado mayor máx. 1280 px, JPEG calidad 0.7 (~150 KB).
+// Si algo falla, o si la versión achicada no pesa menos, devuelve la foto original.
+async function achicarFotoParaSubir(file, maxLado=1280, calidad=0.7) {
+  try {
+    if(!file || !file.type || !file.type.startsWith('image/')) return file;
+    const img = await new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la foto')); };
+      im.src = url;
+    });
+    let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if(!w || !h) return file;
+    const escala = Math.min(1, maxLado / Math.max(w, h));
+    w = Math.round(w * escala); h = Math.round(h * escala);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); // fondo blanco para PNG con transparencia
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', calidad));
+    if(!blob || blob.size >= file.size) return file;
+    return blob;
+  } catch(e) {
+    console.warn('No se pudo achicar la foto, se sube original:', e);
+    return file;
+  }
+}
+
 async function subirFotos(files, ordenId, tipo) {
   const urls = [];
   for(let i=0; i<files.length; i++) {
+    const file = files[i];
     try {
-      const file = files[i];
+      // Achicar la foto antes de subirla (ahorra espacio en Supabase)
+      const archivo = await achicarFotoParaSubir(file);
+      const esAchicada = archivo !== file;
       // Intentar subir a Supabase Storage
-      const ext = file.name.split('.').pop() || 'jpg';
+      const ext = esAchicada ? 'jpg' : ((file.name || '').split('.').pop() || 'jpg');
       const path = `${ordenId}/${tipo}_${Date.now()}_${i}.${ext}`;
-      const { data, error } = await db.storage.from('fotos-bicicletas').upload(path, file, { upsert: true });
+      const opciones = { upsert: true };
+      if(esAchicada) opciones.contentType = 'image/jpeg';
+      const { data, error } = await db.storage.from('fotos-bicicletas').upload(path, archivo, opciones);
       if(!error) {
         const { data: pub } = db.storage.from('fotos-bicicletas').getPublicUrl(path);
         if(pub?.publicUrl) { urls.push(pub.publicUrl); continue; }
