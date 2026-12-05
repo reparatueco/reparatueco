@@ -537,6 +537,22 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .abg-cuenta>div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cbd5e1;padding:4px 0}
 .abg-cuenta b{font-family:var(--mono)}.abg-cuenta .v{color:#4ade80}
 .abg-cuenta .big{font-size:16px;font-weight:800;color:#f1f5f9;border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:8px}
+.oq-card{border-color:rgba(248,113,113,.4)!important;background:rgba(248,113,113,.05)!important;margin-bottom:12px}
+.oq-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.oq-ico{width:32px;height:32px;border-radius:50%;background:rgba(248,113,113,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.oq-tit{font-size:14px;font-weight:700;color:#fca5a5}
+.oq-nota{font-size:11px;color:#94a3b8;margin-top:2px}
+.oq-fila{display:flex;gap:10px;align-items:center;background:#0f172a;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 10px;margin-bottom:7px;cursor:pointer}
+.oq-dias{width:48px;flex-shrink:0;text-align:center;border-radius:8px;background:rgba(251,191,36,.12);color:#fbbf24;padding:5px 0;line-height:1}
+.oq-dias b{display:block;font-family:var(--mono);font-size:17px}.oq-dias small{font-size:9px;font-weight:700;text-transform:uppercase}
+.oq-dias.rojo{background:rgba(248,113,113,.15);color:#f87171}
+.oq-info{flex:1;min-width:0}
+.oq-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.oq-num{font-family:var(--mono);font-size:11px;color:#67e8f9;font-weight:700}
+.oq-motivo{font-size:10.5px;font-weight:700;color:#fca5a5;background:rgba(248,113,113,.1);border-radius:999px;padding:2px 8px}
+.oq-nom{font-size:13.5px;font-weight:700;color:#f1f5f9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oq-sub{font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oq-wa{flex-shrink:0;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.4);color:#4ade80;border-radius:8px;padding:7px 10px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -791,6 +807,16 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
               <option>Frenos y mecánica</option>
               <option>Pantalla / controlador</option>
               <option>Diagnóstico completo</option>
+              <option>Cambio de llanta</option>
+              <option>Dirección y suspensión</option>
+              <option>Cambio de pastillas / bandas</option>
+              <option>Escaneo de batería</option>
+              <option>Luces y direccionales</option>
+              <option>Acelerador</option>
+              <option>Instalación de accesorios</option>
+              <option>Cableado</option>
+              <option>Cargador</option>
+              <option>Soldadura</option>
               <option>Otro</option>
             </select>
             <!-- Campo para escribir si es Otro -->
@@ -1882,7 +1908,7 @@ function abrirEditarOrden() {
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.4);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
   const tecnicoOpts = opcionesTecnico(document.getElementById('r-tecnico').value||'');
-  const servicioOpts = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Revisión eléctrica','Lavada','Revisión de frenos','Reparación de tapas','Revisión general','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Diagnóstico completo','Otro'].map(s=>`<option value="${s}" ${document.getElementById('r-servicio').value===s?'selected':''}>${s}</option>`).join('');
+  const servicioOpts = SERVICIOS_TALLER.map(s=>`<option value="${s}" ${document.getElementById('r-servicio').value===s?'selected':''}>${s}</option>`).join('');
   overlay.innerHTML = `
   <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:24px 20px 36px;box-shadow:0 -8px 40px rgba(99,102,241,0.15);">
     <div style="width:40px;height:4px;background:#e0e7ff;border-radius:2px;margin:0 auto 20px;"></div>
@@ -1945,7 +1971,7 @@ async function guardarEdicionOrden(overlay) {
 function abrirServicioAdicional(ordenId, clienteNombre, tecnicoActual) {
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.4);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
-  const servicioOpts = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Revisión eléctrica','Lavada','Revisión de frenos','Reparación de tapas','Revisión general','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Diagnóstico completo','Otro'].map(s=>`<option value="${s}">${s}</option>`).join('');
+  const servicioOpts = SERVICIOS_TALLER.map(s=>`<option value="${s}">${s}</option>`).join('');
   overlay.innerHTML = `
   <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;padding:24px 20px 36px;box-shadow:0 -8px 40px rgba(249,115,22,0.15);">
     <div style="width:40px;height:4px;background:#ffedd5;border-radius:2px;margin:0 auto 20px;"></div>
@@ -2074,7 +2100,9 @@ function resetRecepcion() {
   pintarColoresRec(); revisarFaltantesRec();
 }
 // ===== Nueva orden: botones de servicio, colores y aviso de datos faltantes (solo visual) =====
-const REC_SERV_EMOJI = {'Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
+// Lista única de servicios del taller (Nueva orden usa el <select id="r-servicio">, que tiene la misma lista)
+const SERVICIOS_TALLER = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Cambio de llanta','Revisión eléctrica','Lavada','Revisión de frenos','Cambio de pastillas / bandas','Dirección y suspensión','Reparación de tapas','Revisión general','Escaneo de batería','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Acelerador','Luces y direccionales','Cableado','Cargador','Instalación de accesorios','Soldadura','Diagnóstico completo','Otro'];
+const REC_SERV_EMOJI = {'Cambio de llanta':'🛞','Dirección y suspensión':'🦾','Cambio de pastillas / bandas':'🛑','Escaneo de batería':'🔋','Luces y direccionales':'💡','Acelerador':'🎚️','Instalación de accesorios':'🧩','Cableado':'🔌','Cargador':'🔌','Soldadura':'🔥','Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
 function contarFotosRec() {
   const g = document.getElementById('pg-ingreso'), c = document.getElementById('rec-fotos-cnt');
   if(!g || !c) return;
@@ -2085,7 +2113,14 @@ function contarFotosRec() {
 (function(){ const ini = () => { const g = document.getElementById('pg-ingreso'); if(g) new MutationObserver(contarFotosRec).observe(g, {childList:true, subtree:true}); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini(); })();
 // Los servicios más usados (órdenes de los últimos 4 meses) salen primero; el resto con "Ver más".
-const REC_SERV_TOP = ['Despinche','Mantenimiento Full','Lavada','Mantenimiento Básico','Revisión eléctrica','Otro'];
+// Días en la misma etapa a partir de los cuales una orden se considera "quieta" (alerta en el panel de control)
+const ALERTA_DIAS = {
+  pendiente:       {dias:2, txt:'Sin iniciar'},
+  en_proceso:      {dias:5, txt:'En proceso hace mucho'},
+  pendiente_admin: {dias:2, txt:'Esperando tu aprobación'},
+  listo:           {dias:7, txt:'Lista sin recoger'}
+};
+const REC_SERV_TOP = ['Despinche','Cambio de llanta','Mantenimiento Full','Lavada','Revisión general','Mantenimiento Básico','Revisión eléctrica','Otro'];
 function pintarChipsServicio() {
   const cont = document.getElementById('rec-chips'), sel = document.getElementById('r-servicio');
   if(!cont || !sel) return;
@@ -2506,7 +2541,7 @@ async function abrirModalTecnico(id) {
   }
 
   // --- Lo que pidió el cliente ---
-  const servicioOpciones = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Revisión eléctrica','Lavada','Revisión de frenos','Reparación de tapas','Revisión general','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Diagnóstico completo','Otro'];
+  const servicioOpciones = SERVICIOS_TALLER.slice();
   if(o.servicio && !servicioOpciones.includes(o.servicio)) servicioOpciones.unshift(o.servicio);
   const servicioOptsModal = servicioOpciones.map(s=>`<option value="${s}" ${o.servicio===s?'selected':''}>${s}</option>`).join('');
   html += '<div class="om-pidio">';
@@ -2804,7 +2839,7 @@ async function editarServicioExtra(ordenId, idx) {
   if(!ex) return;
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.4);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
-  const servicioOpts = ['Mantenimiento Full','Mantenimiento Básico','Despinche','Revisión eléctrica','Lavada','Revisión de frenos','Reparación de tapas','Revisión general','Cambio de batería','Cambio de motor','Frenos y mecánica','Pantalla / controlador','Diagnóstico completo','Otro'].map(s=>`<option value="${s}" ${ex.servicio===s?'selected':''}>${s}</option>`).join('');
+  const servicioOpts = SERVICIOS_TALLER.map(s=>`<option value="${s}" ${ex.servicio===s?'selected':''}>${s}</option>`).join('');
   overlay.innerHTML = `
   <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;padding:24px 20px 36px;box-shadow:0 -8px 40px rgba(249,115,22,0.15);">
     <div style="width:40px;height:4px;background:#ffedd5;border-radius:2px;margin:0 auto 20px;"></div>
@@ -3991,15 +4026,35 @@ async function renderPanel() {
       </div>`;
     }
 
+    // Órdenes quietas: llevan muchos días en la misma etapa (por ahora se cuenta desde que entró la orden)
+    const quietas = ordenes.map(o => {
+      const lim = ALERTA_DIAS[o.estado]; if(!lim) return null;
+      const dias = Math.floor((Date.now() - new Date(o.fecha).getTime()) / 86400000);
+      return dias >= lim.dias ? {o, dias, txt:lim.txt} : null;
+    }).filter(Boolean).sort((a,b)=>b.dias-a.dias);
+    const nQuietas = quietas.length;
+    if(nQuietas) {
+      const filas = quietas.map(q => `
+        <div class="oq-fila" onclick="abrirModalTecnico('${q.o.id}')">
+          <div class="oq-dias${q.dias>=30?' rojo':''}"><b>${q.dias}</b><small>días</small></div>
+          <div class="oq-info"><div class="oq-top"><span class="oq-num">${q.o.id}</span><span class="oq-motivo">${q.txt}</span></div>
+            <div class="oq-nom">${q.o.nombre||''}</div>
+            <div class="oq-sub">${q.o.servicio||''} · ${q.o.tecnico||'Sin técnico'}</div></div>
+          ${q.o.estado==='listo' && q.o.tel ? `<button class="oq-wa" onclick="event.stopPropagation();reenviarWAListo('${q.o.id}','${String(q.o.nombre||'').replace(/'/g,"\\'")}','${q.o.tel}')">Recordar</button>` : ''}
+        </div>`).join('');
+      alertasHTML += `<div class="card oq-card"><div class="oq-head"><div class="oq-ico">⏱️</div><div><div class="oq-tit">${nQuietas===1?'1 orden quieta':nQuietas+' órdenes quietas'} hace días</div><div class="oq-nota">Sin iniciar ${ALERTA_DIAS.pendiente.dias}+ días, en proceso ${ALERTA_DIAS.en_proceso.dias}+, por aprobar ${ALERTA_DIAS.pendiente_admin.dias}+, lista sin recoger ${ALERTA_DIAS.listo.dias}+. Días contados desde que entró.</div></div></div>${filas}</div>`;
+    }
+
     const nAprob = esperandoAdmin.length, nAvisar = listasParaAviso.length, nAutz = autzPend.length;
-    const nTareas = nAprob + nAvisar + nAutz;
+    const nTareas = nAprob + nAvisar + nAutz + nQuietas;
     const partes = [];
     if(nAprob) partes.push(`<span class="tq-chip" style="--pc:#fb923c">${nAprob} por aprobar</span>`);
     if(nAutz) partes.push(`<span class="tq-chip" style="--pc:#fbbf24">${nAutz} repuesto${nAutz!==1?'s':''} por autorizar</span>`);
     if(nAvisar) partes.push(`<span class="tq-chip" style="--pc:#4ade80">${nAvisar} cliente${nAvisar!==1?'s':''} por avisar</span>`);
+    if(nQuietas) partes.push(`<span class="tq-chip" style="--pc:#f87171">${nQuietas===1?'1 orden quieta':nQuietas+' órdenes quietas'}</span>`);
     alertasEl.innerHTML = nTareas
       ? `<details class="tareas"${window._tareasAbiertas?' open':''} ontoggle="window._tareasAbiertas=this.open"><summary><span class="tq-t">🔔 Tienes que hacer</span><span class="tq-chips">${partes.join('')}</span><span class="tq-ver">Ver</span></summary><div class="tq-body">${alertasHTML}</div></details>`
-      : `<div class="tareas-ok">✓ No tienes nada pendiente por aprobar ni avisar</div>`;
+      : `<div class="tareas-ok">✓ No tienes nada pendiente: nada por aprobar, nada por avisar y ninguna orden quieta</div>`;
     _panelOrdenes = ordenes;
 
     // Renderizar lista segun tab activo
