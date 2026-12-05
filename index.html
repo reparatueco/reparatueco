@@ -556,6 +556,14 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .oq-sub{font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oq-wa{flex-shrink:0;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.4);color:#4ade80;border-radius:8px;padding:7px 10px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
 body.recepcion-mode .solo-admin{display:none!important}
+.cm-movs{margin-bottom:10px}.cm-tit{font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px}
+.cm-res{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--text3);margin-bottom:8px}.cm-res b{color:#4ade80;font-family:var(--mono)}.cm-res b.r{color:#f87171}
+.cm-fila{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border)}
+.cm-hora{font-size:11px;color:var(--text3);min-width:58px;padding-top:1px}.cm-cuerpo{flex:1;min-width:0}
+.cm-tipo{font-size:12px;font-weight:700;color:#e2e8f0}.cm-desc{font-size:12px;color:#cbd5e1!important;word-break:break-word}.cm-met{font-size:10.5px;color:#94a3b8!important}
+.cm-val{font-family:var(--mono);font-size:13px;font-weight:700;color:#4ade80;white-space:nowrap}
+.cm-gasto .cm-val{color:#f87171}.cm-abono .cm-val{color:#fbbf24}.cm-anul .cm-val,.cm-anul .cm-tipo{color:#94a3b8;text-decoration:line-through}
+.cm-vacio{font-size:12px;color:var(--text3);padding:6px 0}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -6585,7 +6593,12 @@ async function confirmarCierreTurno() {
   document.body.appendChild(overlay);
 }
 
+let _cierreEnCurso = false;
 async function cierreCajaTurno() {
+  // Evita guardar el mismo cierre dos veces por doble toque (pasó el 4 de dic 2026)
+  if(_cierreEnCurso) return;
+  _cierreEnCurso = true;
+  setTimeout(() => { _cierreEnCurso = false; }, 15000);
   showToast('Procesando cierre...');
   try {
   const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
@@ -6888,6 +6901,14 @@ async function renderHistorialCierres(el) {
     porDia[dia].push(c);
   });
 
+  // Rango de cada cierre: desde el cierre anterior del mismo día (o el inicio del día) hasta este cierre
+  const rangoCierre = {};
+  cierres.forEach((c, i) => {
+    const dia = new Date(c.fecha).toLocaleDateString('en-CA', {timeZone:'America/Bogota'});
+    const inicioDia = new Date(dia+'T05:00:00Z').toISOString();
+    const ant = cierres[i+1];
+    rangoCierre[c.id] = {desde: (ant && new Date(ant.fecha) >= new Date(inicioDia)) ? ant.fecha : inicioDia, hasta: c.fecha};
+  });
   let html = '';
   Object.keys(porDia).sort().reverse().forEach(dia => {
     const turnos = porDia[dia];
@@ -6934,9 +6955,10 @@ async function renderHistorialCierres(el) {
         html += '</div>';
       }
       // Ver detalle button
-      html += '<button id="btn-'+tid+'" onclick="document.getElementById(\''+tid+'\').style.display===\'none\'?document.getElementById(\''+tid+'\').style.display=\'block\':document.getElementById(\''+tid+'\').style.display=\'none\'" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px;font-family:var(--sans);font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:6px;">📊 Ver detalle</button>';
+      html += '<button id="btn-'+tid+'" data-desde="'+rangoCierre[t.id].desde+'" data-hasta="'+rangoCierre[t.id].hasta+'" onclick="verMovimientosCierre(\''+tid+'\',this)" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px;font-family:var(--sans);font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:6px;">📊 Ver todos los movimientos</button>';
       // Detalle div
       html += '<div id="'+tid+'" style="display:none;border-top:1px solid var(--border);padding-top:10px;margin-bottom:8px;">';
+      html += '<div class="cm-movs" id="movs-'+tid+'"></div>';
       // Por metodo
       if(resumen.por_metodo) {
         var mets = Object.entries(resumen.por_metodo).filter(function(kv){return kv[1]>0;});
@@ -7007,9 +7029,10 @@ async function renderHistorialCierres(el) {
         });
       }
       // Horario
-      if(resumen.desde && resumen.hasta) {
-        var dH = new Date(resumen.desde).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
-        var hH = new Date(resumen.hasta).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+      if(rangoCierre[t.id]) {
+        var hOpt = {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'};
+        var dH = new Date(rangoCierre[t.id].desde).toLocaleTimeString('es-CO',hOpt);
+        var hH = new Date(rangoCierre[t.id].hasta).toLocaleTimeString('es-CO',hOpt);
         html += '<div style="font-size:11px;color:var(--text3);margin-top:8px;text-align:center;">Turno: '+dH+' → '+hH+'</div>';
       }
       // Reimprimir
@@ -7056,6 +7079,69 @@ let _encLista = [], _encOrdenes = [], _abVista = 'activos', _encOcupado = false;
 function _jsonSeguro(t){ try { const x = JSON.parse(t||'{}'); return (x && typeof x === 'object') ? x : {nombre:String(t||'')}; } catch(e){ return {nombre:String(t||'')}; } }
 function _claveLegado(d){ return String(d.cc || d.nombre || '').trim(); }
 function _diasDesde(f){ return f ? Math.floor((Date.now() - new Date(f).getTime())/86400000) : 0; }
+// ===== Historial de cierres: todos los movimientos de cada cierre (se leen en vivo de ventas y caja) =====
+async function verMovimientosCierre(tid, btn) {
+  const det = document.getElementById(tid), cont = document.getElementById('movs-'+tid);
+  if(!det) return;
+  const abrir = det.style.display === 'none';
+  det.style.display = abrir ? 'block' : 'none';
+  btn.textContent = abrir ? '▴ Ocultar movimientos' : '📊 Ver todos los movimientos';
+  if(!abrir || !cont || cont.dataset.cargado) return;
+  cont.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando movimientos...</div>';
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    const rango = 'fecha=gt.'+encodeURIComponent(btn.dataset.desde)+'&fecha=lte.'+encodeURIComponent(btn.dataset.hasta);
+    const [rv, rc] = await Promise.all([
+      fetchTodo(SUPA_URL+'/rest/v1/ventas?select=id,fecha,total,tipo,metodo_pago,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,items,cliente_nombre,orden_id,motivo_anulacion&'+rango+'&order=fecha.asc', {headers:H}),
+      fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago&tipo=in.(ingreso,gasto,abono,abono_orden,apertura)&'+rango+'&order=fecha.asc', {headers:H})
+    ]);
+    if(!rv.ok || !rc.ok) throw new Error('No se pudieron leer los movimientos');
+    cont.innerHTML = htmlMovimientosCierre(await rv.json(), await rc.json());
+    cont.dataset.cargado = '1';
+  } catch(e) {
+    cont.innerHTML = '<div style="color:var(--red);font-size:12px;padding:6px 0;">❌ '+e.message+'</div>';
+  }
+}
+function htmlMovimientosCierre(ventas, caja) {
+  const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta',mixto:'Mixto'};
+  const metodosVenta = v => {
+    const p = [['efectivo',v.pago_efectivo],['nequi',v.pago_nequi],['daviplata',v.pago_daviplata],['transferencia',v.pago_transferencia],['tarjeta',v.pago_tarjeta]].filter(x=>Number(x[1])>0);
+    if(p.length > 1) return p.map(x=>metN[x[0]]+' '+_pesos(x[1])).join(' + ');
+    return metN[(p[0]||[])[0]] || metN[v.metodo_pago] || v.metodo_pago || '';
+  };
+  const movs = [];
+  ventas.forEach(v => {
+    const anulada = v.tipo === 'anulada';
+    const cobrado = anulada ? (v.items||[]).reduce((t,it)=>t+Number(it.precio_unitario||it.precio||0)*Number(it.cantidad||1),0) : cobradoVenta(v);
+    const items = (v.items||[]).map(it => (it.nombre||'Producto')+((it.cantidad||1)>1?' x'+it.cantidad:'')).join(', ');
+    const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
+    movs.push({fecha:v.fecha, clase: anulada?'anul':'venta',
+      tipo: anulada ? 'Venta anulada' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
+      desc: (v.cliente_nombre||'Cliente general') + (items?' · '+items:'') + (aplicado>0?' · ya tenía abonos por '+_pesos(aplicado):'') + (anulada&&v.motivo_anulacion?' · '+v.motivo_anulacion:''),
+      metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+'});
+  });
+  caja.forEach(m => {
+    const val = Number(m.valor||0);
+    if(m.tipo === 'apertura' && !val) return;
+    let txt = m.concepto || '', c = null;
+    try { c = JSON.parse(txt); } catch(e) {}
+    if(c && typeof c === 'object') txt = [c.orden_id, c.encargo ? 'Encargo '+(c.num||c.encargo) : '', c.nombre, c.detalle, c.concepto].filter(Boolean).join(' · ');
+    const tipos = {ingreso:['Ingreso','ing','+'], gasto:['Gasto','gasto','−'], abono:['Abono encargo (aparte)','abono','+'], abono_orden:['Abono orden (aparte)','abono','+'], apertura:['Apertura','ing','']};
+    const t = tipos[m.tipo] || [m.tipo,'ing',''];
+    movs.push({fecha:m.fecha, clase:t[1], tipo:t[0], desc:txt, metodo: metN[m.metodo_pago]||m.metodo_pago||'', valor:val, signo:t[2]});
+  });
+  if(!movs.length) return '<div class="cm-vacio">No hay movimientos en este cierre.</div>';
+  movs.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
+  const suma = cl => movs.filter(m=>m.clase===cl).reduce((s,m)=>s+m.valor,0);
+  let h = '<div class="cm-tit">TODOS LOS MOVIMIENTOS ('+movs.length+')</div>';
+  h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos (aparte) <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
+  movs.forEach(m => {
+    const hora = new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
+    h += '<div class="cm-fila cm-'+m.clase+'"><div class="cm-hora">'+hora+'</div><div class="cm-cuerpo"><div class="cm-tipo">'+esc(m.tipo)+'</div><div class="cm-desc">'+esc(m.desc)+'</div>'+(m.metodo?'<div class="cm-met">'+esc(m.metodo)+'</div>':'')+'</div><div class="cm-val">'+m.signo+_pesos(m.valor)+'</div></div>';
+  });
+  return h;
+}
 function _pesos(n){ return '$'+Number(n||0).toLocaleString('es-CO'); }
 function _escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
