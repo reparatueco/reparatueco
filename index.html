@@ -6988,6 +6988,15 @@ async function cierreCajaTurno() {
     abonos_detalle: abonos.map(function(a){ let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} const met = a.metodo_pago && a.metodo_pago!=='efectivo' ? ' ('+a.metodo_pago+')' : ''; return {cliente:(d.nombre || (d.orden_id ? 'Orden '+d.orden_id : ''))+met, orden:d.orden_id||'', valor:a.valor||0}; })
   };
 
+  // Nombre del cliente de cada orden con abono, para el recibo
+  const nomOrden = {};
+  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).filter(Boolean))];
+  if(idsAbOrd.length) {
+    try {
+      const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
+      if(rO.ok) (await rO.json()).forEach(o => { nomOrden[o.id] = o.nombre || ''; });
+    } catch(e) {}
+  }
   // Guardar cierre en Supabase — concepto resumido para no exceder limites
   const resumenCorto = {
     desde: resumen.desde, hasta: resumen.hasta, fecha_dia: resumen.fecha_dia,
@@ -7001,7 +7010,9 @@ async function cierreCajaTurno() {
     num_servicios: ventas.filter(v=>v.orden_id).length,
     num_gastos: gastos.length,
     tot_abonos_aplicados: resumen.tot_abonos_aplicados,
-    cerrado_por: usuarioActual?.nombre || ''
+    cerrado_por: usuarioActual?.nombre || '',
+    gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
+    abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
   };
   const cierreData = {
     tipo: 'cierre',
@@ -7080,14 +7091,19 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
     mets.forEach(kv => { h += fila('<span class="sub">'+(metodos[kv[0]]||kv[0])+'</span>', $(kv[1])); });
   }
   h += '<div class="dash"></div>';
-  h += fila('Gastos del cajón'+cant(r.num_gastos), totGastos>0 ? '-'+$(totGastos) : $(0));
+  const nomMet = m => metodos[m] || (m ? m.charAt(0).toUpperCase()+m.slice(1) : 'Efectivo');
+  const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
+  h += fila('GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : (gastosD.length||undefined)), totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
+  gastosD.forEach(g => { h += fila('<span class="sub">• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+'</span>', '-'+$(g.v)); });
   h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(efectivoEnCaja)+'</div></div>';
-  h += fila('Contado:', '__________');
-  h += fila('Diferencia:', '__________');
+  const abonosD = r.abonos_det || [];
   if(totAbonos>0 || totAplic>0) {
     h += '<div class="dash"></div>';
-    if(totAbonos>0) h += fila('Abonos recibidos'+cant(numAbonos), $(totAbonos), 'b');
-    if(totAbonos>0) h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
+    if(totAbonos>0) {
+      h += fila('ABONOS RECIBIDOS'+cant(numAbonos), $(totAbonos), 'b');
+      abonosD.forEach(a => { h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v)); });
+      h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
+    }
     if(totAplic>0) h += fila('Abonos usados hoy', $(totAplic));
   }
   h += '<div class="dash"></div>';
