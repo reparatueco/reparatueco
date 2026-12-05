@@ -444,6 +444,7 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-pidio{background:linear-gradient(135deg,rgba(0,229,255,.08),rgba(0,230,118,.06));border:1.5px solid rgba(0,229,255,.3);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .om-pidio-tit{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#67e8f9;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
 .om-sel-serv{width:100%;font-weight:700;font-size:14px;margin-bottom:8px}
+.om-otro{margin:-2px 0 8px}.om-otro[hidden]{display:none}.om-otro label{display:block;font-size:11px;font-weight:700;color:#67e8f9;margin-bottom:4px}.om-otro .om-sel{width:100%;box-sizing:border-box;font-size:14px;padding:8px 10px}
 .om-pidio-txt{font-size:15px;color:#f1f5f9;line-height:1.45;white-space:pre-wrap}
 .om-vacio{color:#64748b;font-style:italic;font-size:13px}
 .om-pasos{display:flex;margin:4px 0 14px}
@@ -811,7 +812,8 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
             </select>
             <!-- Campo para escribir si es Otro -->
             <div id="servicio-otro-campo" style="display:none;margin-top:8px;">
-              <input type="text" id="r-servicio-otro" placeholder="Describe el servicio..." oninput="mostrarBadgeServicio('otro-custom')"
+              <label for="r-servicio-otro" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">¿Cuál servicio? *</label>
+              <input type="text" id="r-servicio-otro" maxlength="80" placeholder="Ej: Cambio de mástil" oninput="mostrarBadgeServicio('otro-custom')"
                 style="width:100%;background:#f8fafc;border:1.5px solid rgba(99,102,241,0.25);border-radius:10px;color:#1e1b4b;font-family:var(--sans);font-size:14px;padding:11px 14px;outline:none;box-sizing:border-box;"
                 onfocus="this.style.borderColor='#4f46e5'" onblur="this.style.borderColor='rgba(99,102,241,0.25)'">
             </div>
@@ -1684,6 +1686,7 @@ async function recepcionP2() {
   const apellido=document.getElementById('r-apellido').value.trim();
   const tel=document.getElementById('r-tel').value.trim();
   const serv=getServicioValor();
+  if(!serv && document.getElementById('r-servicio').value==='Otro'){showToast('⚠ Escribe cuál servicio en "Otro"');document.getElementById('r-servicio-otro')?.focus();return;}
   if(!nombre||!tel||!serv){showToast('⚠ Completa nombre, teléfono y servicio');return;}
   const btn=document.getElementById('btn-guardar');
   btn.disabled=true;
@@ -2031,7 +2034,9 @@ async function guardarServicioAdicional(ordenId, overlay) {
 function getServicioValor() {
   const sel = document.getElementById('r-servicio')?.value || '';
   if(sel === 'Otro') {
-    return document.getElementById('r-servicio-otro')?.value.trim() || 'Otro';
+    // "Otro" siempre lleva cuál: se guarda como "Otro: Cambio de mástil"
+    const cual = document.getElementById('r-servicio-otro')?.value.trim();
+    return cual ? 'Otro: ' + cual : '';
   }
   return sel;
 }
@@ -2170,7 +2175,7 @@ function revisarFaltantesRec() {
   const falta = [];
   if(!document.getElementById('r-nombre').value.trim()) falta.push('nombre');
   if(!document.getElementById('r-tel').value.trim()) falta.push('teléfono');
-  if(!getServicioValor()) falta.push('servicio');
+  if(!getServicioValor()) falta.push(document.getElementById('r-servicio')?.value === 'Otro' ? 'escribir cuál servicio' : 'servicio');
   if(falta.length) { el.className = 'rec-falta no'; el.textContent = '⚠️ Falta: ' + falta.join(', ').replace(/, ([^,]*)$/, ' y $1'); }
   else { el.className = 'rec-falta si'; el.textContent = '✅ Todo listo, puedes continuar'; }
 }
@@ -2537,12 +2542,15 @@ async function abrirModalTecnico(id) {
   }
 
   // --- Lo que pidió el cliente ---
+  const otroCual = servicioOtroCual(o.servicio);
+  const servBase = otroCual !== null ? 'Otro' : o.servicio;
   const servicioOpciones = SERVICIOS_TALLER.slice();
-  if(o.servicio && !servicioOpciones.includes(o.servicio)) servicioOpciones.unshift(o.servicio);
-  const servicioOptsModal = servicioOpciones.map(s=>`<option value="${s}" ${o.servicio===s?'selected':''}>${s}</option>`).join('');
+  if(servBase && !servicioOpciones.includes(servBase)) servicioOpciones.unshift(servBase);
+  const servicioOptsModal = servicioOpciones.map(s=>`<option value="${s}" ${servBase===s?'selected':''}>${s}</option>`).join('');
   html += '<div class="om-pidio">';
   html += '<div class="om-pidio-tit">'+ico(IC.note,15)+'Lo que pidió el cliente</div>';
-  html += '<select id="sel-serv-'+o.id+'" class="om-sel om-sel-serv" onchange="cambiarServicio(\''+o.id+'\',this.value)">'+servicioOptsModal+'</select>';
+  html += '<select id="sel-serv-'+o.id+'" class="om-sel om-sel-serv" onchange="omCambiarServicio(\''+o.id+'\',this)">'+servicioOptsModal+'</select>';
+  html += '<div class="om-otro" id="om-otro-'+o.id+'"'+(otroCual!==null?'':' hidden')+'><label for="om-otro-in-'+o.id+'">¿Cuál servicio?</label><input id="om-otro-in-'+o.id+'" class="om-sel" maxlength="80" placeholder="Ej: Cambio de mástil" value="'+String(otroCual||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" onchange="omGuardarOtro(\''+o.id+'\')"></div>';
   html += o.descripcion ? '<div class="om-pidio-txt">'+o.descripcion+'</div>' : '<div class="om-pidio-txt om-vacio">Sin descripción</div>';
   html += '</div>';
 
@@ -2785,6 +2793,26 @@ async function cambiarTecnico(id, tecnico) {
   ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
   allOrdenes=[];
   showToast('✓ Técnico actualizado');
+}
+// "Otro: Cambio de mástil" → "Cambio de mástil"; "Otro" → ""; otro servicio → null
+function servicioOtroCual(serv) {
+  if(serv === 'Otro') return '';
+  const m = /^Otro:\s*(.*)$/.exec(serv || '');
+  return m ? m[1] : null;
+}
+function omCambiarServicio(id, sel) {
+  const caja = document.getElementById('om-otro-'+id), inp = document.getElementById('om-otro-in-'+id);
+  if(sel.value === 'Otro') {
+    if(caja) caja.hidden = false;
+    if(inp) { inp.focus(); if(inp.value.trim()) return omGuardarOtro(id); }
+    return cambiarServicio(id, 'Otro');
+  }
+  if(caja) caja.hidden = true;
+  cambiarServicio(id, sel.value);
+}
+function omGuardarOtro(id) {
+  const cual = (document.getElementById('om-otro-in-'+id)?.value || '').trim();
+  cambiarServicio(id, cual ? 'Otro: ' + cual : 'Otro');
 }
 async function cambiarServicio(id, servicio) {
   if(!servicio) return;
@@ -4810,7 +4838,7 @@ function renderNomina(ordenes) {
     // Count by service type
     const porServicio = {};
     misOrdenes.forEach(o => {
-      porServicio[o.servicio] = (porServicio[o.servicio]||0) + 1;
+      const sv = servicioOtroCual(o.servicio)!==null ? 'Otro' : o.servicio; porServicio[sv] = (porServicio[sv]||0) + 1;
     });
 
     html += `
@@ -7685,7 +7713,7 @@ function mostrarResumenTec(periodo) {
   // Desglose por servicio
   const porServicio = {};
   filtradas.forEach(function(o){
-    const s = o.servicio || 'Sin servicio';
+    const s = servicioOtroCual(o.servicio)!==null ? 'Otro' : (o.servicio || 'Sin servicio');
     if(!porServicio[s]) porServicio[s] = 0;
     porServicio[s]++;
   });
@@ -7944,7 +7972,7 @@ function aplicarFiltroTecnico() {
   // Resumen por servicio
   const porServicio = {};
   filtradas.forEach(o => {
-    const s = o.servicio || 'Sin servicio';
+    const s = servicioOtroCual(o.servicio)!==null ? 'Otro' : (o.servicio || 'Sin servicio');
     if(!porServicio[s]) porServicio[s] = 0;
     porServicio[s]++;
   });
