@@ -355,6 +355,42 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
   .rec-foot{position:sticky;bottom:0;z-index:5;padding:12px 0 14px;background:linear-gradient(180deg,rgba(11,17,32,0),#0b1120 35%);}
   .rec-foot .rec-falta{margin-bottom:8px;}
   .rec-foot .rec-falta.no{background:#2a1d14!important;}.rec-foot .rec-falta.si{background:#11261b!important;}}
+.panel-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+@media(min-width:900px){.panel-cards{grid-template-columns:repeat(6,1fr);}}
+.panel-cards .pcard{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:12px 6px!important;border-radius:16px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 16%,#111827),#111827)!important;border:2px solid color-mix(in srgb,var(--pc) 45%,transparent)!important;
+  color:#e2e8f0!important;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,opacity .2s;opacity:.75;white-space:normal!important;text-align:center;}
+.panel-cards .pcard::after{display:none!important;}
+.panel-cards .pcard:hover{opacity:1;transform:translateY(-2px);}
+.panel-cards .pcard.active{opacity:1;border-color:var(--pc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 35%,transparent),0 0 22px color-mix(in srgb,var(--pc) 35%,transparent);}
+.pc-ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pc) 18%,transparent);}
+.pc-num{font-size:24px;font-weight:800;line-height:1.1;color:var(--pc);font-family:Arial,sans-serif;}
+.pc-lbl{font-size:11.5px;font-weight:700;color:#cbd5e1;}
+.panel-cards .pcard.alerta .pc-ico{animation:rtePulso 1.6s ease-in-out infinite;}
+@keyframes rtePulso{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 60%,transparent);}50%{box-shadow:0 0 0 8px transparent;}}
+#panel-lista{display:grid;grid-template-columns:1fr;gap:10px;}
+@media(min-width:1000px){#panel-lista{grid-template-columns:1fr 1fr;}#panel-lista>.empty{grid-column:1/-1;}}
+.pord{display:flex;gap:14px;align-items:stretch;background:#111827;border:1.5px solid color-mix(in srgb,var(--pc) 40%,transparent);border-left:5px solid var(--pc);border-radius:16px;padding:12px;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease;}
+.pord:hover{transform:translateY(-2px);box-shadow:0 8px 24px color-mix(in srgb,var(--pc) 22%,transparent);}
+.pord-foto{width:clamp(110px,32%,150px);aspect-ratio:3/4;flex-shrink:0;border-radius:12px;overflow:hidden;background:#0b1120;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.08);}
+.pord-foto img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;}
+.pord-sinfoto{font-size:11px;color:#64748b;}
+.pord-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+.pord-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.pord-id{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--pc);}
+.pord-tiempo{font-size:11px;color:#94a3b8;}
+.pord-demora{font-size:11px;font-weight:700;color:#fecaca;background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.6);border-radius:20px;padding:2px 8px;}
+.pord-nombre{font-size:16px;font-weight:800;color:#f1f5f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pord-serv{font-size:13px;font-weight:600;color:#cbd5e1;}
+.pord-veh{font-size:12px;color:#94a3b8;}
+.pord-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;}
+.pord-tec{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;}
+.pord-av{width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--pc) 25%,transparent);color:var(--pc);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.pord-prog{display:flex;align-items:center;gap:8px;font-size:11px;color:#94a3b8;}
+.pord-bar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;}.pord-bar>div{height:100%;border-radius:4px;}
+.pord-acc{display:flex;gap:6px;margin-top:6px;}
+.pord-wa{flex:1;background:#25D366;color:#fff;border:none;border-radius:10px;padding:8px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer;}
+.pord-ent{background:#1e293b;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;font-family:var(--sans);font-size:12px;cursor:pointer;}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -777,13 +813,13 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
       <!-- Resultado búsqueda global -->
       <div id="panel-search-resultado" style="display:none;"></div>
       <div id="panel-tabs-wrap">
-        <div class="filter-tabs" id="panel-tabs" style="margin-bottom:12px;">
-          <div class="filter-tab active" onclick="cambiarTabPanel('pendiente',this)" id="ptab-pendiente">Pendientes</div>
-          <div class="filter-tab" onclick="cambiarTabPanel('en_proceso',this)" id="ptab-en_proceso">En proceso</div>
-          <div class="filter-tab" onclick="cambiarTabPanel('pendiente_admin',this)" id="ptab-pendiente_admin">Por aprobar</div>
-          <div class="filter-tab" onclick="cambiarTabPanel('listo',this)" id="ptab-listo">Terminadas</div>
-          <div class="filter-tab" onclick="cambiarTabPanel('entregada',this)" id="ptab-entregada">Entregadas</div>
-          <div class="filter-tab" onclick="cambiarTabPanel('nomina',this)" id="ptab-nomina">Nomina</div>
+        <div class="panel-cards" id="panel-tabs">
+          <div class="filter-tab pcard active" style="--pc:#fbbf24" onclick="cambiarTabPanel('pendiente',this)" id="ptab-pendiente"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span><span class="pc-num" id="pnum-pendiente">–</span><span class="pc-lbl">Pendientes</span></div>
+          <div class="filter-tab pcard" style="--pc:#60a5fa" onclick="cambiarTabPanel('en_proceso',this)" id="ptab-en_proceso"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="pc-num" id="pnum-en_proceso">–</span><span class="pc-lbl">En proceso</span></div>
+          <div class="filter-tab pcard" style="--pc:#fb923c" onclick="cambiarTabPanel('pendiente_admin',this)" id="ptab-pendiente_admin"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></svg></span><span class="pc-num" id="pnum-pendiente_admin">–</span><span class="pc-lbl">Por aprobar</span></div>
+          <div class="filter-tab pcard" style="--pc:#4ade80" onclick="cambiarTabPanel('listo',this)" id="ptab-listo"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span class="pc-num" id="pnum-listo">–</span><span class="pc-lbl">Terminadas</span></div>
+          <div class="filter-tab pcard" style="--pc:#a78bfa" onclick="cambiarTabPanel('entregada',this)" id="ptab-entregada"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="pc-num" id="pnum-entregada">–</span><span class="pc-lbl">Entregadas</span></div>
+          <div class="filter-tab pcard pcard-nom" style="--pc:#94a3b8" onclick="cambiarTabPanel('nomina',this)" id="ptab-nomina"><span class="pc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="pc-num">$</span><span class="pc-lbl">Nómina</span></div>
         </div>
         <!-- Buscador por tab -->
         <div id="panel-search-tab-wrap" style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid rgba(99,102,241,0.15);border-radius:10px;padding:8px 12px;margin-bottom:12px;transition:border-color .18s;" onfocusin="this.style.borderColor='#6366f1'" onfocusout="this.style.borderColor='rgba(99,102,241,0.15)'">
@@ -2060,6 +2096,12 @@ const ICONOS_TEC = {
 function iconoTec(estado, tam) {
   const x = ICONOS_TEC[estado]; if(!x) return '';
   return '<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 24 24" fill="none" stroke="'+x[0]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[1]+'</svg>';
+}
+// Primera foto de ingreso (la que tomó quien recibió la orden), por la hora en el nombre ingreso_<hora>_<n>.jpg.
+function primeraFotoOrden(o) {
+  const horaFoto = u => { const m = String(u).match(/_(\d{12,14})_(\d+)\./); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
+  const ing = (o.fotos_ingreso||[]).filter(Boolean).map((u,k)=>[u,k]).sort((a,b)=> (horaFoto(a[0]) - horaFoto(b[0])) || (a[1]-b[1])).map(x=>x[0]);
+  return ing[0] || (o.fotos_proceso||[]).filter(Boolean)[0] || null;
 }
 function renderOrdenCards(data, fn, conFoto) {
   const cfg = {
@@ -3618,7 +3660,7 @@ async function renderPanel() {
   listaEl.innerHTML = '';
 
   try {
-    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos&order=fecha.desc', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&order=fecha.desc', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const ordenes = await resp.json();
@@ -3633,10 +3675,9 @@ async function renderPanel() {
     };
     ['pendiente','en_proceso','listo','pendiente_admin','entregada'].forEach(est => {
       const tab = document.getElementById('ptab-'+est);
-      if(tab) {
-        const labels = {pendiente:'Pendientes',en_proceso:'En proceso',listo:'Terminadas',pendiente_admin:'Por aprobar',entregada:'Entregadas'};
-        tab.textContent = labels[est] + (counts[est]?' ('+counts[est]+')':'');
-      }
+      const num = document.getElementById('pnum-'+est);
+      if(num) num.textContent = counts[est];
+      if(tab) tab.classList.toggle('alerta', est==='pendiente_admin' && counts[est] > 0);
     });
 
     // Alertas globales (autorizaciones pendientes + listas para aviso)
@@ -3874,37 +3915,32 @@ function renderPanelCards(filtradas, estado) {
       o.estado==='listo'?'<span class="badge badge-green" style="font-size:10px;padding:2px 8px;">Lista ✓</span>':
       '<span class="badge" style="font-size:10px;padding:2px 8px;background:var(--bg4);color:var(--text2);">Entregada</span>';
 
+    const colEst = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa'}[o.estado] || '#94a3b8';
+    const foto = primeraFotoOrden(o);
+    const demorada = mins >= 4320 && ['pendiente','en_proceso','pendiente_admin'].includes(o.estado);
+    const vehiculo = [o.marca, o.referencia].filter(Boolean).join(' ') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '');
     html += `
-    <div onclick="abrirModalTecnico('${o.id}')" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-        <div>
-          <div style="font-family:var(--mono);font-size:12px;color:var(--green);margin-bottom:3px;">${o.id}</div>
-          <div style="font-size:15px;font-weight:600;">${o.nombre}</div>
-          <div style="font-size:12px;color:var(--text2);margin-top:2px;">${o.servicio}${o.marca?' · '+o.marca:''}</div>
+    <div class="pord" style="--pc:${colEst}" onclick="abrirModalTecnico('${o.id}')">
+      <div class="pord-foto">${foto ? `<img src="${foto}" loading="lazy" alt="Foto de ingreso">` : `<span class="pord-sinfoto">Sin foto</span>`}</div>
+      <div class="pord-info">
+        <div class="pord-top">
+          <span class="pord-id">${o.id}</span>
+          ${demorada ? `<span class="pord-demora" title="Lleva 3 días o más">⚠️ ${tiempo}</span>` : `<span class="pord-tiempo">⏱ ${tiempo}</span>`}
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <div class="pord-nombre">${o.nombre}</div>
+        <div class="pord-serv">${o.servicio||''}</div>
+        ${vehiculo.trim() ? `<div class="pord-veh">${vehiculo}</div>` : ''}
+        <div class="pord-bottom">
+          <span class="pord-tec"><span class="pord-av">${(o.tecnico||'?')[0]}</span>${o.tecnico||'Sin asignar'}</span>
           ${estadoBadgeStr}
-          <span style="font-size:10px;color:var(--text3);">⏱ ${tiempo}</span>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <div style="width:22px;height:22px;border-radius:50%;background:var(--green-dim);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);">${(o.tecnico||'?')[0]}</div>
-          <span style="font-size:12px;color:var(--text2);">${o.tecnico||'Sin asignar'}</span>
         </div>
         ${totalChk && estado==='en_proceso' ? `
-        <div style="display:flex;align-items:center;gap:6px;">
-          <div style="width:80px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
-            <div style="height:100%;width:${pct}%;background:${pct===100?'var(--green)':'var(--blue)'};border-radius:2px;"></div>
-          </div>
-          <span style="font-size:10px;color:var(--text3);">${pct}%</span>
-        </div>` : ''}
+        <div class="pord-prog"><div class="pord-bar"><div style="width:${pct}%;background:${pct===100?'#4ade80':'#60a5fa'};"></div></div><span>${pct}%</span></div>` : ''}
         ${estado==='listo' ? `
-          <div style="display:flex;gap:5px;">
-            <button onclick="event.stopPropagation();adminAvisarListoCliente('${o.id}','${o.nombre}','${o.tel}')" style="background:#25D366;color:white;border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">Enviar WA</button>
-            <button onclick="event.stopPropagation();marcarEntregada('${o.id}')" style="background:var(--bg4);color:var(--text2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;">Entregada ✓</button>
-          </div>` : ''}
-        ${estado==='entregada' ? `<span style="font-size:10px;color:var(--text3);">Entregada ✓</span>` : ''}
+        <div class="pord-acc">
+          <button class="pord-wa" onclick="event.stopPropagation();adminAvisarListoCliente('${o.id}','${o.nombre}','${o.tel}')">Enviar WhatsApp</button>
+          <button class="pord-ent" onclick="event.stopPropagation();marcarEntregada('${o.id}')">Entregada ✓</button>
+        </div>` : ''}
       </div>
     </div>`;
   });
