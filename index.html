@@ -556,6 +556,20 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .oq-sub{font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oq-wa{flex-shrink:0;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.4);color:#4ade80;border-radius:8px;padding:7px 10px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
 body.recepcion-mode .solo-admin{display:none!important}
+#caja-tabs{display:none!important}
+.tecnico-mode .sb-grupo,.tecnico-mode .sb-sep{display:none!important}
+.sb-grupo{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#64748b!important;padding:14px 14px 4px}
+.sb-sep{height:1px;background:rgba(255,255,255,.06);margin:8px 10px}
+.sb-pronto{font-size:9.5px;font-weight:700;color:#fbbf24!important;border:1px solid rgba(251,191,36,.4);border-radius:5px;padding:0 5px;margin-left:auto}
+.sidebar-nav{overflow-y:auto}
+#screen-config.modo-usuarios>.card:not(#card-usuarios-admin){display:none!important}
+#screen-config:not(.modo-usuarios) #card-usuarios-admin{display:none!important}
+.vt-ir-caja{width:100%;background:#0b1222!important;border:1px dashed rgba(103,232,249,.4);border-radius:10px;padding:11px;font-family:var(--sans);font-size:13px;font-weight:700;color:#67e8f9!important;cursor:pointer;margin-top:4px}
+@media(max-width:767px){body:not(.tecnico-mode) .top-tabs{display:none!important}}
+.mm-fondo{position:fixed;inset:0;z-index:400;background:rgba(2,6,23,.6);display:flex;align-items:flex-end}
+.mm-hoja{width:100%;max-height:82vh;overflow-y:auto;background:#0f172a!important;border-radius:18px 18px 0 0;border-top:1px solid rgba(255,255,255,.08);padding:6px 8px 18px}
+.mm-asa{width:42px;height:4px;border-radius:4px;background:#334155;margin:6px auto 4px}
+.mm-nav{padding:4px 2px}
 .hc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .hc-titulo{font-size:18px;font-weight:800;color:#f1f5f9!important}.hc-sub{font-size:12px;color:#94a3b8!important}
 .hc-mes{background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#e2e8f0;font-family:var(--sans);font-size:14px;font-weight:700;padding:9px 12px;outline:none}
@@ -667,31 +681,54 @@ body.recepcion-mode .solo-admin{display:none!important}
       <button class="sidebar-nav-item active" id="nav-home" onclick="goScreen('home',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio
       </button>
+      <div class="sb-grupo">Taller</div>
       <button class="sidebar-nav-item" id="nav-recepcion" onclick="goScreen('recepcion',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7-7 7 7"/></svg>Nueva orden
       </button>
-      <button class="sidebar-nav-item" onclick="goScreen('tecnico',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Panel técnico
+      <button class="sidebar-nav-item" id="nav-panel" onclick="goScreen('panel',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Órdenes
+      </button>
+      <button class="sidebar-nav-item" id="nav-tecnico-sb" onclick="goScreen('tecnico',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Trabajo técnicos
       </button>
       <button class="sidebar-nav-item" id="nav-mis-ordenes" onclick="renderHistorialTecnico()" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h8M8 18h5"/></svg>Mis órdenes
       </button>
-      <button class="sidebar-nav-item" onclick="goScreen('panel',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Panel
+      <button class="sidebar-nav-item" id="nav-historial-sb" onclick="goScreen('historial',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Historial de órdenes
       </button>
-      <button class="sidebar-nav-item" onclick="goScreen('historial',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Historial
-      </button>
+      <div class="sb-sep"></div>
       <button class="sidebar-nav-item" id="nav-clientes" onclick="goScreen('clientes',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes
       </button>
+      <button class="sidebar-nav-item" id="nav-ventas" onclick="irCaja('ventas',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>Ventas
+      </button>
+      <div class="sb-grupo">Caja</div>
+      <button class="sidebar-nav-item" id="nav-caja" onclick="irCaja('caja',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Caja del día
+      </button>
+      <button class="sidebar-nav-item" id="nav-abonos" onclick="irCaja('abonos',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>Abonos y encargos
+      </button>
+      <div class="sb-sep"></div>
       <button class="sidebar-nav-item" id="nav-inventario" onclick="goScreen('inventario',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>Inventario
       </button>
-      <button class="sidebar-nav-item" id="nav-caja" onclick="goScreen('caja',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Caja & Venta
+      <div class="sb-grupo solo-admin">Administración</div>
+      <button class="sidebar-nav-item solo-admin" id="nav-cierres" onclick="irCaja('cierres',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Cierres de caja
       </button>
-      <button class="sidebar-nav-item" onclick="goScreen('config',this)">
+      <button class="sidebar-nav-item solo-admin" id="nav-nomina" onclick="irCaja('nomina',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Nómina
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-reportes" onclick="irReportes(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>Reportes <span class="sb-pronto">pronto</span>
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-usuarios" onclick="abrirUsuarios(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Usuarios
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-config" onclick="abrirConfiguracion(this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración
       </button>
     </nav>
@@ -766,25 +803,25 @@ body.recepcion-mode .solo-admin{display:none!important}
 
         <button onclick="goScreen('panel',document.getElementById('ttab-panel'))" class="home-mod-btn" style="background:linear-gradient(145deg,#1976d2,#42a5f5);color:#fff;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2v5H7zM11 8h2v3h-2zM15 8h2v7h-2z"/></svg>
-          <div class="home-mod-title">Panel Control</div>
+          <div class="home-mod-title">Órdenes</div>
           <div class="home-mod-sub">Órdenes activas</div>
         </button>
 
-        <button onclick="goScreen('caja',document.getElementById('nav-caja'))" class="home-mod-btn" style="background:linear-gradient(145deg,#f57c00,#ffb300);color:#fff;">
+        <button onclick="irCaja('ventas',document.getElementById('nav-ventas'))" class="home-mod-btn" style="background:linear-gradient(145deg,#f57c00,#ffb300);color:#fff;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/><line x1="7" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="17" y2="15"/></svg>
-          <div class="home-mod-title">Caja & Ventas</div>
-          <div class="home-mod-sub">Punto de venta</div>
+          <div class="home-mod-title">Ventas</div>
+          <div class="home-mod-sub">Vender en mostrador</div>
         </button>
 
         <button onclick="goScreen('tecnico',document.getElementById('ttab-tecnico'))" class="home-mod-btn" style="background:linear-gradient(145deg,#7b1fa2,#ce93d8);color:#fff;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          <div class="home-mod-title">Panel Técnico</div>
+          <div class="home-mod-title">Trabajo técnicos</div>
           <div class="home-mod-sub">Gestión de trabajo</div>
         </button>
 
         <button onclick="goScreen('historial',document.getElementById('ttab-historial'))" class="home-mod-btn" style="background:linear-gradient(145deg,#00838f,#26c6da);color:#fff;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
-          <div class="home-mod-title">Historial</div>
+          <div class="home-mod-title">Historial de órdenes</div>
           <div class="home-mod-sub">Órdenes pasadas</div>
         </button>
 
@@ -1059,7 +1096,7 @@ body.recepcion-mode .solo-admin{display:none!important}
       <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
         <div style="display:flex;align-items:center;gap:10px;">
           <button onclick="goScreen('home',document.getElementById('ttab-home'))" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.25);border-radius:10px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Inicio</button>
-          <div class="section-title" style="margin:0;">Caja</div>
+          <div class="section-title" id="caja-titulo" style="margin:0;">Caja</div>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="renderCaja()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -1138,7 +1175,7 @@ body.recepcion-mode .solo-admin{display:none!important}
     <div id="screen-config" class="screen">
       <div style="padding-top:4px;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
         <button onclick="goScreen('home',document.getElementById('ttab-home'))" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.25);border-radius:10px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;cursor:pointer;flex-shrink:0;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>Inicio</button>
-        <div class="section-title" style="margin:0;">Configuración</div>
+        <div class="section-title" id="config-titulo" style="margin:0;">Configuración</div>
       </div>
       <div class="card">
         <div class="card-title">Mi taller</div>
@@ -1172,17 +1209,20 @@ body.recepcion-mode .solo-admin{display:none!important}
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-recepcion" onclick="goScreen('recepcion',this)">
+    <button class="nav-item" id="bn-home" onclick="goScreen('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio
+    </button>
+    <button class="nav-item" id="bn-nueva" onclick="goScreen('recepcion',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7-7 7 7"/></svg>Nueva
     </button>
-    <button class="nav-item" id="nav-tecnico" onclick="goScreen('tecnico',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Técnico
+    <button class="nav-item" id="bn-ordenes" onclick="goScreen('panel',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Órdenes
     </button>
-    <button class="nav-item" id="nav-historial" onclick="goScreen('historial',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Historial
+    <button class="nav-item" id="bn-caja" onclick="irCaja('caja',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Caja
     </button>
-    <button class="nav-item" id="nav-config" onclick="goScreen('config',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Config
+    <button class="nav-item" id="bn-mas" onclick="abrirMenuMas()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más
     </button>
   </nav>
 </div>
@@ -1456,10 +1496,43 @@ function marcarSoloAdmin() {
     const oc = el.getAttribute('onclick') || '';
     if(RECEP_PANTALLAS_PROHIBIDAS.some(n => oc.includes("goScreen('"+n+"'"))) el.classList.add('solo-admin');
   });
-  ['nav-config','nav-clientes','nav-historial','ttab-config','ttab-clientes','ttab-historial','ctab-nomina','ctab-historial_caja'].forEach(id => {
+  ['nav-config','nav-clientes','nav-historial','nav-historial-sb','ttab-config','ttab-clientes','ttab-historial','ctab-nomina','ctab-historial_caja'].forEach(id => {
     const el = document.getElementById(id); if(el) el.classList.add('solo-admin');
   });
 }
+// Secciones de la pantalla de caja: cada una se abre desde el menú y muestra una sola pestaña
+const CAJA_SECC = {ventas:['venta','Ventas'], caja:['caja','Caja del día'], abonos:['abonos','Abonos y encargos'], cierres:['historial_caja','Cierres de caja'], nomina:['nomina','Nómina']};
+function tituloCaja() {
+  const t = document.getElementById('caja-titulo'); if(!t) return;
+  const sec = Object.values(CAJA_SECC).find(x => x[0] === cajaTabActiva);
+  t.textContent = sec ? sec[1] : 'Caja';
+}
+function irCaja(sec, el) {
+  const c = CAJA_SECC[sec]; if(!c) return;
+  if(esRecepcionActual() && RECEP_TABS_CAJA_PROHIBIDAS.includes(c[0])) { showToast('🔒 Solo el administrador puede ver esto'); return; }
+  cajaTabActiva = c[0];
+  goScreen('caja', el || document.getElementById('nav-'+sec));
+}
+function abrirUsuarios(el) { _modoConfig = 'usuarios'; goScreen('config', el); }
+function abrirConfiguracion(el) { _modoConfig = 'config'; goScreen('config', el); }
+function irReportes(el) { showToast('📊 Reportes está en preparación'); }
+let _modoConfig = 'config';
+function abrirMenuMas() {
+  cerrarMenuMas();
+  const fondo = document.createElement('div');
+  fondo.id = 'menu-mas'; fondo.className = 'mm-fondo';
+  fondo.onclick = e => { if(e.target === fondo) cerrarMenuMas(); };
+  const hoja = document.createElement('div'); hoja.className = 'mm-hoja';
+  const nav = document.getElementById('sidebarNav').cloneNode(true);
+  nav.removeAttribute('id'); nav.className = 'sidebar-nav mm-nav';
+  nav.querySelectorAll('[id]').forEach(x => { x.dataset.orig = x.id; x.removeAttribute('id'); });
+  nav.querySelectorAll('.sidebar-nav-item').forEach(b => b.addEventListener('click', cerrarMenuMas));
+  hoja.innerHTML = '<div class="mm-asa"></div>';
+  hoja.appendChild(nav);
+  fondo.appendChild(hoja);
+  document.body.appendChild(fondo);
+}
+function cerrarMenuMas() { const m = document.getElementById('menu-mas'); if(m) m.remove(); }
 function goScreen(name, el) {
   if(esRecepcionActual() && RECEP_PANTALLAS_PROHIBIDAS.includes(name)) { showToast('🔒 Solo el administrador puede entrar aquí'); name = 'home'; el = document.getElementById('nav-home'); }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1475,6 +1548,7 @@ function goScreen(name, el) {
     // Reset to active tab or default
     document.querySelectorAll('#caja-tabs .filter-tab').forEach(t=>t.classList.remove('active'));
     if(esRecepcionActual() && RECEP_TABS_CAJA_PROHIBIDAS.includes(cajaTabActiva)) cajaTabActiva = 'venta';
+    tituloCaja();
     const activeTab = document.getElementById('ctab-'+cajaTabActiva);
     if(activeTab) activeTab.classList.add('active');
     else { cajaTabActiva='venta'; const v=document.getElementById('ctab-venta'); if(v) v.classList.add('active'); }
@@ -1483,7 +1557,13 @@ function goScreen(name, el) {
   }
   if(name==='home'){renderHome();}
   if(name==='tecnico'){renderTecnicoDashboard();}
-  if(name==='config'){cargarConfig();}
+  if(name==='config'){
+    const sc = document.getElementById('screen-config');
+    if(sc) sc.classList.toggle('modo-usuarios', _modoConfig === 'usuarios');
+    const tc = document.getElementById('config-titulo'); if(tc) tc.textContent = _modoConfig === 'usuarios' ? 'Usuarios' : 'Configuración';
+    _modoConfig = 'config';
+    cargarConfig();
+  }
 }
 
 // ===== HELPERS =====
@@ -5044,6 +5124,7 @@ let carritoVenta = [];
 let inventarioCache = [];
 
 function cambiarTabCaja(tab, el) {
+  setTimeout(tituloCaja, 0);
   if(esRecepcionActual() && RECEP_TABS_CAJA_PROHIBIDAS.includes(tab)) { showToast('🔒 Solo el administrador puede ver esto'); tab = 'venta'; el = document.getElementById('ctab-venta'); }
   cajaTabActiva = tab;
   document.querySelectorAll('#caja-tabs .filter-tab').forEach(t=>t.classList.remove('active'));
@@ -5133,15 +5214,8 @@ async function renderVentas(el) {
   <!-- Pago modal area -->
   <div id="venta-pago" style="display:none;"></div>
 
-  <!-- Ventas hoy -->
-  <div style="margin-top:6px;">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-      <div style="flex:1;height:1px;background:var(--border);"></div>
-      <span style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Ventas de hoy</span>
-      <div style="flex:1;height:1px;background:var(--border);"></div>
-    </div>
-    <div id="venta-historial-hoy"></div>
-  </div>`;
+  <!-- Las ventas del día se ven en Caja → Caja del día -->
+  <button class="vt-ir-caja" onclick="irCaja('caja')">Ver las ventas del día en Caja del día →</button>`;
 
   renderTablaPos();
   cargarVentasHoy();
@@ -5929,45 +6003,8 @@ async function renderCajaDelDia(el) {
       html += '</div>';
     }
 
-    // Detalle ventas mostrador del turno
-    if(ventas.length > 0) {
-      html += '<div class="card" style="margin-bottom:16px;">';
-      html += '<div class="card-title" style="margin-bottom:10px;">Ventas mostrador ('+ventas.length+')</div>';
-      ventas.forEach(function(v) {
-        const total = Number(v.total||0) || (Number(v.pago_efectivo||0)+Number(v.pago_nequi||0)+Number(v.pago_daviplata||0)+Number(v.pago_transferencia||0)+Number(v.pago_tarjeta||0));
-        const metodos = [];
-        if(Number(v.pago_efectivo||0)>0) metodos.push('Efectivo $'+Number(v.pago_efectivo).toLocaleString('es-CO'));
-        if(Number(v.pago_nequi||0)>0) metodos.push('Nequi $'+Number(v.pago_nequi).toLocaleString('es-CO'));
-        if(Number(v.pago_daviplata||0)>0) metodos.push('Daviplata $'+Number(v.pago_daviplata).toLocaleString('es-CO'));
-        if(Number(v.pago_transferencia||0)>0) metodos.push('Transferencia $'+Number(v.pago_transferencia).toLocaleString('es-CO'));
-        if(Number(v.pago_tarjeta||0)>0) metodos.push('Tarjeta $'+Number(v.pago_tarjeta).toLocaleString('es-CO'));
-        const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}) : '';
-        const tipo = v.orden_id ? '🔧 '+v.orden_id : '🛒 Mostrador';
-        const items = v.items || [];
-        const itemsTxt = items.map(function(it){
-          const nombre = it.nombre || it.name || 'Producto';
-          const cant = it.cantidad || 1;
-          return nombre + (cant>1?' x'+cant:'');
-        }).join(', ');
-        const clickAttr = v.orden_id ? " onclick=\"abrirModalHistorial('"+v.orden_id+"')\" onmouseover=\"this.style.background='var(--bg3)'\" onmouseout=\"this.style.background=''\"" : '';
-        html += '<div'+clickAttr+' style=\"display:flex;justify-content:space-between;align-items:flex-start;padding:9px 6px;border-bottom:1px solid var(--border);font-size:13px;border-radius:8px;'+(v.orden_id?'cursor:pointer;':'')+'\">';
-        html += '<div style="flex:1;">';
-        if(itemsTxt) html += '<div style="font-weight:600;color:var(--text);margin-bottom:1px;">'+itemsTxt+'</div>';
-        else if(v.cliente_nombre) html += '<div style="font-weight:600;color:var(--text);margin-bottom:1px;">'+v.cliente_nombre+'</div>';
-        html += '<span style="font-size:11px;color:'+(v.orden_id?'var(--blue)':'var(--text3)')+';font-weight:'+(v.orden_id?'600':'400')+';">'+tipo+(hora?' · '+hora:'')+'</span>';
-        if(metodos.length) html += '<div style="font-size:11px;color:var(--text3);margin-top:1px;">'+metodos.join(' · ')+'</div>';
-        html += '</div>';
-        html += '<span style="font-family:var(--mono);font-weight:700;color:var(--green);white-space:nowrap;margin-left:10px;">$'+total.toLocaleString('es-CO')+'</span>';
-        html += '</div>';
-      });
-      html += '<div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;font-weight:700;border-top:1.5px solid var(--border2);margin-top:2px;"><span>Total ventas</span><span style="font-family:var(--mono);color:var(--green);">$'+totVentas.toLocaleString('es-CO')+'</span></div>';
-      html += '</div>';
-    } else {
-      html += '<div class="card" style="margin-bottom:16px;">';
-      html += '<div class="card-title" style="margin-bottom:10px;">Ventas mostrador</div>';
-      html += '<div class="empty" style="padding:20px 0;"><div class="empty-text">Sin ventas en este turno</div></div>';
-      html += '</div>';
-    }
+    // Ventas del turno (con reimprimir y anular): se llenan con cargarVentasHoy()
+    html += '<div class="card" style="margin-bottom:16px;"><div class="card-title" style="margin-bottom:10px;">Ventas del día</div><div id="venta-historial-hoy"><div class="loading"><div class="spinner"></div>Cargando...</div></div></div>';
 
     // Registrar movimiento
     html += '<div class="card" style="margin-bottom:16px;"><div class="card-title" style="margin-bottom:10px;">Registrar movimiento</div>';
@@ -6003,6 +6040,7 @@ async function renderCajaDelDia(el) {
     html += '<div style="margin-top:20px;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #22c55e;color:#15803d;font-weight:700;" onclick="confirmarCierreTurno()">🔒 Cierre de turno</button></div>';
 
     el.innerHTML = html;
+    cargarVentasHoy();
     selTipoMov('ingreso');
 
   } catch(err) {
