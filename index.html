@@ -7773,14 +7773,14 @@ function invEtiquetas(ids) {
 }
 function _invRollo() {
   let r = {}; try { r = JSON.parse(localStorage.getItem('rte_inv_rollo')||'{}') || {}; } catch(e) {}
-  return {cols: r.cols || 3, w: r.w || 32, h: r.h || 25, gap: r.gap != null ? r.gap : 2};
+  return {cols: r.cols || 3, w: r.w || 30, h: r.h || 25, gap: r.gap != null ? r.gap : 2};
 }
 async function invImprimirEtiquetas() {
   const formato = document.getElementById('ivt-formato').value, copias = document.getElementById('ivt-copias').value, conPrecio = document.getElementById('ivt-precio').checked;
   localStorage.setItem('rte_inv_etq', formato);
   let R = null;
   if(formato === 'rollo') {
-    R = {cols: Math.max(1, Math.min(4, Math.round(Number(document.getElementById('ivr-cols').value)||3))), w: Number(document.getElementById('ivr-w').value)||32,
+    R = {cols: Math.max(1, Math.min(4, Math.round(Number(document.getElementById('ivr-cols').value)||3))), w: Number(document.getElementById('ivr-w').value)||30,
          h: Number(document.getElementById('ivr-h').value)||25, gap: Math.max(0, Number(document.getElementById('ivr-gap').value)||0)};
     localStorage.setItem('rte_inv_rollo', JSON.stringify(R));
   }
