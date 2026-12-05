@@ -2081,9 +2081,10 @@ function renderOrdenCards(data, fn, conFoto) {
     const horaFoto = u => { const m = String(u).match(/_(\d{12,14})_(\d+)\./); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
     const ingresoO = conFoto ? (o.fotos_ingreso||[]).filter(Boolean).map((u,k)=>[u,k]).sort((a,b)=> (horaFoto(a[0]) - horaFoto(b[0])) || (a[1]-b[1])).map(x=>x[0]) : [];
     const fotoO = ingresoO[0] || (conFoto ? ((o.fotos_proceso||[]).filter(Boolean)[0] || null) : null);
-    if(fotoO) html += '<div style="margin:-16px -16px 12px;height:190px;border-radius:14px 14px 0 0;overflow:hidden;background:#0f172a;"><img src="' + fotoO + '" loading="lazy" alt="Foto de ingreso" style="width:100%;height:100%;object-fit:cover;display:block;"></div>';
+    // Foto completa (sin recortar ni estirar) a la izquierda; los datos a la derecha.
+    if(fotoO) html += '<div style="display:flex;gap:14px;align-items:stretch;"><div style="width:clamp(120px,34%,170px);aspect-ratio:3/4;flex-shrink:0;border-radius:12px;overflow:hidden;background:#0b1120;border:2px solid ' + c.border + ';display:flex;align-items:center;justify-content:center;"><img src="' + fotoO + '" loading="lazy" alt="Foto de ingreso" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;">';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">';
-    html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + (conFoto && ICONOS_TEC[o.estado] ? iconoTec(o.estado,22) : c.emoji) + '</div>';
+    if(!fotoO) html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + (conFoto && ICONOS_TEC[o.estado] ? iconoTec(o.estado,22) : c.emoji) + '</div>';
     html += '<div style="flex:1;min-width:0;">';
     html += '<div style="font-family:var(--mono);font-size:11px;color:' + c.color + ';">' + o.id + '</div>';
     html += '<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + o.nombre + '</div>';
@@ -2096,7 +2097,7 @@ function renderOrdenCards(data, fn, conFoto) {
     html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
     html += '<span style="font-size:12px;padding:4px 10px;border-radius:20px;background:' + c.border + ';color:' + c.color + ';font-weight:600;">' + (conFoto ? c.label : c.emoji + ' ' + c.label) + '</span>';
     if(o.tecnico) html += '<span style="font-size:11px;color:var(--text3);">👤 ' + o.tecnico + '</span>';
-    html += '</div></div>';
+    html += '</div>' + (fotoO ? '</div></div>' : '') + '</div>';
   });
   return html;
 }
