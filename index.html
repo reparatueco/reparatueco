@@ -6989,12 +6989,12 @@ async function cierreCajaTurno() {
   };
 
   // Nombre del cliente de cada orden con abono, para el recibo
-  const nomOrden = {};
+  const nomOrden = {}, servOrden = {};
   const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).filter(Boolean))];
   if(idsAbOrd.length) {
     try {
-      const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
-      if(rO.ok) (await rO.json()).forEach(o => { nomOrden[o.id] = o.nombre || ''; });
+      const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
+      if(rO.ok) (await rO.json()).forEach(o => { nomOrden[o.id] = o.nombre || ''; servOrden[o.id] = o.servicio || ''; });
     } catch(e) {}
   }
   // Guardar cierre en Supabase — concepto resumido para no exceder limites
@@ -7012,7 +7012,7 @@ async function cierreCajaTurno() {
     tot_abonos_aplicados: resumen.tot_abonos_aplicados,
     cerrado_por: usuarioActual?.nombre || '',
     gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
-    abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
+    abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), p: d.producto ? (d.encargo ? 'Encargo '+d.encargo+': ' : 'Encargo: ')+d.producto : (d.orden_id ? [servOrden[d.orden_id], d.detalle].filter(Boolean).join(' – ') : (d.detalle || d.concepto || '')), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
   };
   const cierreData = {
     tipo: 'cierre',
@@ -7101,7 +7101,10 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
     h += '<div class="dash"></div>';
     if(totAbonos>0) {
       h += fila('ABONOS RECIBIDOS'+cant(numAbonos), $(totAbonos), 'b');
-      abonosD.forEach(a => { h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v)); });
+      abonosD.forEach(a => {
+        h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
+        if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
+      });
       h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
     }
     if(totAplic>0) h += fila('Abonos usados hoy', $(totAplic));
