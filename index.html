@@ -447,7 +447,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
             <div class="field"><label>Marca</label><input type="text" id="r-marca" placeholder="Ej: Specialized, Trek"></div>
             <div class="field"><label>Referencia / Modelo</label><input type="text" id="r-referencia" placeholder="Ej: Turbo Vado 4.0"></div>
           </div>
-          <div class="field"><label>Color</label><input type="text" id="r-color" placeholder="Ej: Negro mate, Azul" oninput="pintarColoresRec()">
+          <div class="field"><label>Color</label><input type="text" id="r-color" placeholder="Toca uno o varios colores, o escríbelos" oninput="pintarColoresRec()">
             <div class="rec-colores" id="rec-colores"></div></div>
         </div>
         <div class="card rec-c-srv">
@@ -1718,12 +1718,22 @@ function pintarColoresRec() {
     REC_COLORES.forEach(([n,c]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'rec-color'; b.title = n; b.setAttribute('aria-label', n); b.style.background = c;
-      b.onclick = () => { inp.value = n; pintarColoresRec(); };
+      b.onclick = () => {
+        // Se pueden marcar varios colores; tocar uno marcado lo quita. El campo se puede seguir editando a mano.
+        let lista = coloresDeTextoRec(inp.value);
+        const i = lista.findIndex(x => x.toLowerCase() === n.toLowerCase());
+        if(i >= 0) lista.splice(i, 1); else lista.push(n);
+        inp.value = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length-1] : (lista[0] || '');
+        pintarColoresRec();
+      };
       cont.appendChild(b);
     });
   }
-  const v = inp.value.trim().toLowerCase();
-  cont.querySelectorAll('.rec-color').forEach(b => b.classList.toggle('sel', v === b.title.toLowerCase()));
+  const lista = coloresDeTextoRec(inp.value).map(x => x.toLowerCase());
+  cont.querySelectorAll('.rec-color').forEach(b => b.classList.toggle('sel', lista.includes(b.title.toLowerCase())));
+}
+function coloresDeTextoRec(txt) {
+  return (txt || '').split(/\s*,\s*|\s+y\s+/i).map(x => x.trim()).filter(Boolean);
 }
 function revisarFaltantesRec() {
   const el = document.getElementById('rec-falta'); if(!el) return;
