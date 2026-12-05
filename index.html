@@ -1710,7 +1710,7 @@ function pintarChipsServicio() {
   }
   cont.querySelectorAll('.rec-chip').forEach(b => b.classList.toggle('sel', b.dataset.v === sel.value));
 }
-const REC_COLORES = [['Negro','#111827'],['Blanco','#ffffff'],['Gris','#9ca3af'],['Rojo','#dc2626'],['Azul','#2563eb'],['Verde','#16a34a'],['Amarillo','#facc15'],['Naranja','#f97316'],['Rosado','#ec4899']];
+const REC_COLORES = [['Negro','#111827'],['Blanco','#ffffff'],['Gris','#9ca3af'],['Rojo','#dc2626'],['Azul','#2563eb'],['Verde','#16a34a'],['Amarillo','#facc15'],['Naranja','#f97316'],['Rosado','#ec4899'],['Morado','#7c3aed'],['Lila','#c4b5fd'],['Vinotinto','#7f1d1d'],['Café','#78350f'],['Beige','#e7d8b8'],['Plateado','#d1d5db'],['Dorado','#ca8a04'],['Azul oscuro','#1e3a8a'],['Azul claro','#7dd3fc'],['Turquesa','#14b8a6'],['Verde militar','#4d5d2b']];
 function pintarColoresRec() {
   const cont = document.getElementById('rec-colores'), inp = document.getElementById('r-color');
   if(!cont || !inp) return;
