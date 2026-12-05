@@ -597,6 +597,18 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .vt-rapido{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;background:#0b1222!important;border:1px dashed rgba(251,191,36,.55);border-radius:12px;color:#fbbf24!important;font-family:var(--sans);font-size:14px;font-weight:800;padding:11px 14px;cursor:pointer;text-align:left}
 .vt-rapido small{font-weight:600;font-size:12px;color:#94a3b8!important;margin-left:auto}
 .vt-rapido:hover{border-style:solid}
+.vt-acc{border-color:rgba(192,132,252,.6)!important;color:#c084fc!important;margin-top:8px}
+.acc-lbl{font-size:11.5px;font-weight:800;color:#94a3b8!important;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.acc-it{display:grid;grid-template-columns:1fr 70px 110px 90px auto;gap:8px;align-items:end;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.acc-it label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:#94a3b8!important}
+.acc-s{font-family:var(--mono);color:#c084fc!important;text-align:right;padding-bottom:10px}.acc-it>.ad-x{padding-bottom:10px}
+.acc-mas{margin-top:8px}
+@media(max-width:760px){.acc-it{grid-template-columns:70px 1fr auto auto;grid-template-areas:"n n n x" "c p s s"}.acc-nom{grid-area:n}.acc-c{grid-area:c}.acc-p{grid-area:p}.acc-s{grid-area:s}.acc-it>.ad-x{grid-area:x;padding-bottom:0}}
+.acc-caja{background:rgba(192,132,252,.08)!important;border:1px solid rgba(192,132,252,.4);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px}
+.acc-caja-t{display:flex;justify-content:space-between;font-weight:700;color:#e9d5ff!important;margin-bottom:6px}.acc-caja-t b{font-family:var(--mono);color:#c084fc!important;font-size:16px}
+.acc-caja-l{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:#e2e8f0!important}.acc-caja-l span:last-child{font-family:var(--mono)}
+.acc-caja-m{font-size:11.5px;color:#cbd5e1!important;margin-top:6px}.acc-caja-n{font-size:11px;color:var(--text3);margin-top:4px}
+.vt-tag-acc{background:rgba(192,132,252,.18);color:#c084fc;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700}
 .sr-rep{background:#0b1222!important;border-radius:12px;padding:10px;margin:4px 0 8px}
 .sr-rep-t{font-size:12.5px;font-weight:800;color:#cbd5e1!important;margin-bottom:8px}.sr-rep-t small{font-weight:600;color:#94a3b8!important}
 .sr-item{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important}.sr-item span{flex:1}.sr-item b{font-family:var(--mono);color:#4ade80!important}
@@ -729,12 +741,12 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .hc-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .hc-titulo{font-size:18px;font-weight:800;color:#f1f5f9!important}.hc-sub{font-size:12px;color:#94a3b8!important}
 .hc-mes{background:#0f172a;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#e2e8f0;font-family:var(--sans);font-size:14px;font-weight:700;padding:9px 12px;outline:none}
-.hc-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.hc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
 .hc-kpi{background:#0b1222!important;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 11px;min-width:0}
 .hc-kpi span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#94a3b8!important}
 .hc-kpi b{display:block;font-family:var(--mono);font-size:15px;color:#4ade80!important;margin-top:2px;white-space:nowrap}
 .hc-kpi small{font-size:10.5px;color:#64748b!important}
-.hc-kpi.neg b{color:#f87171!important}.hc-kpi.abo b{color:#fbbf24!important}.hc-kpi.efe{border-color:rgba(74,222,128,.35)}.hc-kpi.efe b{font-size:16px}
+.hc-kpi.acc b{color:#c084fc!important}.cm-acc .cm-pill{background:rgba(192,132,252,.14)!important;color:#c084fc!important}.cm-acc .cm-val{color:#c084fc!important}.hc-kpi.neg b{color:#f87171!important}.hc-kpi.abo b{color:#fbbf24!important}.hc-kpi.efe{border-color:rgba(74,222,128,.35)}.hc-kpi.efe b{font-size:16px}
 .hc-kpis-mes{margin:0 0 18px}.hc-kpis-mes .hc-kpi{padding:12px 14px}.hc-kpis-mes .hc-kpi b{font-size:17px}
 .hc-dia{margin-bottom:18px}
 .hc-dia-cab{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:2px solid rgba(103,232,249,.25);margin-bottom:8px}
@@ -1823,7 +1835,9 @@ async function renderResumenDia() {
       fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago,created_by&tipo=in.(ingreso,gasto,gasto_admin,abono,abono_orden)&'+rango+'&order=fecha.asc', {headers:H})
     ]);
     if(!rv.ok || !rc.ok) throw new Error('No se pudo leer la información del día');
-    const ventas = (await rv.json()).filter(v => v.tipo !== 'anulada');
+    const ventasDia = await rv.json();
+    const ventas = ventasDia.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
+    const accDia = resumenAccesorios(ventasDia);
     const caja = await rc.json();
     const totVentas = ventas.reduce((t,v)=>t+cobradoVenta(v),0);
     const porMet = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
@@ -1839,6 +1853,7 @@ async function renderResumenDia() {
     h += '</div>';
     const mets = Object.entries(porMet).filter(kv=>kv[1]>0);
     if(mets.length) h += '<div class="hc-mets"><span class="hc-mets-l">Ventas por método:</span>'+mets.map(kv=>'<span class="hc-chip">'+metN[kv[0]]+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
+    if(accDia.num) h += '<div class="ad-nota">🏷️ Accesorios (aparte del taller): <b>'+_pesos(accDia.total)+'</b> en '+accDia.num+' venta'+(accDia.num!==1?'s':'')+' · '+accDia.det.map(d=>d.c+' '+_escA(d.n)).join(', ')+'</div>';
     if(abonos) h += '<div class="ad-nota">Además se recibieron <b>'+_pesos(abonos)+'</b> en abonos. Se guardan aparte y no cuentan como ingreso hasta que se entrega.</div>';
     const filas = (tp, titulo) => {
       const l = caja.filter(m=>m.tipo===tp); if(!l.length) return '';
@@ -6100,6 +6115,7 @@ async function renderVentas(el) {
   </div>
 
   <button class="vt-rapido" onclick="servicioRapido()"><span>⚡</span> Servicio rápido sin orden <small>calibración, ajuste, revisión…</small></button>
+  <button class="vt-rapido vt-acc" onclick="ventaAccesorios()"><span>🏷️</span> Venta de accesorios <small>stickers, infladores, cascos… (va aparte)</small></button>
 
   <!-- Tabla productos -->
   <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;margin-top:10px;">
@@ -6291,6 +6307,138 @@ function agregarServicioRapido() {
   document.getElementById('sr-ov')?.remove();
   renderTablaPos();
   showToast('✓ Agregado: '+que);
+}
+
+// ===== Venta de accesorios (stickers, placas…) =====
+// Es un ingreso APARTE del taller (decidido con Leidy, 2026-12-05): se guarda en ventas con tipo 'accesorio'
+// y NO se suma al total, al efectivo del cajón ni al cierre del taller; se muestra en su propio recuadro.
+// Se escribe libre qué se vendió (cascos, chaquetas, llaveros… sin cambiar la app). Los botones de abajo
+// muestran los accesorios que ya se han vendido (con su último precio, leídos de la base) + unos de ejemplo.
+const ACC_SUGERIDOS = ['Sticker','Inflador','Placa','Llavero','Casco','Chaqueta'];
+const ACC_METODOS = [['efectivo','💵 Efectivo'],['nequi','📱 Nequi'],['daviplata','📲 Daviplata'],['transferencia','🏦 Transferencia'],['tarjeta','💳 Tarjeta']];
+let _accVendidos = [];
+async function _accCargarVendidos() {
+  try {
+    const r = await fetch(SUPA_URL+'/rest/v1/ventas?tipo=eq.accesorio&select=items&order=fecha.desc&limit=200', {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
+    if(!r.ok) return;
+    const vistos = {}, l = [];
+    (await r.json()).forEach(v => (v.items||[]).forEach(i => { const n = String(i.nombre||'').trim(), k = n.toLowerCase(); if(n && !vistos[k]) { vistos[k] = 1; l.push({n, p:Number(i.precio_unitario||0)}); } }));
+    _accVendidos = l;
+  } catch(e) {}
+}
+function _accChips() { const l = [..._accVendidos, ...ACC_SUGERIDOS.filter(x => !_accVendidos.some(u => u.n.toLowerCase()===x.toLowerCase())).map(n => ({n, p:0}))]; return l.slice(0,14); }
+function _accPintarChips() { const el = document.getElementById('acc-chips'); if(el) el.innerHTML = _accChips().map(x=>'<button class="iv-chip" data-n="'+_escA(x.n)+'" data-p="'+x.p+'" onclick="accSugerido(this.dataset.n, Number(this.dataset.p))">'+_escA(x.n)+(x.p?' <small>'+_pesos(x.p)+'</small>':'')+'</button>').join(''); }
+let _accItems = [], _accMetodo = 'efectivo', _accGuardando = false;
+const esAccesorio = v => !!v && v.tipo === 'accesorio';
+function ventaAccesorios() {
+  _accItems = [{nombre:'', cantidad:1, precio_unitario:0}];
+  _accMetodo = 'efectivo';
+  let h = _invCab('🏷️ Venta de accesorios');
+  h += '<div class="iv-nota" style="margin-top:0">Stickers, infladores, cascos, chaquetas, llaveros… cualquier accesorio. Este dinero va <b>aparte</b>: no se suma a la caja del taller.</div>';
+  h += '<div class="iv-chips" id="acc-chips"></div>';
+  h += '<div class="acc-lbl">¿Qué se vendió?</div><div id="acc-lista"></div>';
+  h += '<button class="ad-btn2 acc-mas" onclick="accAgregarLinea()">+ Otro accesorio</button>';
+  h += '<div class="acc-lbl">¿Cómo pagó?</div><div class="iv-chips" id="acc-met">'+ACC_METODOS.map(m=>'<button class="iv-chip'+(m[0]===_accMetodo?' on':'')+'" data-m="'+m[0]+'" onclick="accMetodo(this.dataset.m)">'+m[1]+'</button>').join('')+'</div>';
+  h += '<div class="iv-form"><label class="iv-full">Cliente (opcional)<input id="acc-cliente" class="iv-in" maxlength="60" placeholder="Nombre del cliente"></label></div>';
+  h += '<label class="vt-recibo"><input type="checkbox" id="acc-recibo" '+(localStorage.getItem('rte_recibo_venta')==='no'?'':'checked')+' onchange="localStorage.setItem(\'rte_recibo_venta\',this.checked?\'si\':\'no\')"> 🧾 Imprimir recibo para el cliente</label>';
+  h += '<div class="sr-total" id="acc-total"></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" id="acc-guardar" onclick="guardarVentaAccesorios()">Registrar venta</button></div>';
+  invModal(h, '', 'acc-ov');
+  _accPintarChips();
+  _accCargarVendidos().then(_accPintarChips);
+  accPintar();
+  setTimeout(() => document.querySelector('#acc-lista .acc-nom')?.focus(), 60);
+}
+function accSugerido(txt, precio) {
+  let it = _accItems.find(i => !String(i.nombre).trim());
+  if(!it) { it = {nombre:'', cantidad:1, precio_unitario:0}; _accItems.push(it); }
+  it.nombre = txt; if(precio > 0) it.precio_unitario = precio; accPintar();
+  const k = _accItems.indexOf(it);
+  setTimeout(() => { const p = document.querySelectorAll('#acc-lista .acc-pre')[k]; if(p) { p.focus(); p.select(); } }, 30);
+}
+function accAgregarLinea() { _accItems.push({nombre:'', cantidad:1, precio_unitario:0}); accPintar(); setTimeout(()=>{ const l = document.querySelectorAll('#acc-lista .acc-nom'); l[l.length-1]?.focus(); },30); }
+function accQuitar(k) { _accItems.splice(k,1); if(!_accItems.length) _accItems.push({nombre:'', cantidad:1, precio_unitario:0}); accPintar(); }
+function accMetodo(m) { _accMetodo = m; document.querySelectorAll('#acc-met .iv-chip').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
+function accCambio(k, campo, val) {
+  const it = _accItems[k]; if(!it) return;
+  if(campo === 'nombre') it.nombre = val;
+  else if(campo === 'cantidad') it.cantidad = Math.max(1, Math.round(Number(val)||1));
+  else it.precio_unitario = Math.max(0, Math.round(Number(val)||0));
+  const s = document.getElementById('acc-sub-'+k); if(s) s.textContent = _pesos(it.cantidad*it.precio_unitario);
+  accTotal();
+}
+function accTotal() {
+  const t = _accItems.reduce((s,i)=>s+i.cantidad*i.precio_unitario,0);
+  const el = document.getElementById('acc-total'); if(el) el.innerHTML = 'Total accesorios <b>'+_pesos(t)+'</b>';
+  return t;
+}
+function accPintar() {
+  const l = document.getElementById('acc-lista'); if(!l) return;
+  l.innerHTML = _accItems.map((i,k) => '<div class="acc-it">'
+    + '<input class="iv-in acc-nom" maxlength="80" placeholder="Ej: Casco negro talla M, llavero…" value="'+_escA(i.nombre)+'" oninput="accCambio('+k+',\'nombre\',this.value)">'
+    + '<label class="acc-c">Cant.<input class="iv-in" type="number" inputmode="numeric" min="1" value="'+i.cantidad+'" oninput="accCambio('+k+',\'cantidad\',this.value)"></label>'
+    + '<label class="acc-p">Precio c/u<input class="iv-in acc-pre" type="number" inputmode="numeric" min="0" placeholder="0" value="'+(i.precio_unitario||'')+'" oninput="accCambio('+k+',\'precio\',this.value)"></label>'
+    + '<b class="acc-s" id="acc-sub-'+k+'">'+_pesos(i.cantidad*i.precio_unitario)+'</b>'
+    + '<button class="ad-x" title="Quitar" onclick="accQuitar('+k+')">✕</button></div>').join('');
+  accTotal();
+}
+async function guardarVentaAccesorios() {
+  if(_accGuardando) return;
+  const items = _accItems.filter(i => String(i.nombre).trim() || i.precio_unitario > 0);
+  if(!items.length) { showToast('⚠ Escribe qué se vendió'); return; }
+  if(items.some(i => !String(i.nombre).trim())) { showToast('⚠ Falta escribir qué se vendió en una línea'); return; }
+  if(items.some(i => !(i.precio_unitario > 0))) { showToast('⚠ Falta el precio en una línea'); return; }
+  const total = items.reduce((s,i)=>s+i.cantidad*i.precio_unitario,0);
+  const pagos = {pago_efectivo:0,pago_nequi:0,pago_daviplata:0,pago_transferencia:0,pago_tarjeta:0};
+  pagos['pago_'+_accMetodo] = total;
+  const venta = {
+    items: items.map(i => ({nombre:String(i.nombre).trim(), tipo:'accesorio', cantidad:i.cantidad, precio_unitario:i.precio_unitario})),
+    subtotal: total, total, metodo_pago: _accMetodo, ...pagos,
+    cliente_nombre: (document.getElementById('acc-cliente')?.value||'').trim(), cliente_tel: '',
+    orden_id: null, tipo: 'accesorio', fecha: new Date().toISOString(), created_by: usuarioActual?.nombre||'admin'
+  };
+  _accGuardando = true;
+  const btn = document.getElementById('acc-guardar'); if(btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+  try {
+    const cajaOK = await asegurarCajaAbiertaHoy();
+    if(!cajaOK) { showToast('❌ No se pudo abrir la caja'); return; }
+    const resp = await fetch(SUPA_URL+'/rest/v1/ventas', {
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+      body: JSON.stringify(venta)
+    }).catch(() => null);
+    if(!resp || !resp.ok) { showToast('❌ La venta NO se guardó (revisa el internet). Intenta de nuevo.'); return; }
+    const data = await resp.json().catch(() => null);
+    const guardada = (Array.isArray(data) ? data[0] : data) || venta;
+    if(document.getElementById('acc-recibo')?.checked !== false) imprimirReciboCaja(guardada);
+    document.getElementById('acc-ov')?.remove();
+    showToast('✓ Venta de accesorios registrada: '+_pesos(total));
+    cargarVentasHoy();
+  } finally {
+    _accGuardando = false;
+    if(btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Registrar venta'; }
+  }
+}
+// Resumen de las ventas de accesorios de un turno (para Caja del día y el cierre)
+function resumenAccesorios(ventas) {
+  const l = (ventas||[]).filter(esAccesorio);
+  const porMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
+  const porNombre = {};
+  l.forEach(v => {
+    Object.keys(porMetodo).forEach(k => porMetodo[k] += Number(v['pago_'+k]||0));
+    (v.items||[]).forEach(i => { const n = String(i.nombre||'Accesorio').trim(); const x = porNombre[n.toLowerCase()] = porNombre[n.toLowerCase()] || {n, c:0, v:0}; x.c += Number(i.cantidad||1); x.v += Number(i.cantidad||1)*Number(i.precio_unitario||0); });
+  });
+  return {num:l.length, total:l.reduce((s,v)=>s+Number(v.total||0),0), porMetodo, det:Object.values(porNombre).sort((a,b)=>b.v-a.v)};
+}
+function htmlRecuadroAccesorios(acc) {
+  if(!acc || !acc.num) return '';
+  const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
+  let h = '<div class="acc-caja"><div class="acc-caja-t"><span>🏷️ Accesorios del turno ('+acc.num+' venta'+(acc.num!==1?'s':'')+')</span><b>'+_pesos(acc.total)+'</b></div>';
+  h += acc.det.map(d => '<div class="acc-caja-l"><span>'+d.c+' × '+_escA(d.n)+'</span><span>'+_pesos(d.v)+'</span></div>').join('');
+  const mets = Object.entries(acc.porMetodo).filter(kv=>kv[1]>0);
+  if(mets.length) h += '<div class="acc-caja-m">'+mets.map(kv=>metN[kv[0]]+' '+_pesos(kv[1])).join(' · ')+'</div>';
+  h += '<div class="acc-caja-n">Ingreso aparte: no está en el total ni en el efectivo del taller.</div></div>';
+  return h;
 }
 
 function cambiarCantidad(idx,delta) { carritoVenta[idx].cantidad=Math.max(1,carritoVenta[idx].cantidad+delta); renderTablaPos(); }
@@ -6604,12 +6752,14 @@ async function cargarVentasHoy() {
   });
   if(!ventas.length) { el.innerHTML='<div class="empty"><div class="empty-text">Sin ventas en este turno</div></div>'; return; }
 
-  const activas = ventas.filter(v => v.tipo !== 'anulada');
+  const activas = ventas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
   const totalHoy = activas.reduce((s,v)=>s+Number(v.total||0),0);
+  const accHoy = ventas.filter(esAccesorio);
 
   let html = '<div style="background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;">';
   html += '<span style="font-size:13px;color:var(--green);">'+activas.length+' venta'+(activas.length!==1?'s':'')+' hoy</span>';
   html += '<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green);">$'+totalHoy.toLocaleString('es-CO')+'</span></div>';
+  if(accHoy.length) html += '<div class="acc-caja" style="padding:10px 14px;margin-bottom:10px;"><div class="acc-caja-t" style="margin:0"><span>🏷️ '+accHoy.length+' venta'+(accHoy.length!==1?'s':'')+' de accesorios (aparte)</span><b>'+_pesos(accHoy.reduce((s,v)=>s+Number(v.total||0),0))+'</b></div></div>';
 
   ventas.forEach(function(v) {
     const anulada = v.tipo === 'anulada';
@@ -6621,8 +6771,9 @@ async function cargarVentasHoy() {
     html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">';
     html += '<span style="font-size:13px;font-weight:600;">'+(v.cliente_nombre||'Cliente general')+'</span>';
     if(anulada) html += '<span style="background:var(--red-dim);color:var(--red);font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">ANULADA</span>';
+    if(esAccesorio(v)) html += '<span class="vt-tag-acc">ACCESORIOS</span>';
     html += '</div>';
-    html += '<div style="font-size:11px;color:var(--text2);">'+items.length+' item'+(items.length!==1?'s':'')+' · '+(v.metodo_pago||'')+(hora?' · '+hora:'')+'</div>';
+    html += '<div style="font-size:11px;color:var(--text2);">'+(esAccesorio(v) ? _escA(items.map(i=>i.cantidad+' '+i.nombre).join(', ')) : items.length+' item'+(items.length!==1?'s':''))+' · '+(v.metodo_pago||'')+(hora?' · '+hora:'')+'</div>';
     if(anulada && v.motivo_anulacion) html += '<div style="font-size:10px;color:var(--red);margin-top:2px;">Motivo: '+v.motivo_anulacion+'</div>';
     html += '</div>';
     html += '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">';
@@ -6758,7 +6909,8 @@ async function renderCajaDelDia(el) {
     const todosCaja = rm.ok ? await rm.json() : [];
     const todasOrdenes = ro.ok ? await ro.json() : [];
 
-    const ventas = todasVentas.filter(v => v.tipo !== 'anulada');
+    const ventas = todasVentas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
+    const accTurno = resumenAccesorios(todasVentas);
     const movCaja = todosCaja.filter(m => m.tipo==='ingreso' || m.tipo==='gasto');
     const ordenes = todasOrdenes;
     const desdeMs = new Date(inicioDia).getTime();
@@ -6800,6 +6952,8 @@ async function renderCajaDelDia(el) {
     html += '<span style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green);">$'+totalCaja.toLocaleString('es-CO')+'</span>';
     html += '</div>';
     html += '<div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;">Desde: '+desdeLabel+'</div>';
+    // Accesorios (stickers, placas): ingreso aparte, no suman al taller
+    html += htmlRecuadroAccesorios(accTurno);
     // Abonos del turno: se guardan aparte, no suman al efectivo del cajón
     const abonosTurno = todosCaja.filter(m => m.tipo==='abono' || m.tipo==='abono_orden');
     if(abonosTurno.length) {
@@ -7905,7 +8059,7 @@ async function confirmarCierreTurno() {
       fetch(SUPA_URL+'/rest/v1/ventas?select=pago_efectivo,fecha,tipo&fecha=gte.'+inicioDiaEnc2, {headers:hH}),
       fetch(SUPA_URL+'/rest/v1/caja?select=tipo,valor,metodo_pago,fecha&fecha=gte.'+inicioDiaEnc2, {headers:hH})
     ]);
-    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada') : [];
+    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada' && !esAccesorio(v)) : [];
     const mm2 = rm2.ok ? (await rm2.json()).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
     const efVentas = vv2.reduce((s,v)=>s+Number(v.pago_efectivo||0),0);
     const efIngresos = mm2.filter(m=>m.tipo==='ingreso'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
@@ -7963,7 +8117,9 @@ async function cierreCajaTurno() {
     fetch(SUPA_URL+'/rest/v1/caja?tipo=in.(abono,abono_orden)&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H})
   ]);
 
-  const ventas = (vResp.ok ? await vResp.json() : []).filter(v => v.tipo !== 'anulada');
+  const ventasTurno = vResp.ok ? await vResp.json() : [];
+  const ventas = ventasTurno.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
+  const accTurno = resumenAccesorios(ventasTurno);
   const ordenes = oResp.ok ? await oResp.json() : [];
   const ingresos = inResp.ok ? await inResp.json() : [];
   const gastos = gaResp.ok ? await gaResp.json() : [];
@@ -8062,6 +8218,9 @@ async function cierreCajaTurno() {
     num_servicios: ventas.filter(v=>v.orden_id).length,
     num_gastos: gastos.length,
     tot_abonos_aplicados: resumen.tot_abonos_aplicados,
+    tot_accesorios: accTurno.total, num_accesorios: accTurno.num,
+    acc_por_metodo: accTurno.porMetodo,
+    acc_det: accTurno.det.map(d => ({n: d.n, c: d.c, v: d.v})),
     cerrado_por: usuarioActual?.nombre || '',
     gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
     abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), p: d.producto ? (d.encargo ? 'Encargo '+d.encargo+': ' : 'Encargo: ')+d.producto : (d.orden_id ? [servOrden[d.orden_id], d.detalle].filter(Boolean).join(' – ') : (d.detalle || d.concepto || '')), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
@@ -8161,6 +8320,14 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
     }
     if(totAplic>0) h += fila('Abonos usados hoy', $(totAplic));
   }
+  if(Number(r.tot_accesorios||0) > 0) {
+    h += '<div class="dash"></div>';
+    h += fila('ACCESORIOS (APARTE)'+cant(r.num_accesorios), $(r.tot_accesorios), 'b');
+    (r.acc_det||[]).forEach(d => { h += fila('<span class="sub">• '+d.c+' x '+d.n+'</span>', $(d.v)); });
+    const accMets = Object.entries(r.acc_por_metodo||{}).filter(kv => Number(kv[1])>0);
+    accMets.forEach(kv => { h += fila('<span class="sub">'+(metodos[kv[0]]||kv[0])+'</span>', $(kv[1])); });
+    h += '<div class="nota">Ingreso aparte, no está en el cajón del taller.</div>';
+  }
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
   h += '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
@@ -8218,6 +8385,7 @@ function pintarCierresMes() {
   h += '<div class="hc-kpi"><span>Otros ingresos</span><b>'+_pesos(sum(c=>c._r.tot_ingresos))+'</b></div>';
   h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(sum(c=>c._r.tot_gastos))+'</b></div>';
   h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(sum(c=>c._r.tot_abonos))+'</b><small>aparte, no son ingreso</small></div>';
+  if(sum(c=>c._r.tot_accesorios)) h += '<div class="hc-kpi acc"><span>Accesorios</span><b>'+_pesos(sum(c=>c._r.tot_accesorios))+'</b><small>aparte del taller</small></div>';
   h += '</div>';
   const porDia = {};
   lista.forEach(c => { const d = _hcDia(c.fecha); (porDia[d] = porDia[d] || []).push(c); });
@@ -8243,6 +8411,7 @@ function pintarCierresMes() {
         h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(r.tot_gastos)+'</b></div>';
         h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(r.tot_abonos)+'</b><small>'+(r.num_abonos||0)+' abonos</small></div>';
         h += '<div class="hc-kpi efe"><span>Efectivo en caja</span><b>'+_pesos(r.efectivo_en_caja)+'</b></div>';
+        if(Number(r.tot_accesorios||0) > 0) h += '<div class="hc-kpi acc"><span>Accesorios (aparte)</span><b>'+_pesos(r.tot_accesorios)+'</b><small>'+(r.acc_det||[]).map(d=>d.c+' '+_escA(d.n)).join(', ')+'</small></div>';
         h += '</div>';
       }
       const mets = Object.entries(r.por_metodo||{}).filter(kv => Number(kv[1]) > 0);
@@ -8325,12 +8494,12 @@ function htmlMovimientosCierre(ventas, caja) {
   };
   const movs = [];
   ventas.forEach(v => {
-    const anulada = v.tipo === 'anulada';
+    const anulada = v.tipo === 'anulada', acc = esAccesorio(v);
     const cobrado = anulada ? (v.items||[]).reduce((t,it)=>t+Number(it.precio_unitario||it.precio||0)*Number(it.cantidad||1),0) : cobradoVenta(v);
     const items = (v.items||[]).map(it => (it.nombre||'Producto')+((it.cantidad||1)>1?' x'+it.cantidad:'')).join(', ');
     const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
-    movs.push({fecha:v.fecha, clase: anulada?'anul':'venta',
-      tipo: anulada ? 'Venta anulada' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
+    movs.push({fecha:v.fecha, clase: anulada?'anul':(acc?'acc':'venta'),
+      tipo: anulada ? 'Venta anulada' : acc ? 'Accesorios (aparte)' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
       desc: (v.cliente_nombre||'Cliente general') + (items?' · '+items:'') + (aplicado>0?' · ya tenía abonos por '+_pesos(aplicado):'') + (anulada&&v.motivo_anulacion?' · '+v.motivo_anulacion:''),
       metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+'});
   });
@@ -8348,7 +8517,7 @@ function htmlMovimientosCierre(ventas, caja) {
   movs.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
   const suma = cl => movs.filter(m=>m.clase===cl).reduce((s,m)=>s+m.valor,0);
   let h = '<div class="cm-tit">Movimientos del turno ('+movs.length+')</div>';
-  h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos (aparte) <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
+  h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos (aparte) <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('acc')?'<span>Accesorios (aparte) <b>'+_pesos(suma('acc'))+'</b></span>':'')+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
   h += '<div class="cm-fila cm-head"><div class="cm-hora">Hora</div><div class="cm-tipo">Tipo</div><div class="cm-desc">Detalle</div><div class="cm-met">Método</div><div class="cm-val">Valor</div></div>';
   movs.forEach(m => {
     const hora = new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
