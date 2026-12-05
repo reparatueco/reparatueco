@@ -698,21 +698,25 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
           <div style="font-size:28px;margin-bottom:6px;">📋</div>
           <div style="font-size:14px;font-weight:700;color:#b45309;">Pendientes</div>
           <div id="cnt-pendiente" style="font-family:'Arial',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#d97706;margin-top:4px;">—</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;">Toca para ver →</div>
         </button>
         <button onclick="selEstadoTec('en_proceso')" id="card-en_proceso" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #3b82f6;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .18s;box-shadow:0 2px 10px rgba(59,130,246,0.15);" onmouseover="this.style.transform='scale(1.03)';this.style.boxShadow='0 6px 20px rgba(59,130,246,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 10px rgba(59,130,246,0.15)'">
           <div style="font-size:28px;margin-bottom:6px;">🔧</div>
           <div style="font-size:14px;font-weight:700;color:#1d4ed8;">En proceso</div>
           <div id="cnt-en_proceso" style="font-family:'Arial',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#2563eb;margin-top:4px;">—</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;">Toca para ver →</div>
         </button>
         <button onclick="selEstadoTec('pendiente_admin')" id="card-pendiente_admin" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .18s;box-shadow:0 2px 10px rgba(249,115,22,0.15);" onmouseover="this.style.transform='scale(1.03)';this.style.boxShadow='0 6px 20px rgba(249,115,22,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 10px rgba(249,115,22,0.15)'">
           <div style="font-size:28px;margin-bottom:6px;">⏳</div>
           <div style="font-size:14px;font-weight:700;color:#c2410c;">Esp. admin</div>
           <div id="cnt-pendiente_admin" style="font-family:'Arial',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#ea580c;margin-top:4px;">—</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;">Toca para ver →</div>
         </button>
         <button onclick="selEstadoTec('listo')" id="card-listo" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #22c55e;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .18s;box-shadow:0 2px 10px rgba(34,197,94,0.15);" onmouseover="this.style.transform='scale(1.03)';this.style.boxShadow='0 6px 20px rgba(34,197,94,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 10px rgba(34,197,94,0.15)'">
           <div style="font-size:28px;margin-bottom:6px;">✅</div>
           <div style="font-size:14px;font-weight:700;color:#15803d;">Listas</div>
           <div id="cnt-listo" style="font-family:'Arial',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#16a34a;margin-top:4px;">—</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px;">Toca para ver →</div>
         </button>
       </div>
 
@@ -1970,12 +1974,12 @@ async function renderTecnico(estado, intento) {
     if(!resp.ok) throw new Error('HTTP ' + resp.status);
     const rows = await resp.json();
     if(!rows.length){
-      el.innerHTML='<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">No hay ordenes '+(estado==='pendiente'?'pendientes':estado==='en_proceso'?'en proceso':'listas')+'</div></div>';
+      el.innerHTML='<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">No hay órdenes '+({pendiente:'pendientes',en_proceso:'en proceso',pendiente_admin:'esperando aprobación',listo:'listas'}[estado]||'')+'</div></div>';
       return;
     }
     // Add back button + cards
     const backBtn = '<button onclick="renderTecnicoDashboard()" style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-family:var(--sans);font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:14px;"><svg width=14 height=14 viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\'><polyline points=\'15 18 9 12 15 6\'/></svg>Volver</button>';
-    el.innerHTML = backBtn + renderOrdenCards(rows, 'abrirModalTecnico');
+    el.innerHTML = backBtn + renderOrdenCards(rows, 'abrirModalTecnico', true);
   } catch(e) {
     const sinInternet = !navigator.onLine;
     if(intento < 3 && !sinInternet) {
@@ -1998,7 +2002,7 @@ function tecnicoBadge(t) {
   const colors = {Alonso:'badge-blue', Andres:'badge-amber', Dario:'badge-green'};
   return `<span class="badge ${colors[t]||'badge-blue'}">${t}</span>`;
 }
-function renderOrdenCards(data, fn) {
+function renderOrdenCards(data, fn, conFoto) {
   const cfg = {
     pendiente:    {bg:'rgba(255,179,0,0.08)', border:'rgba(255,179,0,0.5)',  emoji:'📋', label:'Pendiente',     color:'#ffb300'},
     en_proceso:   {bg:'rgba(41,121,255,0.08)',border:'rgba(41,121,255,0.5)', emoji:'🔧', label:'En proceso',    color:'#82b1ff'},
@@ -2014,14 +2018,19 @@ function renderOrdenCards(data, fn) {
     html += '<div onclick="(function(){try{window[\''+fn+'\']( \''+o.id+'\');}catch(e){console.error(e);}})();"';
     html += ' style="background:' + c.bg + ';border:2px solid ' + c.border + ';border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer;">';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">';
-    html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + c.emoji + '</div>';
+    const fotosO = conFoto ? [...(o.fotos_proceso||[]), ...(o.fotos_ingreso||[])].filter(Boolean) : [];
+    const fotoO = fotosO.length ? fotosO[fotosO.length-1] : null;
+    if(fotoO) html += '<div style="position:relative;width:56px;height:56px;flex-shrink:0;"><img src="' + fotoO + '" loading="lazy" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid ' + c.border + ';display:block;"><span style="position:absolute;right:-6px;bottom:-6px;font-size:16px;">' + c.emoji + '</span></div>';
+    else html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + c.emoji + '</div>';
     html += '<div style="flex:1;min-width:0;">';
     html += '<div style="font-family:var(--mono);font-size:11px;color:' + c.color + ';">' + o.id + '</div>';
     html += '<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + o.nombre + '</div>';
     html += '</div>';
-    html += '<div style="font-size:11px;color:var(--text3);flex-shrink:0;">⏱ ' + tiempo + '</div>';
+    const demorada = conFoto && mins >= 4320 && (o.estado==='pendiente' || o.estado==='en_proceso' || o.estado==='pendiente_admin');
+    if(demorada) html += '<div title="Lleva 3 días o más" style="font-size:11px;font-weight:700;color:#fecaca;background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.6);border-radius:20px;padding:3px 8px;flex-shrink:0;">⚠️ ' + tiempo + '</div>';
+    else html += '<div style="font-size:11px;color:var(--text3);flex-shrink:0;">⏱ ' + tiempo + '</div>';
     html += '</div>';
-    html += '<div style="font-size:13px;color:var(--text2);margin-bottom:8px;">' + o.servicio + (o.marca ? ' · ' + o.marca : '') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '') + '</div>';
+    html += '<div style="font-size:13px;color:var(--text2);margin-bottom:8px;">' + o.servicio + (o.marca ? ' · ' + o.marca : '') + (conFoto && o.referencia ? ' ' + o.referencia : '') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '') + '</div>';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
     html += '<span style="font-size:12px;padding:4px 10px;border-radius:20px;background:' + c.border + ';color:' + c.color + ';font-weight:600;">' + c.emoji + ' ' + c.label + '</span>';
     if(o.tecnico) html += '<span style="font-size:11px;color:var(--text3);">👤 ' + o.tecnico + '</span>';
