@@ -1438,7 +1438,10 @@ function getTecnicos() {
 }
 function opcionesTecnico(seleccionado) {
   let html = `<option value="">Sin asignar</option>`;
-  getTecnicos().forEach(t => {
+  const lista = [...new Set(getTecnicos())];
+  // Si la orden tiene un técnico que ya no está activo, se muestra igual para no perderlo
+  if(seleccionado && !lista.includes(seleccionado)) lista.push(seleccionado);
+  lista.forEach(t => {
     html += `<option value="${t}" ${seleccionado===t?'selected':''}>${t}</option>`;
   });
   return html;
@@ -3044,6 +3047,8 @@ async function abrirModalTecnico(id) {
   if(!o){ document.getElementById('modal-body').innerHTML='<p>Error al cargar</p>'; return; }
   window._ordenAbierta = o; // para reenviar el WhatsApp sin volver a consultar
   const esAdmin = usuarioActual && usuarioActual.rol === 'admin';
+  const puedeAsignarTec = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion');
+  if(puedeAsignarTec && !getTecnicos().length) await cargarUsuariosDB();
   const puedeAbonar = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion') && o.estado !== 'entregada';
 
   // Abonos registrados a esta orden
@@ -3190,7 +3195,7 @@ async function abrirModalTecnico(id) {
   }
   if(o.marca||o.referencia||o.color_vehiculo) html += '<div class="om-linea">'+ico(IC.bici,14)+'<span>'+[o.marca,o.referencia,o.color_vehiculo].filter(Boolean).join(' · ')+'</span></div>';
   html += '<div class="om-linea">'+ico(IC.cal,14)+'<span>Entró el '+formatFecha(o.fecha)+'</span></div>';
-  if(esAdmin) {
+  if(puedeAsignarTec) {
     html += '<div class="om-linea">'+ico(IC.tec,14)+'<select id="sel-tec-'+o.id+'" class="om-sel" onchange="cambiarTecnico(\''+o.id+'\',this.value)">'+opcionesTecnico(o.tecnico||'')+'</select></div>';
   } else if(o.tecnico) {
     html += '<div class="om-linea">'+ico(IC.tec,14)+'<span>Técnico: <b style="color:var(--text);">'+o.tecnico+'</b></span></div>';
