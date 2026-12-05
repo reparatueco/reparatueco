@@ -4996,6 +4996,16 @@ async function renderCajaDelDia(el) {
     html += '<span style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green);">$'+totalCaja.toLocaleString('es-CO')+'</span>';
     html += '</div>';
     html += '<div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;">Desde: '+desdeLabel+'</div>';
+    // Abonos del turno: se guardan aparte, no suman al efectivo del cajón
+    const abonosTurno = todosCaja.filter(m => m.tipo==='abono' || m.tipo==='abono_orden');
+    if(abonosTurno.length) {
+      const totAb = abonosTurno.reduce((s,m)=>s+Number(m.valor||0),0);
+      const totAbEf = abonosTurno.filter(m=>!m.metodo_pago||m.metodo_pago==='efectivo').reduce((s,m)=>s+Number(m.valor||0),0);
+      html += '<div style="background:#fffbeb;border:1px solid rgba(217,119,6,0.3);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px;">';
+      html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>📋 Abonos del turno ('+abonosTurno.length+')</span><span style="font-family:var(--mono);">$'+totAb.toLocaleString('es-CO')+'</span></div>';
+      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;">En efectivo: $'+totAbEf.toLocaleString('es-CO')+' — se guardan aparte, no están en el total del turno.</div>';
+      html += '</div>';
+    }
 
     // Por metodo
     const metNombres = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
@@ -5711,7 +5721,7 @@ async function cierreCajaTurno() {
     fetch(SUPA_URL+'/rest/v1/ordenes?estado=eq.entregada&select=presupuesto,repuestos,nombre,servicio,fecha,id&fecha=gte.'+inicioDiaCierreEnc, {headers:H}),
     fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.ingreso&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H}),
     fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.gasto&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H}),
-    fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H})
+    fetch(SUPA_URL+'/rest/v1/caja?tipo=in.(abono,abono_orden)&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H})
   ]);
 
   const ventas = (vResp.ok ? await vResp.json() : []).filter(v => v.tipo !== 'anulada');
@@ -5786,7 +5796,7 @@ async function cierreCajaTurno() {
     }),
     ingresos_detalle: ingresos.map(function(m){ return {concepto: m.concepto||'', valor: m.valor||0}; }),
     gastos_detalle: gastos.map(function(g){ return {concepto: g.concepto||'', valor: g.valor||0, metodo: g.metodo_pago||'efectivo'}; }),
-    abonos_detalle: abonos.map(function(a){ let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {cliente:d.nombre||'', orden:'', valor:a.valor||0}; })
+    abonos_detalle: abonos.map(function(a){ let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} const met = a.metodo_pago && a.metodo_pago!=='efectivo' ? ' ('+a.metodo_pago+')' : ''; return {cliente:(d.nombre || (d.orden_id ? 'Orden '+d.orden_id : ''))+met, orden:d.orden_id||'', valor:a.valor||0}; })
   };
 
   // Guardar cierre en Supabase — concepto resumido para no exceder limites
@@ -5952,7 +5962,7 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   }
 
   html2 += '<div class="line"></div>';
-  var totalSinAbonos = totNeto - totAbonos;
+  var totalSinAbonos = totNeto; // el total neto no incluye abonos
   html2 += '<div class="total-box"><div>TOTAL NETO DEL TURNO</div><div class="big">$'+totNeto.toLocaleString('es-CO')+'</div>';
   if(totAbonos>0) html2 += '<div style="font-size:11px;margin-top:4px;">Ventas+Servicios: $'+totalSinAbonos.toLocaleString('es-CO')+'<br>Abonos (custodiar): $'+totAbonos.toLocaleString('es-CO')+'</div>';
   html2 += '</div>';
