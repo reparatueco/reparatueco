@@ -555,6 +555,7 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .oq-nom{font-size:13.5px;font-weight:700;color:#f1f5f9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oq-sub{font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oq-wa{flex-shrink:0;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.4);color:#4ade80;border-radius:8px;padding:7px 10px;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
+body.recepcion-mode .solo-admin{display:none!important}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -1206,6 +1207,7 @@ function mostrarLogin() {
 }
 function cerrarSesion() {
   usuarioActual = null;
+  document.body.classList.remove('recepcion-mode');
   sessionStorage.removeItem('rte_user');
   mostrarLogin();
 }
@@ -1254,6 +1256,7 @@ async function aplicarRol() {
   const esTecnico = rol === 'tecnico';
   const esAdmin = rol === 'admin';
   const esRecepcion = rol === 'recepcion';
+  document.body.classList.toggle('recepcion-mode', esRecepcion);
   const tallerNombre = cfg.nombre || 'ReparaTuEco';
   document.getElementById('topbar-local').textContent = '👤 ' + usuarioActual.nombre;
   const sb = document.getElementById('sb-local-name'); if(sb) sb.textContent = tallerNombre;
@@ -1297,18 +1300,9 @@ async function aplicarRol() {
   } else if(esRecepcion) {
     // Recepcion: puede recibir ordenes, ventas, abonos, entrega — NO cerrar caja, NO config, NO clientes, NO historial caja
     // Ocultar en sidebar lo que no aplica
-    const sidebarNav = document.getElementById('sidebarNav');
-    if(sidebarNav) {
-      sidebarNav.querySelectorAll('.sidebar-nav-item').forEach(function(btn) {
-        const ocultar = ['nav-config','nav-clientes'];
-        if(ocultar.includes(btn.id)) btn.style.display = 'none';
-      });
-    }
-    // Ocultar tabs de top nav
-    ['ttab-config','ttab-clientes','ctab-nomina'].forEach(id => {
-      const el = document.getElementById(id);
-      if(el) el.style.display = 'none';
-    });
+    // Configuración, Historial, Clientes, Historial de caja y Nómina: solo admin (Leidy, 2026-12-05).
+    // Se ocultan con la clase body.recepcion-mode, que se quita al cerrar sesión.
+    marcarSoloAdmin();
     filtroTecnico = 'todos';
     // La caja se abre automaticamente al registrar la primera venta del dia
     goScreen('home', document.getElementById('nav-home'));
@@ -1405,7 +1399,21 @@ function aplicarConfig() {
 }
 
 // ===== NAV =====
+// Pantallas y pestañas que recepción no puede abrir
+const RECEP_PANTALLAS_PROHIBIDAS = ['config','historial','clientes'];
+const RECEP_TABS_CAJA_PROHIBIDAS = ['historial_caja','nomina'];
+function esRecepcionActual() { return !!(usuarioActual && usuarioActual.rol === 'recepcion'); }
+function marcarSoloAdmin() {
+  document.querySelectorAll('[onclick]').forEach(el => {
+    const oc = el.getAttribute('onclick') || '';
+    if(RECEP_PANTALLAS_PROHIBIDAS.some(n => oc.includes("goScreen('"+n+"'"))) el.classList.add('solo-admin');
+  });
+  ['nav-config','nav-clientes','nav-historial','ttab-config','ttab-clientes','ttab-historial','ctab-nomina','ctab-historial_caja'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.classList.add('solo-admin');
+  });
+}
 function goScreen(name, el) {
+  if(esRecepcionActual() && RECEP_PANTALLAS_PROHIBIDAS.includes(name)) { showToast('🔒 Solo el administrador puede entrar aquí'); name = 'home'; el = document.getElementById('nav-home'); }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
   document.querySelectorAll('.nav-item,.sidebar-nav-item,.top-tab').forEach(b => b.classList.remove('active'));
@@ -1418,6 +1426,7 @@ function goScreen(name, el) {
   if(name==='caja'){
     // Reset to active tab or default
     document.querySelectorAll('#caja-tabs .filter-tab').forEach(t=>t.classList.remove('active'));
+    if(esRecepcionActual() && RECEP_TABS_CAJA_PROHIBIDAS.includes(cajaTabActiva)) cajaTabActiva = 'venta';
     const activeTab = document.getElementById('ctab-'+cajaTabActiva);
     if(activeTab) activeTab.classList.add('active');
     else { cajaTabActiva='venta'; const v=document.getElementById('ctab-venta'); if(v) v.classList.add('active'); }
@@ -4987,6 +4996,7 @@ let carritoVenta = [];
 let inventarioCache = [];
 
 function cambiarTabCaja(tab, el) {
+  if(esRecepcionActual() && RECEP_TABS_CAJA_PROHIBIDAS.includes(tab)) { showToast('🔒 Solo el administrador puede ver esto'); tab = 'venta'; el = document.getElementById('ctab-venta'); }
   cajaTabActiva = tab;
   document.querySelectorAll('#caja-tabs .filter-tab').forEach(t=>t.classList.remove('active'));
   if(el) el.classList.add('active');
