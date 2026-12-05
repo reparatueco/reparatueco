@@ -1255,6 +1255,37 @@ async function subirFotosProceso(files, ordenId) {
   return urls;
 }
 
+// ===== Leer TODAS las filas (Supabase entrega máximo 1000 por consulta) =====
+// fetchTodo: igual que fetch() para lecturas GET, pero pide páginas de 1000 hasta traer todo.
+async function fetchTodo(url, opts) {
+  const PAG = 1000, out = [];
+  // Orden estable entre páginas: se agrega id como desempate
+  let u = url;
+  const m = u.match(/([?&])order=([^&]*)/);
+  if(m && !/(^|,)id\./.test(m[2])) u = u.replace(m[0], m[1]+'order='+m[2]+',id.asc');
+  else if(!m) u += (u.includes('?')?'&':'?') + 'order=id.asc';
+  for(let off = 0; ; off += PAG) {
+    const r = await fetch(u + (u.includes('?')?'&':'?') + 'limit='+PAG+'&offset='+off, opts);
+    if(!r.ok) { if(off === 0) return r; break; }
+    const d = await r.json();
+    if(!Array.isArray(d)) { if(off === 0) return {ok:true, status:r.status, json: async () => d}; break; }
+    out.push(...d);
+    if(d.length < PAG) break;
+  }
+  return {ok:true, status:200, json: async () => out};
+}
+// dbTodo: para consultas con db.from(...): pasa una función que arma la consulta.
+async function dbTodo(armar) {
+  const PAG = 1000; let todo = [];
+  for(let off = 0; ; off += PAG) {
+    const { data, error } = await armar().order('id', {ascending:true}).range(off, off + PAG - 1);
+    if(error) return off === 0 ? { data:null, error } : { data:todo, error:null };
+    todo = todo.concat(data || []);
+    if(!data || data.length < PAG) break;
+  }
+  return { data: todo, error: null };
+}
+
 // ===== RECEPCIÓN =====
 let ordenNum = null;
 async function genOrdenNum() {
@@ -1837,8 +1868,8 @@ async function renderTecnico(estado, intento) {
     else if(filtroTecnico !== 'todos') url += '&tecnico=eq.' + encodeURIComponent(filtroTecnico);
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
-    const resp = await fetch(url, {
+    const timeout = setTimeout(() => controller.abort(), 30000); // 30s (puede traer varias páginas)
+    const resp = await fetchTodo(url, {
       headers: {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'},
       signal: controller.signal
     });
@@ -2698,7 +2729,7 @@ async function renderHistorial() {
   } else {
     el.innerHTML='<div class="loading"><div class="spinner"></div>Cargando...</div>';
   }
-  const {data}=await db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico').order('fecha',{ascending:false});
+  const {data}=await dbTodo(() => db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico').order('fecha',{ascending:false}));
   if(!data) return;
   allOrdenes=data;
   localStorage.setItem('vt_all_ordenes', JSON.stringify(data));
@@ -2740,7 +2771,7 @@ function exportarHistorialAdminExcel() {
 }
 async function renderStats() {
   if(allOrdenes.length>0) renderStatsData(allOrdenes);
-  const {data}=await db.from('ordenes').select('estado');
+  const {data}=await dbTodo(() => db.from('ordenes').select('estado'));
   if(!data) return;
   renderStatsData(data);
 }
@@ -3417,7 +3448,7 @@ async function renderPanel() {
   listaEl.innerHTML = '';
 
   try {
-    const resp = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos&order=fecha.desc', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos&order=fecha.desc', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const ordenes = await resp.json();
@@ -4393,7 +4424,7 @@ async function cajaTieneCierreHoy() {
 
 // ========== VENTAS ==========
 async function renderVentas(el) {
-  const resp = await fetch(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   inventarioCache = await resp.json();
@@ -4855,7 +4886,7 @@ async function cargarVentasHoy() {
   // desdeMs: timestamp del ultimo cierre o inicio del dia (medianoche Colombia)
   const desdeMs = ultimoCierre ? new Date(ultimoCierre).getTime() : new Date(hoy+'T05:00:00Z').getTime();
   
-  const resp = await fetch(SUPA_URL+'/rest/v1/ventas?select=*&order=fecha.desc', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/ventas?select=*&order=fecha.desc', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const todasVentas = resp.ok ? await resp.json() : [];
@@ -4989,7 +5020,7 @@ async function _procesarAnulacionInterno(ventaId, motivo) {
 
 // ========== INVENTARIO ==========
 async function renderInventario(el) {
-  const resp = await fetch(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const items = await resp.json();
@@ -5473,7 +5504,7 @@ async function confirmarImport(productos, overlay) {
   btn.disabled = true;
 
   // Get existing by nombre and codigo_barras to detect duplicates
-  const respExist = await fetch(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras', {
+  const respExist = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const existentes = await respExist.json();
@@ -6207,7 +6238,7 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
 // ===== HISTORIAL DE CIERRES =====
 async function renderHistorialCierres(el) {
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
-  const resp = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.cierre&order=fecha.desc&select=*', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.cierre&order=fecha.desc&select=*', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const cierres = await resp.json();
@@ -6372,7 +6403,7 @@ async function reimprimir(id) {
 
 // ===== ABONOS =====
 async function renderAbonos(el) {
-  const resp = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.desc&select=*', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.desc&select=*', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const abonos = await resp.json();
@@ -6439,7 +6470,7 @@ async function abrirFormAbono(clienteKey) {
   let totalAbonado = 0;
 
   if(clienteKey) {
-    const resp = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const todos = await resp.json();
@@ -6596,7 +6627,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
 }
 
 async function imprimirRecibosAbono(clienteKey) {
-  const resp = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/caja?tipo=eq.abono&order=fecha.asc&select=*', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   const todos = await resp.json();
@@ -6705,10 +6736,10 @@ async function limpiarFotosAntiguas() {
     const limiteISO = new Date(limiteMs).toISOString();
 
     // Traer órdenes entregadas con fecha_entrega anterior al límite, que aún tengan fotos
-    const {data: ordenes, error} = await db.from('ordenes')
+    const {data: ordenes, error} = await dbTodo(() => db.from('ordenes')
       .select('id,fotos_ingreso,fotos_proceso,fecha_entrega,fecha,estado')
       .eq('estado','entregada')
-      .lt('fecha_entrega', limiteISO);
+      .lt('fecha_entrega', limiteISO));
     if(error) throw error;
 
     const candidatas = (ordenes||[]).filter(o => (o.fotos_ingreso&&o.fotos_ingreso.length) || (o.fotos_proceso&&o.fotos_proceso.length));
@@ -6951,7 +6982,7 @@ async function renderHistorialTecnico() {
   if(!el) return;
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando mis órdenes...</div>';
 
-  const resp = await fetch(SUPA_URL+'/rest/v1/ordenes?estado=eq.entregada&tecnico=eq.'+encodeURIComponent(usuarioActual.nombre)+'&select=id,nombre,servicio,estado,fecha,fecha_entrega,valor_pagado,presupuesto,repuestos,marca,referencia,color_vehiculo,tecnico&order=fecha.desc', {
+  const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?estado=eq.entregada&tecnico=eq.'+encodeURIComponent(usuarioActual.nombre)+'&select=id,nombre,servicio,estado,fecha,fecha_entrega,valor_pagado,presupuesto,repuestos,marca,referencia,color_vehiculo,tecnico&order=fecha.desc', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
   });
   tecOrdenes = resp.ok ? await resp.json() : [];
