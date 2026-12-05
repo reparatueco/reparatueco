@@ -6996,7 +6996,12 @@ async function cierreCajaTurno() {
     tot_abonos: resumen.tot_abonos, num_abonos: resumen.num_abonos,
     tot_ingresos: resumen.tot_ingresos, tot_gastos: resumen.tot_gastos,
     efectivo_en_caja: resumen.efectivo_en_caja, total_neto: resumen.total_neto,
-    por_metodo: resumen.por_metodo, ventas: resumen.ventas
+    por_metodo: resumen.por_metodo, ventas: resumen.ventas,
+    num_mostrador: ventas.filter(v=>!v.orden_id).length,
+    num_servicios: ventas.filter(v=>v.orden_id).length,
+    num_gastos: gastos.length,
+    tot_abonos_aplicados: resumen.tot_abonos_aplicados,
+    cerrado_por: usuarioActual?.nombre || ''
   };
   const cierreData = {
     tipo: 'cierre',
@@ -7024,7 +7029,7 @@ async function cierreCajaTurno() {
   }
 
   // Imprimir y actualizar vista
-  imprimirCierreTurno(resumen, ventas, ordenes, movs);
+  imprimirCierreTurno(resumenCorto, ventas, ordenes, movs);
   actualizarHeaderHorarioCaja();
   // Recargar caja del dia — mostrará estado cerrado automáticamente
   const cajaCont = document.getElementById('caja-contenido');
@@ -7036,135 +7041,62 @@ async function cierreCajaTurno() {
 }
 
 function imprimirCierreTurno(r, ventas, ordenes, movs) {
-  // Fechas ya vienen en hora Colombia como string
-  const fechaDesde = r.desde || '—';
-  const fechaHasta = r.hasta || '—';
+  // Recibo CORTO: el detalle de cada venta/gasto se ve en la app (Historial de cierres).
+  const $ = n => '$' + Number(n||0).toLocaleString('es-CO');
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
-  // Use detalle from resumen if available, otherwise from raw arrays
-  const ventasD = r.ventas_detalle || (ventas||[]).map(function(v){ return {cliente:v.cliente_nombre||'Cliente',metodo:v.metodo_pago,total:v.total,items:(v.items||[])}; });
-  const gastosD = r.gastos_detalle || (movs||[]).filter(function(m){return m.tipo==='gasto';}).map(function(g){return {concepto:g.concepto,valor:g.valor};});
+  const porMetodo = r.por_metodo || {};
+  const totMostrador = Number(r.tot_ventas_mostrador||0);
+  const totServs = Number(r.tot_ventas_servicios||0);
+  const totVentas = Number(r.tot_ventas || (totMostrador+totServs));
+  const totIng = Number(r.tot_ingresos||0);
+  const totGastos = Number(r.tot_gastos||0);
+  const efectivoEnCaja = Number(r.efectivo_en_caja||0);
+  const totAbonos = Number(r.tot_abonos||0);
+  const numAbonos = Number(r.num_abonos||0);
+  const totAplic = Number(r.tot_abonos_aplicados||0);
+  const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
+  const fecha = r.fecha_dia || new Date().toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'America/Bogota'});
 
-  const w = window.open('','_blank','width=420,height=650');
-  var totVentas = Number(r.tot_ventas||0);
-  var totServ = Number(r.tot_servicios||0);
-  var totIng = Number(r.tot_ingresos||0);
-  var totGastos = Number(r.tot_gastos||0);
-  var totNeto = Number(r.total_neto||0);
-  var porMetodo = r.por_metodo || {};
-  var numVentas = r.ventas || 0;
-  var numServ = r.servicios || 0;
-
-  var html2 = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cierre de Turno</title>';
-  html2 += '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:320px;margin:0 auto;padding:16px;}';
-  html2 += '.center{text-align:center;}.bold{font-weight:bold;}.line{border-top:1px solid #000;margin:8px 0;}';
-  html2 += '.dash{border-top:1px dashed #000;margin:8px 0;}.row{display:flex;justify-content:space-between;margin:3px 0;}';
-  html2 += '.sub{padding-left:12px;font-size:11px;color:#444;}';
-  html2 += '.total-box{border:2px solid #000;padding:10px;margin:10px 0;text-align:center;}';
-  html2 += '.big{font-size:18px;font-weight:bold;}@media print{button{display:none;}}</style></head><body>';
-  html2 += '<div class="center" style="margin-bottom:6px;"><img src="'+LOGO_B64+'" style="height:60px;width:auto;"></div>';
-  html2 += '<div class="center bold" style="font-size:14px;">'+EMPRESA.nombre+'</div>';
-  html2 += '<div class="center">'+EMPRESA.subtitulo+'</div>';
-  html2 += '<div class="center">'+EMPRESA.direccion+' | Tel: '+EMPRESA.tel+'</div>';
-  html2 += '<div class="center">NIT: '+EMPRESA.nit+'</div>';
-  html2 += '<div class="line"></div>';
-  html2 += '<div class="center bold" style="font-size:13px;">CIERRE DE TURNO</div>';
-  html2 += '<div class="center" style="margin:4px 0 8px;font-size:12px;text-transform:capitalize;">'+(r.fecha_dia||new Date().toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'America/Bogota'}))+'</div>';
-  html2 += '<div class="dash"></div>';
-  var efectivoEnCaja = Number(r.efectivo_en_caja||0);
-  var efectivoVentas = Number(r.efectivo_ventas || (r.por_metodo&&r.por_metodo.efectivo) || 0);
-  var efectivoGastos = Number(r.efectivo_gastos || totGastos || 0);
-  var totMostrador = Number(r.tot_ventas_mostrador||0);
-  var totServs = Number(r.tot_ventas_servicios||0);
-  var totAbonos = Number(r.tot_abonos||0);
-  var numAbonos = Number(r.num_abonos||0);
-  var abonosD = r.abonos_detalle || [];
-  var servD = r.servicios_detalle || [];
-
-  html2 += '<div class="bold">INGRESOS DEL TURNO</div>';
-  // Ventas mostrador — mostrar items (productos) no cliente
-  var ventasMostradorD = ventasD.filter(function(v){return !v.orden_id;});
-  var ventasServD = ventasD.filter(function(v){return v.orden_id;});
-  html2 += '<div class="row"><span>🛒 Ventas mostrador ('+ventasMostradorD.length+')</span><span>$'+totMostrador.toLocaleString('es-CO')+'</span></div>';
-  ventasMostradorD.forEach(function(v){
-    var items = v.items || [];
-    if(items.length) {
-      items.forEach(function(it){
-        var nombre = it.nombre || it.name || 'Producto';
-        var cant = it.cantidad || 1;
-        var precio = Number(it.precio_unitario||it.precio||it.price||0) * cant;
-        html2 += '<div class="sub row"><span>• '+nombre+(cant>1?' x'+cant:'')+'</span><span>$'+precio.toLocaleString('es-CO')+'</span></div>';
-      });
-    } else {
-      // Sin items, mostrar total de la venta
-      html2 += '<div class="sub row"><span>• Venta</span><span>$'+Number(v.total||0).toLocaleString('es-CO')+'</span></div>';
-    }
-  });
-  // Servicios cobrados — mostrar orden, cliente, trabajos realizados y total
-  html2 += '<div class="row"><span>🔧 Servicios cobrados ('+ventasServD.length+')</span><span>$'+totServs.toLocaleString('es-CO')+'</span></div>';
-  ventasServD.forEach(function(v){
-    var ordenCorta = v.orden_id ? v.orden_id.substring(0,8).toUpperCase() : '—';
-    var cliente = v.cliente || '';
-    var total = Number(v.total||0);
-    // Métodos de pago de este servicio
-    var metPago = [];
-    if(Number(v.pago_efectivo||0)>0) metPago.push('Ef:$'+Number(v.pago_efectivo).toLocaleString('es-CO'));
-    if(Number(v.pago_nequi||0)>0) metPago.push('Nequi:$'+Number(v.pago_nequi).toLocaleString('es-CO'));
-    if(Number(v.pago_daviplata||0)>0) metPago.push('Daviplata:$'+Number(v.pago_daviplata).toLocaleString('es-CO'));
-    if(Number(v.pago_transferencia||0)>0) metPago.push('Transf:$'+Number(v.pago_transferencia).toLocaleString('es-CO'));
-    if(Number(v.pago_tarjeta||0)>0) metPago.push('Tarjeta:$'+Number(v.pago_tarjeta).toLocaleString('es-CO'));
-    html2 += '<div class="sub" style="margin:4px 0 2px;font-weight:bold;">ORD-'+ordenCorta+(cliente?' · '+cliente:'')+'</div>';
-    // Items / trabajos realizados
-    var items = v.items || [];
-    if(items.length) {
-      items.forEach(function(it){
-        var nombre = it.nombre || it.name || 'Servicio';
-        var cant = it.cantidad || 1;
-        var precio = Number(it.precio_unitario||it.precio||it.price||0) * cant;
-        html2 += '<div class="sub row"><span>  • '+nombre+(cant>1?' x'+cant:'')+'</span><span>$'+precio.toLocaleString('es-CO')+'</span></div>';
-      });
-    }
-    html2 += '<div class="sub row" style="font-weight:bold;"><span>  Total cobrado</span><span>$'+total.toLocaleString('es-CO')+'</span></div>';
-    if(metPago.length) html2 += '<div class="sub" style="font-size:10px;color:#555;">  '+metPago.join(' | ')+'</div>';
-  });
-  // Abonos recibidos
-  if(totAbonos > 0) {
-    html2 += '<div class="row"><span>📋 Abonos recibidos ('+numAbonos+')</span><span>$'+totAbonos.toLocaleString('es-CO')+'</span></div>';
-    abonosD.forEach(function(a){ html2 += '<div class="sub row"><span>• '+(a.cliente||'Cliente')+'</span><span>$'+Number(a.valor||0).toLocaleString('es-CO')+'</span></div>'; });
-    html2 += '<div class="sub" style="font-size:10px;color:#666;">⚠ Dinero en custodia — no disponible aún</div>';
+  const fila = (a,b,cls) => '<div class="row'+(cls?' '+cls:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';
+  let h = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cierre de caja</title>';
+  h += '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:12px;}';
+  h += '.c{text-align:center;}.b{font-weight:bold;}.dash{border-top:1px dashed #000;margin:7px 0;}';
+  h += '.row{display:flex;justify-content:space-between;margin:2px 0;}.sub{padding-left:10px;}';
+  h += '.box{border:2px solid #000;padding:8px;margin:8px 0;text-align:center;}.big{font-size:18px;font-weight:bold;}';
+  h += '.nota{font-size:10px;}@media print{button{display:none;}}</style></head><body>';
+  h += '<div class="c b" style="font-size:14px;">'+EMPRESA.nombre+'</div>';
+  h += '<div class="c b" style="font-size:13px;margin-top:2px;">CIERRE DE CAJA</div>';
+  h += '<div class="c" style="text-transform:capitalize;">'+fecha+'</div>';
+  h += '<div class="c">'+(r.desde||'—')+' → '+(r.hasta||'—')+'</div>';
+  if(r.cerrado_por) h += '<div class="c">Cerró: '+r.cerrado_por+'</div>';
+  h += '<div class="dash"></div>';
+  h += fila('Ventas mostrador'+cant(r.num_mostrador), $(totMostrador));
+  h += fila('Servicios entregados'+cant(r.num_servicios), $(totServs));
+  if(totIng>0) h += fila('Otros ingresos', $(totIng));
+  h += fila('TOTAL VENDIDO', $(totVentas+totIng), 'b');
+  const mets = Object.entries(porMetodo).filter(kv => Number(kv[1])>0);
+  if(mets.length) {
+    h += '<div class="dash"></div><div class="b">CÓMO PAGARON</div>';
+    mets.forEach(kv => { h += fila('<span class="sub">'+(metodos[kv[0]]||kv[0])+'</span>', $(kv[1])); });
   }
-  var totAplic = Number(r.tot_abonos_aplicados||0);
-  if(totAplic > 0) {
-    html2 += '<div class="row"><span>🔄 Abonos que hoy pasaron a ingreso</span><span>$'+totAplic.toLocaleString('es-CO')+'</span></div>';
-    html2 += '<div class="sub">Ya estaban guardados; no entran al cajón hoy.</div>';
+  h += '<div class="dash"></div>';
+  h += fila('Gastos del cajón'+cant(r.num_gastos), totGastos>0 ? '-'+$(totGastos) : $(0));
+  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(efectivoEnCaja)+'</div></div>';
+  h += fila('Contado:', '__________');
+  h += fila('Diferencia:', '__________');
+  if(totAbonos>0 || totAplic>0) {
+    h += '<div class="dash"></div>';
+    if(totAbonos>0) h += fila('Abonos recibidos'+cant(numAbonos), $(totAbonos), 'b');
+    if(totAbonos>0) h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
+    if(totAplic>0) h += fila('Abonos usados hoy', $(totAplic));
   }
-  if(totIng>0) html2 += '<div class="row"><span>💰 Otros ingresos</span><span>$'+totIng.toLocaleString('es-CO')+'</span></div>';
-  html2 += '<div class="dash"></div>';
-  // Gastos
-  if(totGastos>0) {
-    html2 += '<div class="row"><span>💸 Total gastos</span><span style="color:#c00;">-$'+totGastos.toLocaleString('es-CO')+'</span></div>';
-    var gastosD2 = r.gastos_detalle || [];
-    gastosD2.forEach(function(g){ const metLbl = g.metodo && g.metodo!=='efectivo' ? ' ('+g.metodo+')' : ''; html2 += '<div class="sub row"><span>• '+(g.concepto||'')+metLbl+'</span><span>-$'+Number(g.valor||0).toLocaleString('es-CO')+'</span></div>'; });
-  }
-  html2 += '<div class="row bold"><span>💵 Efectivo en caja</span><span>$'+efectivoEnCaja.toLocaleString('es-CO')+'</span></div>';
-  if(totAbonos>0) html2 += '<div class="row" style="font-size:11px;"><span>📋 Abonos en custodia</span><span>$'+totAbonos.toLocaleString('es-CO')+'</span></div>';
-
-  // Por metodo
-  var metsEntries = Object.entries(porMetodo).filter(function(kv){return kv[1]>0;});
-  if(metsEntries.length) {
-    html2 += '<div class="dash"></div><div class="bold">POR MÉTODO DE PAGO</div>';
-    metsEntries.forEach(function(kv){ html2 += '<div class="row"><span>'+(metodos[kv[0]]||kv[0])+'</span><span>$'+Number(kv[1]).toLocaleString('es-CO')+'</span></div>'; });
-  }
-
-  html2 += '<div class="line"></div>';
-  var totalSinAbonos = totNeto; // el total neto no incluye abonos
-  html2 += '<div class="total-box"><div>TOTAL NETO DEL TURNO</div><div class="big">$'+totNeto.toLocaleString('es-CO')+'</div>';
-  if(totAplic > 0) html2 += '<div style="font-size:11px;margin-top:4px;">Ingreso real con abonos aplicados: $'+(totNeto+totAplic).toLocaleString('es-CO')+'</div>';
-  if(totAbonos>0) html2 += '<div style="font-size:11px;margin-top:4px;">Ventas+Servicios: $'+totalSinAbonos.toLocaleString('es-CO')+'<br>Abonos (custodiar): $'+totAbonos.toLocaleString('es-CO')+'</div>';
-  html2 += '</div>';
-  html2 += '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
-  html2 += '<script>setTimeout(function(){window.print();},500);<\/script>';
-  html2 += '</body></html>';
-  w.document.write(html2);
+  h += '<div class="dash"></div>';
+  h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
+  h += '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
+  h += '<script>setTimeout(function(){window.print();},500);<\/script>';
+  h += '</body></html>';
+  const w = window.open('','_blank','width=380,height=600');
+  w.document.write(h);
   w.document.close();
 }
 
@@ -7262,6 +7194,7 @@ async function reimprimir(id) {
   if(!rows.length) return;
   let resumen = {};
   try { const raw = rows[0].concepto||''; resumen = JSON.parse(raw.startsWith('CIERRE:') ? raw.slice(7) : raw); } catch(e) {}
+  if(!resumen.cerrado_por) resumen.cerrado_por = rows[0].created_by || '';
   imprimirCierreTurno(resumen, [], [], []);
 }
 
