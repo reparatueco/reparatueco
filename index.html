@@ -154,6 +154,84 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;cursor:pointer;color:var(--text3);font-size:10px;font-weight:600;border:none;background:none;transition:color .18s;}
 .nav-item.active{color:var(--blue);}
 .nav-item svg{width:20px;height:20px;}
+/* ===== INICIO + LOGIN: diseño animado ===== */
+@keyframes rteFadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+@keyframes rteFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes rteBlob{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-40px) scale(1.1);}66%{transform:translate(-25px,20px) scale(.95);}}
+@keyframes rteGrad{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes rteShine{from{left:-60%;}to{left:130%;}}
+@keyframes rteRide{0%{transform:translateX(-6px) rotate(-2deg);}50%{transform:translateX(6px) rotate(2deg);}100%{transform:translateX(-6px) rotate(-2deg);}}
+@keyframes rtePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55);}70%{box-shadow:0 0 0 10px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
+@keyframes rteShake{0%,100%{transform:none;}20%,60%{transform:translateX(-7px);}40%,80%{transform:translateX(7px);}}
+
+/* Hero de Inicio */
+.home-hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 20px 18px;margin-bottom:16px;color:#fff;
+  background:linear-gradient(120deg,#4338ca,#6366f1,#0ea5e9,#16a34a);background-size:300% 300%;animation:rteGrad 14s ease infinite,rteFadeUp .5s ease both;
+  box-shadow:0 10px 30px rgba(79,70,229,.28);}
+.home-hero::before,.home-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
+.home-hero::before{width:180px;height:180px;right:-50px;top:-70px;}
+.home-hero::after{width:120px;height:120px;right:70px;bottom:-70px;}
+.home-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1;}
+.home-hero #home-saludo{font-size:22px;font-weight:800;line-height:1.2;color:#fff;}
+.home-hero-fecha{font-size:12.5px;opacity:.9;margin-top:4px;}
+.home-hero-bici{font-size:44px;line-height:1;animation:rteRide 3s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));}
+.home-hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1;}
+.home-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;}
+.home-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:rtePulse 2s infinite;}
+
+/* Tarjetas de números */
+#home-stats>div{transition:transform .2s ease,box-shadow .2s ease;animation:rteFadeUp .5s ease both;}
+#home-stats>div:nth-child(2){animation-delay:.06s;}#home-stats>div:nth-child(3){animation-delay:.12s;}#home-stats>div:nth-child(4){animation-delay:.18s;}
+#home-stats>div:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(79,70,229,.15);}
+#home-stats>div:active{transform:scale(.97);}
+
+/* Botones de módulos */
+.home-mod-btn{position:relative;overflow:hidden;border:none;border-radius:18px;padding:18px 14px 16px;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;font-family:var(--sans);
+  box-shadow:0 6px 18px rgba(30,27,75,.14);transition:transform .2s ease,box-shadow .2s ease;animation:rteFadeUp .5s ease both;-webkit-tap-highlight-color:transparent;}
+.home-mod-btn svg{width:28px;height:28px;padding:9px;box-sizing:content-box;border-radius:14px;background:rgba(255,255,255,.22);margin-bottom:8px;transition:transform .3s ease;}
+.home-mod-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);pointer-events:none;}
+.home-mod-btn:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,27,75,.22);}
+.home-mod-btn:hover::after{animation:rteShine .8s ease;}
+.home-mod-btn:hover svg{transform:rotate(-8deg) scale(1.08);}
+.home-mod-btn:active{transform:scale(.96);}
+.home-mod-title{font-size:15.5px;font-weight:800;line-height:1.2;}
+.home-mod-sub{font-size:12px;font-weight:500;opacity:.85;}
+.home-mod-grid .home-mod-btn:nth-child(1){animation-delay:.10s;}.home-mod-grid .home-mod-btn:nth-child(2){animation-delay:.16s;}
+.home-mod-grid .home-mod-btn:nth-child(3){animation-delay:.22s;}.home-mod-grid .home-mod-btn:nth-child(4){animation-delay:.28s;}
+.home-mod-grid .home-mod-btn:nth-child(5){animation-delay:.34s;}.home-mod-grid .home-mod-btn:nth-child(6){animation-delay:.40s;}
+@media(min-width:768px){.home-mod-grid{grid-template-columns:repeat(3,1fr)!important;}#home-stats{grid-template-columns:repeat(4,1fr)!important;}}
+
+/* Login */
+#login-overlay{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 45%,#065f46 100%);overflow:hidden;}
+.login-blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;pointer-events:none;animation:rteBlob 16s ease-in-out infinite;}
+.login-blob.b1{width:320px;height:320px;background:#6366f1;top:-80px;left:-80px;}
+.login-blob.b2{width:280px;height:280px;background:#22c55e;bottom:-90px;right:-60px;animation-delay:-5s;}
+.login-blob.b3{width:200px;height:200px;background:#0ea5e9;top:40%;left:60%;animation-delay:-10s;opacity:.35;}
+.login-card{position:relative;z-index:1;background:#fff;border-radius:24px;width:100%;max-width:370px;padding:30px 26px 24px;
+  box-shadow:0 25px 60px rgba(0,0,0,.35);animation:rteFadeUp .6s ease both;}
+.login-card.rte-shake{animation:rteShake .4s ease;}
+.login-logo-wrap{position:relative;width:150px;height:132px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;}
+.login-logo{position:relative;width:150px;height:auto;animation:rteFloat 4s ease-in-out infinite;}
+.login-hola{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:#1e1b4b;text-align:center;}
+.login-sub{font-size:12.5px;color:#64748b;text-align:center;margin:4px 0 22px;}
+.login-field{position:relative;margin-bottom:14px;}
+.login-field .lf-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none;display:flex;transition:color .18s;}
+.login-field input{width:100%;background:#f1f5f9;border:2px solid transparent;border-radius:14px;color:#1e1b4b;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;padding:13px 44px 13px 42px;outline:none;box-sizing:border-box;transition:border-color .18s,background .18s,box-shadow .18s;}
+.login-field input:focus{border-color:#6366f1;background:#fff;box-shadow:0 0 0 4px rgba(99,102,241,.12);}
+.login-field:focus-within .lf-ico{color:#6366f1;}
+.login-btn{position:relative;overflow:hidden;width:100%;border:none;border-radius:14px;padding:14px;cursor:pointer;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:16px;font-weight:800;letter-spacing:.3px;background:linear-gradient(120deg,#4f46e5,#6366f1,#16a34a);background-size:200% 200%;animation:rteGrad 6s ease infinite;
+  box-shadow:0 8px 22px rgba(79,70,229,.35);transition:transform .15s ease,box-shadow .15s ease;}
+.login-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:rteShine 3.5s ease-in-out infinite;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(79,70,229,.45);}
+.login-btn:active{transform:scale(.97);}
+.login-foot{display:flex;justify-content:center;gap:14px;margin-top:18px;font-size:11.5px;color:#64748b;font-weight:600;}
+.login-foot span{display:inline-flex;align-items:center;gap:4px;}
+.top-tab{white-space:nowrap;}
+@media(prefers-reduced-motion:reduce){.home-hero,.home-hero-bici,.home-mod-btn,#home-stats>div,.login-blob,.login-logo,.login-btn,.login-btn::after,.login-card,.home-dot{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -221,12 +299,19 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
     <!-- HOME ADMIN -->
     <div id="screen-home" class="screen">
       <!-- Header saludo -->
-      <div style="background:linear-gradient(135deg,#eef2ff,#e0f9ee);border:1.5px solid rgba(22,163,74,0.2);border-radius:16px;padding:18px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:20px;font-weight:700;color:var(--blue);" id="home-saludo">Buenos dias</div>
-          <div style="font-size:12px;color:var(--text2);margin-top:2px;">ReparaTuEco · Especialistas en Movilidad Eléctrica</div>
+      <div class="home-hero">
+        <div class="home-hero-top">
+          <div>
+            <div id="home-saludo">Buenos días</div>
+            <div class="home-hero-fecha" id="home-fecha"></div>
+          </div>
+          <div class="home-hero-bici">🚲</div>
         </div>
-        <div style="font-size:36px;">🚲</div>
+        <div class="home-hero-pills">
+          <span class="home-pill"><span class="home-dot"></span>En línea</span>
+          <span class="home-pill">🕒 <span id="home-reloj">--:--</span></span>
+          <span class="home-pill">⚡ Movilidad eléctrica</span>
+        </div>
       </div>
 
       <!-- Stats rápidas -->
@@ -240,7 +325,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
       </div>
 
       <!-- Grid módulos -->
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:24px;">
+      <div class="home-mod-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:24px;">
 
         <button onclick="goScreen('recepcion',document.getElementById('nav-recepcion'))" class="home-mod-btn" style="background:linear-gradient(145deg,#00c853,#00e676);color:#003d1a;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
@@ -718,6 +803,8 @@ function mostrarLogin() {
   if(usr) usr.value = '';
   const pin = document.getElementById('login-pin');
   if(pin) pin.value = '';
+  const btn = document.getElementById('login-btn');
+  if(btn) btn.textContent = 'Ingresar  →';
 }
 function cerrarSesion() {
   usuarioActual = null;
@@ -728,7 +815,7 @@ async function intentarLogin() {
   const userEl = document.getElementById('login-user');
   const pinEl  = document.getElementById('login-pin');
   const errEl  = document.getElementById('login-error');
-  const btnEl  = document.querySelector('#login-overlay button[onclick]');
+  const btnEl  = document.getElementById('login-btn');
 
   const user = userEl.value.trim();
   const pin  = pinEl.value.trim();
@@ -5489,9 +5576,13 @@ async function guardarInventarioNuevo(id, overlay) {
 async function renderHome() {
   // Saludo por hora
   const h = new Date().getHours();
-  const saludo = h < 12 ? 'Buenos dias' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
+  const saludo = h < 12 ? 'Buenos días' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
   const saludoEl = document.getElementById('home-saludo');
-  if(saludoEl) saludoEl.textContent = saludo + ', ' + (cfg.nombre || 'ReparaTuEco');
+  const quien = (usuarioActual && usuarioActual.nombre) ? usuarioActual.nombre.charAt(0).toUpperCase() + usuarioActual.nombre.slice(1) : (cfg.nombre || 'ReparaTuEco');
+  if(saludoEl) saludoEl.textContent = saludo + ', ' + quien + ' 👋';
+  const fechaEl = document.getElementById('home-fecha');
+  if(fechaEl) { const f = new Date().toLocaleDateString('es-CO', {weekday:'long', day:'numeric', month:'long'}); fechaEl.textContent = f.charAt(0).toUpperCase() + f.slice(1); }
+  iniciarRelojHome();
 
   // Stats rapidas
   const statsEl = document.getElementById('home-stats');
@@ -5530,9 +5621,36 @@ async function renderHome() {
         <div style="font-size:11px;font-weight:600;color:var(--green);margin-top:5px;letter-spacing:.5px;text-transform:uppercase;">Listas entrega</div>
         <div style="font-size:10px;color:var(--text3);margin-top:3px;">Toca para ver →</div>
       </div>`;
+    animarNumerosHome(statsEl);
   } catch(e) {
     statsEl.innerHTML = '';
   }
+}
+// Reloj en vivo del Inicio (solo decorativo)
+let _relojHomeTimer = null;
+function iniciarRelojHome() {
+  const pintar = () => {
+    const el = document.getElementById('home-reloj');
+    if(el) el.textContent = new Date().toLocaleTimeString('es-CO', {hour:'numeric', minute:'2-digit'});
+  };
+  pintar();
+  if(!_relojHomeTimer) _relojHomeTimer = setInterval(pintar, 30000);
+}
+// Los números de las tarjetas suben de 0 a su valor (solo decorativo)
+function animarNumerosHome(cont) {
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  cont.querySelectorAll(':scope > div > div:first-child').forEach(el => {
+    const fin = parseInt(el.textContent, 10);
+    if(!(fin > 0)) return;
+    const t0 = performance.now(), dur = 700;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3)));
+      if(k < 1) requestAnimationFrame(paso);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(paso);
+  });
 }
 
 
@@ -7114,29 +7232,38 @@ aplicarConfig();
 })();
 </script>
 
-<div id="login-overlay" style="position:fixed;inset:0;background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 50%,#f0fdf4 100%);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border:1.5px solid rgba(99,102,241,0.15);border-radius:20px;width:100%;max-width:360px;padding:36px 28px;box-shadow:0 8px 40px rgba(99,102,241,0.15);">
-    <div style="text-align:center;margin-bottom:30px;">
-      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#4f46e5;letter-spacing:1px;margin-bottom:6px;">ReparaTuEco</div>
-      <div style="font-size:12px;color:#94a3b8;font-weight:500;">Ingresa tus credenciales</div>
+<div id="login-overlay" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="login-blob b1"></div><div class="login-blob b2"></div><div class="login-blob b3"></div>
+  <div class="login-card" id="login-card">
+    <div class="login-logo-wrap"><img id="login-logo" class="login-logo" alt="ReparaTuEco"></div>
+    <div class="login-hola">¡Hola de nuevo! 👋</div>
+    <div class="login-sub">Entra con tu usuario y PIN para empezar</div>
+    <div class="login-field">
+      <span class="lf-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <input id="login-user" type="text" placeholder="Tu usuario" autocomplete="username" aria-label="Usuario" onkeydown="if(event.key==='Enter')document.getElementById('login-pin').focus()">
     </div>
-    <div style="margin-bottom:14px;">
-      <label style="display:block;font-size:12px;color:#1e1b4b;margin-bottom:6px;font-weight:600;opacity:.7;">Usuario</label>
-      <input id="login-user" type="text" placeholder="Tu usuario" onkeydown="if(event.key==='Enter')document.getElementById('login-pin').focus()" style="width:100%;background:#f8fafc;border:1.5px solid rgba(99,102,241,0.18);border-radius:10px;color:#1e1b4b;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:11px 14px;outline:none;box-sizing:border-box;transition:border-color .18s;" onfocus="this.style.borderColor='#6366f1';this.style.background='#fff'" onblur="this.style.borderColor='rgba(99,102,241,0.18)';this.style.background='#f8fafc'">
-    </div>
-    <div style="margin-bottom:20px;">
-      <label style="display:block;font-size:12px;color:#1e1b4b;margin-bottom:6px;font-weight:600;opacity:.7;">PIN</label>
-      <div style="position:relative;">
-        <input id="login-pin" type="password" placeholder="Tu PIN" onkeydown="if(event.key==='Enter')intentarLogin()" style="width:100%;background:#f8fafc;border:1.5px solid rgba(99,102,241,0.18);border-radius:10px;color:#1e1b4b;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:11px 44px 11px 14px;outline:none;box-sizing:border-box;transition:border-color .18s;" onfocus="this.style.borderColor='#6366f1';this.style.background='#fff'" onblur="this.style.borderColor='rgba(99,102,241,0.18)';this.style.background='#f8fafc'">
-        <button type="button" id="pin-eye-btn" onclick="togglePinVisibility()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;">
+    <div class="login-field" style="margin-bottom:8px;">
+      <span class="lf-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <input id="login-pin" type="password" inputmode="numeric" placeholder="Tu PIN" autocomplete="current-password" aria-label="PIN" onkeydown="if(event.key==='Enter')intentarLogin()">
+        <button type="button" id="pin-eye-btn" onclick="togglePinVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;">
           <svg id="pin-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
-      </div>
     </div>
-    <div id="login-error" style="color:#dc2626;font-size:12px;margin-bottom:12px;min-height:18px;text-align:center;font-weight:500;"></div>
-    <button onclick="intentarLogin()" style="width:100%;background:linear-gradient(135deg,#4f46e5,#818cf8);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;padding:13px;cursor:pointer;box-shadow:0 4px 14px rgba(99,102,241,0.3);transition:all .18s;" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 6px 20px rgba(99,102,241,0.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 14px rgba(99,102,241,0.3)'">Ingresar</button>
+    <div id="login-error" style="color:#dc2626;font-size:12.5px;margin-bottom:10px;min-height:18px;text-align:center;font-weight:600;"></div>
+    <button id="login-btn" class="login-btn" onclick="intentarLogin()">Ingresar  →</button>
+    <div class="login-foot"><span>🔧 Técnicos expertos</span><span>⚡ Movilidad eléctrica</span></div>
   </div>
 </div>
+<script>
+(function(){
+  var img=document.getElementById('login-logo'), src=document.querySelector('.sidebar-logo img'); if(img && src) img.src=src.src;
+  // Sacudir la tarjeta cuando aparece un error (solo visual)
+  var err=document.getElementById('login-error'), card=document.getElementById('login-card');
+  if(err && card && window.MutationObserver) new MutationObserver(function(){
+    if(err.textContent.trim()){ card.classList.remove('rte-shake'); void card.offsetWidth; card.classList.add('rte-shake'); }
+  }).observe(err,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 
 </body>
 </html>
