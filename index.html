@@ -7756,16 +7756,34 @@ function invEtiquetas(ids) {
   h += '<div class="iv-form"><label class="iv-full">Tamaño<select id="ivt-formato" class="iv-in">'
      + '<option value="termica"'+(formato==='termica'?' selected':'')+'>Impresora de etiquetas 40 × 25 mm</option>'
      + '<option value="termica50"'+(formato==='termica50'?' selected':'')+'>Impresora de etiquetas 50 × 30 mm</option>'
+     + '<option value="rollo"'+(formato==='rollo'?' selected':'')+'>Rollo de varias columnas (impresora del taller)</option>'
      + '<option value="carta"'+(formato==='carta'?' selected':'')+'>Hoja carta de etiquetas (30 por hoja)</option></select></label>';
+  const R = _invRollo();
+  h += '<div class="iv-full iv-rollo" id="ivt-rollo" style="'+(formato==='rollo'?'':'display:none')+'"><div class="iv-nota" style="margin:0 0 6px">Medidas de UNA etiqueta del rollo, en milímetros:</div><div class="iv-form" style="grid-template-columns:repeat(4,1fr);margin:0">'
+     + '<label>Etiquetas por fila<input id="ivr-cols" class="iv-in" type="number" min="1" max="4" value="'+R.cols+'"></label>'
+     + '<label>Ancho (mm)<input id="ivr-w" class="iv-in" type="number" min="10" step="0.5" value="'+R.w+'"></label>'
+     + '<label>Alto (mm)<input id="ivr-h" class="iv-in" type="number" min="10" step="0.5" value="'+R.h+'"></label>'
+     + '<label>Espacio entre ellas (mm)<input id="ivr-gap" class="iv-in" type="number" min="0" step="0.5" value="'+R.gap+'"></label></div></div>';
   h += '<label>Copias<select id="ivt-copias" class="iv-in"><option value="1">1 de cada uno</option><option value="stock">Una por cada unidad en stock</option></select></label>';
   h += '<label class="iv-check" style="align-self:end"><input type="checkbox" id="ivt-precio" checked> Mostrar el precio</label></div>';
   h += '<div class="iv-pie"><button class="ad-btn" onclick="invImprimirEtiquetas()">Imprimir</button></div>';
   document.getElementById('iv-et-ov')?.remove();
   invModal(h, '', 'iv-et-ov');
+  document.getElementById('ivt-formato').addEventListener('change', e => { document.getElementById('ivt-rollo').style.display = e.target.value === 'rollo' ? '' : 'none'; });
+}
+function _invRollo() {
+  let r = {}; try { r = JSON.parse(localStorage.getItem('rte_inv_rollo')||'{}') || {}; } catch(e) {}
+  return {cols: r.cols || 3, w: r.w || 30, h: r.h || 25, gap: r.gap != null ? r.gap : 2};
 }
 async function invImprimirEtiquetas() {
   const formato = document.getElementById('ivt-formato').value, copias = document.getElementById('ivt-copias').value, conPrecio = document.getElementById('ivt-precio').checked;
   localStorage.setItem('rte_inv_etq', formato);
+  let R = null;
+  if(formato === 'rollo') {
+    R = {cols: Math.max(1, Math.min(4, Math.round(Number(document.getElementById('ivr-cols').value)||3))), w: Number(document.getElementById('ivr-w').value)||30,
+         h: Number(document.getElementById('ivr-h').value)||25, gap: Math.max(0, Number(document.getElementById('ivr-gap').value)||0)};
+    localStorage.setItem('rte_inv_rollo', JSON.stringify(R));
+  }
   const et = [];
   (window._invEtIds||[]).map(_invProd).filter(Boolean).forEach(p => { const n = copias === 'stock' ? Math.max(1, Math.min(200, Number(p.stock||0))) : 1; for(let i=0;i<n;i++) et.push(p); });
   if(!et.length) return;
@@ -7788,14 +7806,23 @@ async function invImprimirEtiquetas() {
     } catch(e) { svgs[p.codigo_barras] = '<div>'+_escA(p.codigo_barras)+'</div>'; }
   });
   const dim = {termica:['40mm','25mm'], termica50:['50mm','30mm']}[formato];
-  const css = formato === 'carta'
+  const anchoRollo = R ? (R.cols*R.w + (R.cols-1)*R.gap) : 0;
+  const css = formato === 'rollo'
+    ? '@page{size:'+anchoRollo+'mm '+R.h+'mm;margin:0}body{margin:0}.hoja{display:block}.fila{display:flex;gap:'+R.gap+'mm;width:'+anchoRollo+'mm;height:'+R.h+'mm;page-break-after:always;break-after:page}.et{width:'+R.w+'mm;height:'+R.h+'mm;padding:1mm 1.2mm}.n{font-size:6pt!important}.p{font-size:8pt!important}'
+    : formato === 'carta'
     ? '@page{size:letter;margin:12.7mm 4.8mm}body{margin:0}.hoja{display:grid;grid-template-columns:repeat(3,66.7mm);grid-auto-rows:25.4mm;column-gap:3.2mm}.et{width:66.7mm;height:25.4mm;padding:1.5mm 3mm}'
     : '@page{size:'+dim[0]+' '+dim[1]+';margin:0}body{margin:0}.et{width:'+dim[0]+';height:'+dim[1]+';padding:1mm 1.5mm;page-break-after:always;break-after:page}';
   const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>'+css
     + '*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000}.et{display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}'
     + '.n{font-size:7pt;font-weight:bold;line-height:1.1;max-height:2.25em;overflow:hidden;text-align:center;width:100%}svg{display:block;width:100%;flex:1;min-height:0}.p{font-size:9pt;font-weight:bold;line-height:1}'
     + '</style></head><body><div class="hoja">'
-    + et.map(p => '<div class="et"><div class="n">'+_escA(p.nombre)+'</div>'+svgs[p.codigo_barras]+(conPrecio?'<div class="p">'+_pesos(p.precio_venta)+'</div>':'')+'</div>').join('')
+    + (() => {
+        const una = p => '<div class="et"><div class="n">'+_escA(p.nombre)+'</div>'+svgs[p.codigo_barras]+(conPrecio?'<div class="p">'+_pesos(p.precio_venta)+'</div>':'')+'</div>';
+        if(!R) return et.map(una).join('');
+        let out = '';
+        for(let i = 0; i < et.length; i += R.cols) out += '<div class="fila">'+et.slice(i, i+R.cols).map(una).join('')+'</div>';
+        return out;
+      })()
     + '</div></body></html>';
   w.document.open(); w.document.write(html); w.document.close();
   document.getElementById('iv-et-ov')?.remove();
