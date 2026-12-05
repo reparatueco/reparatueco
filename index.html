@@ -594,6 +594,83 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
  .ad-th{display:none}.ad-tr{grid-template-columns:56px 1fr auto 24px;grid-template-areas:"f c v x" "f k k k" "f m m m";gap:2px 8px}
  .ad-tr>.ad-f{grid-area:f}.ad-tr>.ad-c{grid-area:c}.ad-tr>.ad-k{grid-area:k}.ad-tr>.ad-m{grid-area:m}.ad-tr>.v{grid-area:v}.ad-tr>div:last-child:not(.v){grid-area:x}
  .ad-tr4{grid-template-columns:56px 1fr auto;grid-template-areas:"f c v" "f m m"}}
+/* ===== Inventario ===== */
+.iv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.iv-stat{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer}
+.iv-stat span{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8!important}
+.iv-stat b{font-family:var(--mono);font-size:22px;color:#e2e8f0!important}
+.iv-stat.amb b{color:#fbbf24!important}.iv-stat.neg b{color:#f87171!important}.iv-stat.ok b{color:#4ade80!important}
+.iv-barra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.iv-buscar{display:flex;gap:8px;margin-bottom:10px}
+.iv-buscar input,.iv-buscar select,.iv-in{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#e2e8f0!important;font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;min-width:0;width:100%}
+.iv-buscar input{flex:1}.iv-buscar select{width:auto;max-width:240px}
+.iv-in:focus,.iv-buscar input:focus{border-color:rgba(103,232,249,.6)}
+.iv-in.iv-falta{border-color:rgba(251,191,36,.7)}
+.iv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.iv-chip{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#cbd5e1!important;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:6px 12px;cursor:pointer}
+.iv-chip.on{background:linear-gradient(135deg,#16a34a,#0ea5e9)!important;border-color:transparent;color:#fff!important}
+.iv-cuenta{font-size:12px;color:#94a3b8!important;margin:2px 0 8px}
+.iv-item{display:flex;gap:12px;align-items:center;background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.iv-item:hover{border-color:rgba(103,232,249,.4)}
+.iv-foto{width:56px;height:56px;flex-shrink:0;border-radius:10px;background:#0b1222!important;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:24px;opacity:.95}
+.iv-foto img{width:100%;height:100%;object-fit:cover}
+.iv-info{flex:1;min-width:0}
+.iv-nom{font-size:14px;font-weight:700;color:#e2e8f0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-sub{font-size:11.5px;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.iv-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.iv-tag{font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px;color:#94a3b8!important;border:1px solid rgba(148,163,184,.35)}
+.iv-tag.amb{color:#fbbf24!important;border-color:rgba(251,191,36,.45)}
+.iv-der{text-align:right;flex-shrink:0}
+.iv-precio{font-family:var(--mono);font-size:13px;font-weight:700;color:#4ade80!important}
+.iv-st{font-family:var(--mono);font-size:22px;font-weight:800;color:#e2e8f0!important;line-height:1.1}
+.iv-st.bajo{color:#f87171!important}.iv-st.serv{font-size:11px;font-weight:700;color:#67e8f9!important;margin-top:4px}
+.iv-der small{font-size:10px;color:#64748b!important}
+.iv-mas{font-size:12px;color:#64748b!important;margin-top:14px}.iv-mas .ad-x{font-size:12px;text-decoration:underline}
+.iv-modal{position:fixed;inset:0;background:rgba(2,6,23,.7);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.iv-caja{background:#111a2e!important;border:1px solid rgba(255,255,255,.12);border-radius:16px;width:100%;max-width:520px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin:auto 0}
+.iv-caja.iv-ancha{max-width:760px}
+.iv-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.iv-cab b{font-size:16px;color:#e2e8f0!important}
+.iv-x{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#cbd5e1!important;font-size:14px;width:34px;height:34px;cursor:pointer;flex-shrink:0}
+.iv-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.iv-form label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#94a3b8!important;min-width:0}
+.iv-full{grid-column:1/-1}
+.iv-check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:13px!important;color:#cbd5e1!important}
+.iv-check input{width:18px;height:18px}
+.iv-fila{display:flex;gap:8px;align-items:center}.iv-fila .iv-in{flex:1}
+.iv-fila2{display:flex;gap:8px;flex-wrap:wrap}.iv-fila2>*{flex:1;text-align:center}
+.iv-file{position:relative;overflow:hidden;cursor:pointer}.iv-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.iv-fotobox{height:170px;border-radius:12px;background:#0b1222!important;border:1px dashed rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px}
+.iv-fotobox img{width:100%;height:100%;object-fit:contain}
+.iv-sinfoto{text-align:center;color:#64748b!important;font-size:13px;line-height:1.6}
+.iv-contar{background:#0b1222!important;border:1px solid rgba(74,222,128,.35);border-radius:12px;padding:12px}
+.iv-contar-t{font-size:13px;font-weight:800;color:#4ade80!important;margin-bottom:8px}
+.iv-cant button{width:52px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#111a2e!important;color:#e2e8f0!important;font-size:24px;font-weight:700;cursor:pointer}
+.iv-cant input{flex:1;text-align:center;font-family:var(--mono);font-size:28px;font-weight:800;height:52px;background:#111a2e!important;border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#e2e8f0!important;outline:none;min-width:0}
+.iv-mas-datos{margin:6px 0 4px}.iv-mas-datos summary{cursor:pointer;font-size:13px;font-weight:700;color:#67e8f9!important;padding:6px 0}
+.iv-ganancia{font-size:12.5px;color:#94a3b8!important}.iv-ganancia b{color:#4ade80!important;font-family:var(--mono)}.iv-ganancia b.neg{color:#f87171!important}
+.iv-stockbox{background:#0b1222!important;border-radius:12px;padding:12px;margin:8px 0}
+.iv-stockbox>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.iv-stockbox span{font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8!important}
+.iv-stockbox b{font-family:var(--mono);font-size:26px;color:#e2e8f0!important}.iv-stockbox b.bajo{color:#f87171!important}
+.iv-nota{font-size:12px;color:#94a3b8!important;margin:8px 0}
+.iv-pie{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.iv-pie .ad-btn{flex:1}
+.iv-ancho{display:block;width:100%;margin-bottom:8px}
+.iv-asig{margin-top:6px}.iv-asig-f{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}.iv-asig-f:hover{background:#0b1222!important}
+.iv-asig-f b{display:block;font-size:13px;color:#e2e8f0!important}.iv-asig-f small{font-size:11px;color:#94a3b8!important}
+.iv-cam{width:100%;min-height:220px;border-radius:12px;overflow:hidden;background:#000!important}
+.iv-cam video{width:100%!important;display:block}
+.iv-prog-t{font-size:13px;color:#cbd5e1!important;margin-bottom:6px}.iv-prog-t b{color:#e2e8f0!important}
+.iv-prog{height:10px;border-radius:999px;background:#0b1222!important;overflow:hidden;margin-bottom:10px}
+.iv-prog div{height:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9)!important;border-radius:999px}
+.iv-conteo-lista{max-height:52vh;overflow-y:auto;margin-top:4px}
+.iv-terminar{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#94a3b8!important;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.iv-mov{display:grid;grid-template-columns:110px 1fr 60px 60px;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important;align-items:center}
+.iv-mov small{display:block;font-size:11px;color:#94a3b8!important}
+.iv-mov .v{text-align:right;font-family:var(--mono);font-weight:700;color:#4ade80!important}.iv-mov .v.neg{color:#f87171!important}.iv-mov .v.q{color:#e2e8f0!important}
+.iv-mov-th>div{font-size:10.5px;font-weight:800;text-transform:uppercase;color:#94a3b8!important}
+@media(max-width:760px){.iv-stats{grid-template-columns:1fr 1fr}.iv-fotobox{height:140px}.iv-buscar{flex-direction:column}.iv-buscar select{max-width:none;width:100%}
+ .iv-modal{padding:0;align-items:flex-end}.iv-caja{border-radius:16px 16px 0 0;max-height:94vh;overflow-y:auto;margin:0}
+ .iv-barra>button{flex:1 1 40%}.iv-mov{grid-template-columns:72px 1fr 44px 44px}}
 .sb-sep{height:1px;background:rgba(255,255,255,.06);margin:8px 10px}
 .sb-pronto{font-size:9.5px;font-weight:700;color:#fbbf24!important;border:1px solid rgba(251,191,36,.4);border-radius:5px;padding:0 5px;margin-left:auto}
 .sidebar-nav{overflow-y:auto}
@@ -1768,6 +1845,7 @@ function goScreen(name, el) {
   if(name==='home'){renderHome();}
   if(name==='tecnico'){renderTecnicoDashboard();}
   if(name==='admin'){ renderAdmin(); }
+  if(name==='inventario'){ renderScreenInventario(); }
   abrirGrupoDe(el);
   if(name==='config'){
     const sc = document.getElementById('screen-config');
@@ -5380,10 +5458,7 @@ async function cajaTieneCierreHoy() {
 
 // ========== VENTAS ==========
 async function renderVentas(el) {
-  const resp = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  inventarioCache = await resp.json();
+  try { await invCargar(); } catch(e) { inventarioCache = []; showToast('⚠ No se pudo cargar el inventario'); }
 
   el.innerHTML = `
   <!-- POS Header -->
@@ -5742,21 +5817,16 @@ async function _procesarVentaInterno(total) {
   }
   const data = await resp.json();
 
-  // Descontar stock de inventario
+  const ventaGuardada = Array.isArray(data) ? data[0] : data;
+  // Descontar stock de inventario (queda anotado en el historial de movimientos)
   for(const item of carritoVenta) {
-    if(item.tipo==='repuesto' && item.id) {
-      const inv = inventarioCache.find(p=>p.id===item.id);
-      if(inv) {
-        await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+item.id, {
-          method:'PATCH',
-          headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-          body: JSON.stringify({stock: Math.max(0, inv.stock - item.cantidad)})
-        });
-      }
+    const inv = item.tipo==='repuesto' && item.id ? inventarioCache.find(p=>p.id===item.id) : null;
+    if(inv && !inv.es_servicio) {
+      try { await invMover(item.id, -Number(item.cantidad||1), 'venta', {ref: ventaGuardada?.id}); }
+      catch(e) { showToast('⚠ La venta quedó guardada, pero no se pudo descontar el stock de '+inv.nombre); }
     }
   }
 
-  const ventaGuardada = Array.isArray(data) ? data[0] : data;
   imprimirReciboCaja(ventaGuardada||venta);
   // Clear cart
   carritoVenta = [];
@@ -5944,18 +6014,8 @@ async function _procesarAnulacionInterno(ventaId, motivo) {
   const items = venta.items || [];
   for(let i=0; i<items.length; i++) {
     const item = items[i];
-    if(item.tipo === 'repuesto' && item.id) {
-      const ir = await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+item.id+'&select=stock', {
-        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-      });
-      const inv = await ir.json();
-      if(inv.length) {
-        await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+item.id, {
-          method:'PATCH',
-          headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-          body: JSON.stringify({stock: Number(inv[0].stock||0) + Number(item.cantidad||1)})
-        });
-      }
+    if(item.tipo === 'repuesto' && item.id && !String(item.id).startsWith('serv_')) {
+      try { await invMover(item.id, Number(item.cantidad||1), 'anulacion', {ref: ventaId, motivo: motivo}); } catch(e) {}
     }
   }
   // Marcar como anulada
@@ -5967,131 +6027,6 @@ async function _procesarAnulacionInterno(ventaId, motivo) {
   if(!rAnu) { showToast('❌ No se pudo anular (revisa el internet)'); return; }
   showToast('✓ Venta anulada — stock restaurado');
   cargarVentasHoy();
-}
-
-// ========== INVENTARIO ==========
-async function renderInventario(el) {
-  const resp = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const items = await resp.json();
-
-  el.innerHTML = `
-  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-    <button class="btn btn-primary" onclick="abrirFormInventario(null)">+ Agregar producto</button>
-    <label class="btn btn-ghost" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Importar Excel
-      <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarExcelInventario(this)">
-    </label>
-    <button class="btn btn-ghost" onclick="descargarPlantilla()" style="display:inline-flex;align-items:center;gap:6px;">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Plantilla
-    </button>
-  </div>
-  <div class="search-bar" style="margin-bottom:14px;">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M17 14h3M14 17h3v3"/></svg>
-    <input type="text" id="inv-barcode" placeholder="Escanea codigo de barras o busca producto..." oninput="filtrarInventario(this.value)" autocomplete="off">
-  </div>
-  <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">${items.length} productos en inventario</div>
-  <div id="inv-lista">
-    ${!items.length ? '<div class="empty"><div class="empty-text">Sin productos en inventario</div></div>' :
-    items.map(p=>`
-    <div style="background:var(--bg2);border:1px solid ${p.stock<=2?'rgba(255,23,68,0.3)':p.stock<=5?'rgba(255,179,0,0.3)':'var(--border)'};border-radius:12px;padding:12px 14px;margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.nombre}</div>
-          ${p.codigo_barras?`<div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px;">🔲 ${p.codigo_barras}</div>`:''}
-          ${p.categoria?`<div style="font-size:10px;color:var(--blue);margin-top:1px;">📂 ${p.categoria}</div>`:''}
-          <div style="display:flex;gap:10px;margin-top:6px;font-size:12px;">
-            <span style="color:var(--text3);">Costo: <strong style="font-family:var(--mono);color:var(--text);">$${Number(p.precio_costo||0).toLocaleString('es-CO')}</strong></span>
-            <span style="color:var(--text3);">Venta: <strong style="font-family:var(--mono);color:var(--green);">$${Number(p.precio_venta||0).toLocaleString('es-CO')}</strong></span>
-          </div>
-        </div>
-        <div style="text-align:right;flex-shrink:0;">
-          <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${p.stock<=2?'var(--red)':p.stock<=5?'var(--amber)':'var(--text)'};">${p.stock}</div>
-          <div style="font-size:10px;color:var(--text3);">en stock</div>
-          <div style="display:flex;gap:4px;margin-top:6px;justify-content:flex-end;">
-            <button onclick="abrirFormInventario(${JSON.stringify(p).replace(/"/g,'&quot;')})" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;padding:4px 8px;cursor:pointer;">✏️</button>
-            <button onclick="ajustarStock('${p.id}',${p.stock},'${p.nombre}')" style="background:var(--blue-dim);border:1px solid rgba(41,121,255,0.2);border-radius:6px;color:#82b1ff;font-size:11px;padding:4px 8px;cursor:pointer;">📦</button>
-            <button onclick="eliminarProducto('${p.id}','${p.nombre.replace(/'/g,"\'")}')" style="background:var(--red-dim);border:1px solid rgba(255,23,68,0.2);border-radius:6px;color:var(--red);font-size:11px;padding:4px 8px;cursor:pointer;">🗑</button>
-          </div>
-        </div>
-      </div>
-    </div>`).join('')}
-  </div>`;
-}
-
-async function eliminarProducto(id, nombre) {
-  if(!confirm('¿Eliminar "'+nombre+'" del inventario?')) return;
-  await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {
-    method:'DELETE', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  showToast('Producto eliminado');
-  renderInventario(document.getElementById('caja-contenido'));
-}
-
-function abrirFormInventario(producto) {
-  const overlay = document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(30,27,75,0.35);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-end;justify-content:center;';
-  overlay.innerHTML=`
-  <div style="background:var(--bg2);border-top:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px 32px;max-height:85vh;overflow-y:auto;">
-    <div style="width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto 18px;"></div>
-    <div style="font-size:16px;font-weight:600;margin-bottom:16px;">${producto?'Editar producto':'Nuevo producto'}</div>
-    <div class="field"><label>Nombre</label><input type="text" id="inv-nombre" value="${producto?.nombre||''}" placeholder="Ej: Bateria 48V 10Ah"></div>
-    <div class="field"><label>Descripcion</label><input type="text" id="inv-desc" value="${producto?.descripcion||''}" placeholder="Descripcion opcional"></div>
-    <div class="row2">
-      <div class="field"><label>Precio costo $</label><input type="number" id="inv-costo" value="${producto?.precio_costo||''}" placeholder="0"></div>
-      <div class="field"><label>Precio venta $</label><input type="number" id="inv-venta" value="${producto?.precio_venta||''}" placeholder="0"></div>
-    </div>
-    <div class="field"><label>Stock inicial</label><input type="number" id="inv-stock" value="${producto?.stock||0}" placeholder="0"></div>
-    <div class="field"><label>Categoria</label><input type="text" id="inv-cat" value="${producto?.categoria||''}" placeholder="Ej: Baterias, Llantas..."></div>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="guardarInventario('${producto?.id||''}',this.closest('div[style*=fixed]'))">Guardar</button>
-      <button class="btn btn-ghost" onclick="this.closest('div[style*=fixed]').remove()">Cancelar</button>
-    </div>
-  </div>`;
-  document.body.appendChild(overlay);
-}
-
-async function guardarInventario(id, overlay) {
-  const data = {
-    nombre: document.getElementById('inv-nombre').value.trim(),
-    descripcion: document.getElementById('inv-desc').value.trim(),
-    precio_costo: Number(document.getElementById('inv-costo').value)||0,
-    precio_venta: Number(document.getElementById('inv-venta').value)||0,
-    stock: Number(document.getElementById('inv-stock').value)||0,
-    categoria: document.getElementById('inv-cat').value.trim()
-  };
-  if(!data.nombre) { showToast('Escribe el nombre del producto'); return; }
-  if(id) {
-    await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {
-      method:'PATCH', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify(data)
-    });
-  } else {
-    await fetch(SUPA_URL+'/rest/v1/inventario', {
-      method:'POST', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify(data)
-    });
-  }
-  overlay.remove();
-  showToast('Producto guardado');
-  renderInventario(document.getElementById('caja-contenido'));
-}
-
-function ajustarStock(id, stockActual, nombre) {
-  const overlay = document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(30,27,75,0.35);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;';
-  overlay.innerHTML=`
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:320px;padding:24px;">
-    <div style="font-size:15px;font-weight:600;margin-bottom:4px;">Ajustar stock</div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">${nombre}</div>
-    <div class="field"><label>Nuevo stock</label><input type="number" id="nuevo-stock" value="${stockActual}" min="0"></div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="(async()=>{const v=Number(document.getElementById('nuevo-stock').value);await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.${id}',{method:'PATCH',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({stock:v})});this.closest('div[style*=fixed]').remove();showToast('Stock actualizado');renderInventario(document.getElementById('caja-contenido'));})()">Guardar</button>
-      <button class="btn btn-ghost" onclick="this.closest('div[style*=fixed]').remove()">Cancelar</button>
-    </div>
-  </div>`;
-  document.body.appendChild(overlay);
 }
 
 // ========== FUNCION COMPARTIDA: inicio del turno actual ==========
@@ -6463,7 +6398,7 @@ async function confirmarImport(productos, overlay) {
 
   overlay.remove();
   showToast(`✓ ${nuevos.length} importados${actualizar.length?', '+actualizar.length+' actualizados':''}`);
-  renderInventario(document.getElementById('caja-contenido'));
+  renderInventario();
 }
 
 function descargarPlantilla() {
@@ -6478,19 +6413,568 @@ function descargarPlantilla() {
   XLSX.writeFile(wb, 'plantilla_inventario.xlsx');
 }
 
-// Barcode scanner support
+// ========== INVENTARIO (ficha con foto, código de barras, conteo y movimientos) ==========
+const INV_CATEGORIAS = ['Frenos','Llantas y neumáticos','Baterías y cargadores','Controladoras y aceleradores','Motor y rodamientos','Luces y direccionales','Eléctrico y fusibles','Suspensión y dirección','Carrocería y accesorios','Tornillería y consumibles','Herramientas','Servicios','Sin clasificar'];
+const INV_CAMPOS = 'id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria,foto_url,marca,compatible,proveedor,ubicacion,stock_minimo,es_servicio,activo,contado_at,contado_por';
+let invTodos = [], invVista = {q:'', chip:'activos', cat:''};
+let _invFotoNueva = null, _invGuardando = false, _invScanner = null;
+const _invH = () => ({'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY});
+const _invHJ = () => Object.assign(_invH(), {'Content-Type':'application/json'});
+const _invEsAdmin = () => !!(usuarioActual && usuarioActual.rol === 'admin');
+const _invProd = id => invTodos.find(p => p.id === id);
+const _invBajo = p => !p.es_servicio && p.activo !== false && Number(p.stock||0) <= Number(p.stock_minimo||0);
+const _invNum = v => { const n = Number(String(v==null?'':v).replace(/[^\d.-]/g,'')); return isFinite(n) ? n : 0; };
+
+// Lee todo el inventario (también lo usa la venta en caja)
+async function invCargar() {
+  let r = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select='+INV_CAMPOS+'&order=nombre.asc', {headers:_invH()});
+  if(!r.ok) { // por si la base todavía no tiene los campos nuevos
+    r = await fetchTodo(SUPA_URL+'/rest/v1/inventario?select=id,nombre,codigo_barras,descripcion,precio_costo,precio_venta,stock,categoria&order=nombre.asc', {headers:_invH()});
+    if(!r.ok) throw new Error('No se pudo leer el inventario (revisa el internet)');
+  }
+  invTodos = await r.json();
+  inventarioCache = invTodos.filter(p => p.activo !== false);
+  return invTodos;
+}
+
+// Cambia el stock y lo deja anotado en el registro de movimientos (en un solo paso, en la base)
+async function invMover(id, cantidad, tipo, extra) {
+  extra = extra || {};
+  const body = {p_producto:id, p_cantidad:Math.round(Number(cantidad)||0), p_tipo:tipo, p_usuario:usuarioActual?.nombre||null,
+    p_motivo:extra.motivo||null, p_referencia:extra.ref!=null?String(extra.ref):null, p_costo:extra.costo||null, p_proveedor:extra.proveedor||null, p_fijar:!!extra.fijar};
+  const r = await fetch(SUPA_URL+'/rest/v1/rpc/mover_stock', {method:'POST', headers:_invHJ(), body:JSON.stringify(body)}).catch(() => null);
+  if(!r || !r.ok) throw new Error('No se pudo guardar el movimiento de stock');
+  const nuevo = Number(await r.json());
+  const p = _invProd(id) || inventarioCache.find(x => x.id === id);
+  if(p) {
+    p.stock = nuevo;
+    if(tipo === 'conteo') { p.contado_at = new Date().toISOString(); p.contado_por = usuarioActual?.nombre||null; }
+    if(tipo === 'entrada' && extra.costo > 0) p.precio_costo = extra.costo;
+    if(tipo === 'entrada' && extra.proveedor) p.proveedor = extra.proveedor;
+  }
+  return nuevo;
+}
+
+function invModal(html, clase, id) {
+  if(id) document.getElementById(id)?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'iv-modal'; if(id) ov.id = id;
+  ov.innerHTML = '<div class="iv-caja '+(clase||'')+'">'+html+'</div>';
+  document.body.appendChild(ov);
+  return ov;
+}
+const _invCab = (titulo, cerrar) => '<div class="iv-cab"><b>'+titulo+'</b><button class="iv-x" onclick="'+(cerrar||"this.closest('.iv-modal').remove()")+'">✕</button></div>';
+function _invRefrescar() {
+  if(document.getElementById('iv-conteo-ov')) invPintarConteo();
+  if(document.getElementById('screen-inventario')?.classList.contains('active')) { invStats(); invPintarLista(); }
+}
+
+// ---------- Pantalla principal ----------
+async function renderInventario(el) {
+  el = el || document.getElementById('inventario-contenido');
+  if(!el) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando inventario...</div>';
+  try { await invCargar(); } catch(e) { el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return; }
+  const admin = _invEsAdmin();
+  let h = '<div id="iv-stats" class="iv-stats"></div>';
+  h += '<div class="iv-barra">';
+  h += '<button class="ad-btn" onclick="invEscanear(invCodigoEscaneado)">📷 Escanear</button>';
+  h += '<button class="ad-btn2" onclick="invAbrirFicha(null)">＋ Producto nuevo</button>';
+  h += '<button class="ad-btn2" onclick="invAbrirConteo()">🧮 Conteo</button>';
+  h += '<button class="ad-btn2" onclick="invEtiquetasLista()">🏷 Etiquetas</button>';
+  if(admin) h += '<button class="ad-btn2" onclick="invMovimientos(null)">📜 Movimientos</button>';
+  h += '</div>';
+  h += '<div class="iv-buscar"><input type="text" id="iv-q" placeholder="Buscar por nombre, código o ubicación…" autocomplete="off" value="'+_escA(invVista.q)+'" oninput="invVista.q=this.value;invPintarLista()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();invBuscarEnter(this.value)}">';
+  h += '<select id="iv-cat" onchange="invVista.cat=this.value;invPintarLista()"><option value="">Todas las categorías</option>'+INV_CATEGORIAS.map(c=>'<option'+(c===invVista.cat?' selected':'')+'>'+c+'</option>').join('')+'</select></div>';
+  h += '<div class="iv-chips" id="iv-chips"></div>';
+  h += '<div id="iv-lista"></div>';
+  if(admin) h += '<div class="iv-mas">Excel: <button class="ad-x" onclick="document.getElementById(\'iv-excel\').click()">Importar</button> · <button class="ad-x" onclick="descargarPlantilla()">Descargar plantilla</button><input type="file" id="iv-excel" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarExcelInventario(this)"></div>';
+  el.innerHTML = h;
+  invStats(); invPintarLista();
+}
+function renderScreenInventario() { renderInventario(document.getElementById('inventario-contenido')); }
+
+function invStats() {
+  const el = document.getElementById('iv-stats'); if(!el) return;
+  const prods = invTodos.filter(p => p.activo !== false && !p.es_servicio);
+  const porContar = prods.filter(p => !p.contado_at).length;
+  const bajos = prods.filter(_invBajo).length;
+  const valor = prods.reduce((t,p) => t + Math.max(0,Number(p.stock||0))*Number(p.precio_costo||0), 0);
+  const st = (t,v,c,chip) => '<div class="iv-stat '+(c||'')+'"'+(chip?' onclick="invChip(\''+chip+'\')"':'')+'><span>'+t+'</span><b>'+v+'</b></div>';
+  el.innerHTML = st('Productos', prods.length, '', 'activos') + st('Por contar', porContar, porContar?'amb':'', 'contar')
+    + st('Agotados o bajos', bajos, bajos?'neg':'', 'bajo') + (_invEsAdmin() ? st('En bodega (a costo)', _pesos(valor), 'ok') : '');
+}
+function invChip(c) { invVista.chip = c; invPintarLista(); }
+
+function invFiltrados() {
+  const q = invVista.q.trim().toLowerCase(), chip = invVista.chip;
+  return invTodos.filter(p => {
+    const arch = p.activo === false;
+    if(chip === 'arch') { if(!arch) return false; }
+    else if(arch) return false;
+    if(chip === 'contar' && (p.es_servicio || p.contado_at)) return false;
+    if(chip === 'bajo' && !_invBajo(p)) return false;
+    if(chip === 'serv' && !p.es_servicio) return false;
+    if(chip === 'activos' && p.es_servicio) return false;
+    if(invVista.cat && (p.categoria||'Sin clasificar') !== invVista.cat) return false;
+    if(q) {
+      const txt = [p.nombre,p.codigo_barras,p.marca,p.compatible,p.ubicacion,p.categoria,p.proveedor].join(' ').toLowerCase();
+      if(!q.split(/\s+/).every(w => txt.includes(w))) return false;
+    }
+    return true;
+  });
+}
+
+function invPintarLista() {
+  const cont = document.getElementById('iv-lista'); if(!cont) return;
+  const chips = [['activos','Productos'],['contar','Por contar'],['bajo','Agotados o bajos'],['serv','Servicios'],['arch','Archivados']];
+  const ch = document.getElementById('iv-chips');
+  if(ch) ch.innerHTML = chips.map(c => '<button class="iv-chip'+(invVista.chip===c[0]?' on':'')+'" onclick="invChip(\''+c[0]+'\')">'+c[1]+'</button>').join('');
+  const lista = invFiltrados();
+  if(!lista.length) { cont.innerHTML = '<div class="ad-vacio">No hay productos con ese filtro.</div>'; return; }
+  const max = 300;
+  cont.innerHTML = '<div class="iv-cuenta">'+lista.length+' '+(lista.length===1?'producto':'productos')+(lista.length>max?' · se muestran los primeros '+max+', busca para encontrar los demás':'')+'</div>'
+    + lista.slice(0,max).map(invFila).join('');
+}
+function invFila(p) {
+  const foto = p.foto_url ? '<img loading="lazy" src="'+_escA(p.foto_url)+'" alt="">' : '<span>📦</span>';
+  const sub = [p.codigo_barras, p.categoria, p.ubicacion ? '📍 '+p.ubicacion : ''].filter(Boolean).map(_escA).join(' · ');
+  let tags = '';
+  if(!p.es_servicio && !p.contado_at && p.activo !== false) tags += '<span class="iv-tag amb">Por contar</span>';
+  if(!p.es_servicio && !Number(p.precio_costo) && _invEsAdmin()) tags += '<span class="iv-tag">Sin costo</span>';
+  if(!p.foto_url && !p.es_servicio) tags += '<span class="iv-tag">Sin foto</span>';
+  const st = Number(p.stock||0);
+  const der = p.es_servicio ? '<div class="iv-st serv">Servicio</div>'
+    : '<div class="iv-st'+(_invBajo(p)?' bajo':'')+'">'+st+'</div><small>en stock</small>';
+  return '<div class="iv-item" onclick="invAbrirFicha(\''+p.id+'\')"><div class="iv-foto">'+foto+'</div>'
+    + '<div class="iv-info"><div class="iv-nom">'+_escA(p.nombre)+'</div><div class="iv-sub">'+sub+'</div>'+(tags?'<div class="iv-tags">'+tags+'</div>':'')+'</div>'
+    + '<div class="iv-der"><div class="iv-precio">'+_pesos(p.precio_venta)+'</div>'+der+'</div></div>';
+}
+
+// ---------- Código escaneado o escrito ----------
+function invBuscarEnter(txt) {
+  txt = String(txt||'').trim(); if(!txt) return;
+  const p = invTodos.find(x => (x.codigo_barras||'') === txt);
+  if(p) { invVista.q = ''; const i = document.getElementById('iv-q'); if(i) i.value = ''; invPintarLista(); invAbrirFicha(p.id); return; }
+  if(/^\S{4,}$/.test(txt) && /\d/.test(txt) && !invFiltrados().length) invCodigoNuevo(txt, false);
+}
+function invCodigoEscaneado(codigo, enConteo) {
+  codigo = String(codigo||'').trim(); if(!codigo) return;
+  const p = invTodos.find(x => (x.codigo_barras||'') === codigo);
+  if(p) {
+    if(p.activo === false) { showToast('Ese producto está archivado: ábrelo para reactivarlo'); }
+    invAbrirFicha(p.id, {conteo: !!enConteo});
+    return;
+  }
+  invCodigoNuevo(codigo, !!enConteo);
+}
+// Código que no está registrado: crear producto o ponérselo a uno que ya existe
+function invCodigoNuevo(codigo, enConteo) {
+  let h = _invCab('Código '+_escA(codigo)+' no está registrado');
+  h += '<button class="ad-btn iv-ancho" onclick="this.closest(\'.iv-modal\').remove();invAbrirFicha(null,{codigo_barras:\''+_escA(codigo)+'\',conteo:'+(enConteo?'true':'false')+'})">＋ Crear producto nuevo con este código</button>';
+  h += '<div class="iv-nota">¿O es el código de fábrica de un producto que ya está en la lista? Búscalo y tócalo para ponérselo:</div>';
+  h += '<input type="text" class="iv-in" id="iv-asig-q" placeholder="Buscar producto…" oninput="invAsignarLista(this.value,\''+_escA(codigo)+'\','+(enConteo?'true':'false')+')"><div id="iv-asig-lista" class="iv-asig"></div>';
+  invModal(h, '', 'iv-cod-ov');
+  setTimeout(() => document.getElementById('iv-asig-q')?.focus(), 50);
+}
+function invAsignarLista(q, codigo, enConteo) {
+  const cont = document.getElementById('iv-asig-lista'); if(!cont) return;
+  q = q.trim().toLowerCase(); if(q.length < 2) { cont.innerHTML = ''; return; }
+  const l = invTodos.filter(p => p.activo !== false && !p.es_servicio && (p.nombre||'').toLowerCase().includes(q)).slice(0,8);
+  cont.innerHTML = l.map(p => '<div class="iv-asig-f" onclick="invAsignarCodigo(\''+p.id+'\',\''+_escA(codigo)+'\','+enConteo+')"><b>'+_escA(p.nombre)+'</b><small>'+_escA(p.codigo_barras||'sin código')+'</small></div>').join('') || '<div class="ad-vacio">Sin resultados</div>';
+}
+async function invAsignarCodigo(id, codigo, enConteo) {
+  const p = _invProd(id); if(!p) return;
+  if(!confirm('¿Poner el código '+codigo+' a "'+p.nombre+'"?'+(p.codigo_barras?' (reemplaza el código '+p.codigo_barras+')':''))) return;
+  const r = await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {method:'PATCH', headers:Object.assign(_invHJ(),{'Prefer':'return=minimal'}), body:JSON.stringify({codigo_barras:codigo})}).catch(()=>null);
+  if(!r || !r.ok) { showToast(r && r.status===409 ? '❌ Ese código ya lo tiene otro producto' : '❌ No se pudo guardar'); return; }
+  p.codigo_barras = codigo;
+  document.getElementById('iv-cod-ov')?.remove();
+  showToast('✓ Código guardado');
+  _invRefrescar();
+  invAbrirFicha(id, {conteo: enConteo});
+}
+
+// ---------- Ficha del producto (crear, editar o contar) ----------
+function invSiguienteCodigo() {
+  let max = 0;
+  invTodos.forEach(p => { const c = String(p.codigo_barras||''); if(/^\d{6}$/.test(c)) max = Math.max(max, Number(c)); });
+  return String(max + 1).padStart(6, '0');
+}
+function invAbrirFicha(id, op) {
+  op = op || {};
+  const p = id ? _invProd(id) : null;
+  if(id && !p) { showToast('Producto no encontrado'); return; }
+  const admin = _invEsAdmin(), conteo = !!op.conteo && !(p && p.es_servicio);
+  const val = k => _escA(p ? (p[k]==null?'':p[k]) : (op[k]==null?'':op[k]));
+  _invFotoNueva = null;
+  const titulo = conteo ? 'Contar producto' : (p ? 'Producto' : 'Producto nuevo');
+  let h = _invCab(titulo);
+  // Foto
+  h += '<div class="iv-fotobox" id="ivf-foto">'+(p && p.foto_url ? '<img src="'+_escA(p.foto_url)+'" alt="">' : '<div class="iv-sinfoto">📷<br>Sin foto</div>')+'</div>';
+  h += '<div class="iv-fila2"><label class="ad-btn2 iv-file">📷 Tomar foto<input type="file" accept="image/*" capture="environment" onchange="invFotoElegida(this)"></label>'
+     + '<label class="ad-btn2 iv-file">🖼 Elegir de galería<input type="file" accept="image/*" onchange="invFotoElegida(this)"></label></div>';
+  h += '<div class="iv-form">';
+  h += '<label class="iv-full">Nombre del producto *<input id="ivf-nombre" class="iv-in" maxlength="120" value="'+val('nombre')+'" placeholder="Ej: Pastillas de freno tipo J"></label>';
+  h += '<label class="iv-full">Código de barras<div class="iv-fila"><input id="ivf-codigo" class="iv-in" maxlength="40" value="'+val('codigo_barras')+'" placeholder="Escanea el de fábrica o genera uno">'
+     + '<button type="button" class="ad-btn2" title="Escanear con la cámara" onclick="invEscanear(c=>{document.getElementById(\'ivf-codigo\').value=c})">📷</button>'
+     + '<button type="button" class="ad-btn2" onclick="document.getElementById(\'ivf-codigo\').value=invSiguienteCodigo()">Generar</button></div></label>';
+  const catAct = p ? (p.categoria||'Sin clasificar') : (op.categoria||'');
+  h += '<label>Categoría<select id="ivf-cat" class="iv-in'+(catAct==='Sin clasificar'?' iv-falta':'')+'"><option value="">Elegir…</option>'+INV_CATEGORIAS.map(c=>'<option'+(c===catAct?' selected':'')+'>'+c+'</option>').join('')+'</select></label>';
+  h += '<label>Ubicación en el taller<input id="ivf-ubic" class="iv-in" maxlength="60" value="'+(p ? val('ubicacion') : _escA(localStorage.getItem('rte_inv_ubic')||''))+'" placeholder="Ej: Estante 2, caja B"></label>';
+  if(conteo) {
+    h += '<div class="iv-full iv-contar"><div class="iv-contar-t">¿Cuántos hay?</div><div class="iv-fila iv-cant">'
+       + '<button type="button" onclick="invCant(-1)">−</button><input id="ivf-cant" type="number" inputmode="numeric" min="0" placeholder="0"><button type="button" onclick="invCant(1)">＋</button></div>'
+       + (p ? '<div class="iv-nota">El sistema decía: '+Number(p.stock||0)+(p.contado_at?' · ya se contó el '+new Date(p.contado_at).toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'')+'</div>' : '')+'</div>';
+  }
+  h += '</div>';
+  h += '<details class="iv-mas-datos"'+(conteo?'':' open')+'><summary>'+(conteo?'Más datos (precio, marca, proveedor…)':'Más datos')+'</summary><div class="iv-form">';
+  if(admin) {
+    h += '<label>Costo (lo que te cuesta)<input id="ivf-costo" class="iv-in" type="number" inputmode="numeric" min="0" value="'+val('precio_costo')+'" oninput="invGanancia()"></label>';
+  }
+  h += '<label>Precio de venta<input id="ivf-precio" class="iv-in" type="number" inputmode="numeric" min="0" value="'+val('precio_venta')+'" oninput="invGanancia()"></label>';
+  if(admin) h += '<div class="iv-full iv-ganancia" id="ivf-gan"></div>';
+  h += '<label>Marca<input id="ivf-marca" class="iv-in" maxlength="60" value="'+val('marca')+'" placeholder="Ej: Evobike"></label>';
+  h += '<label>Sirve para (modelos)<input id="ivf-compat" class="iv-in" maxlength="120" value="'+val('compatible')+'" placeholder="Ej: Águila, Carguero"></label>';
+  h += '<label>Proveedor<input id="ivf-prov" class="iv-in" maxlength="80" value="'+val('proveedor')+'"></label>';
+  h += '<label>Avisar cuando queden<input id="ivf-min" class="iv-in" type="number" inputmode="numeric" min="0" value="'+(p?Number(p.stock_minimo||0):'0')+'"></label>';
+  h += '<label class="iv-full iv-check"><input type="checkbox" id="ivf-serv"'+((p&&p.es_servicio)||op.es_servicio?' checked':'')+'> Es un servicio (mano de obra, lavada…): no lleva stock</label>';
+  if(!p && !conteo) h += '<label>Cantidad que hay ahora<input id="ivf-cant" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="0"></label>';
+  h += '<label class="iv-full">Notas<input id="ivf-desc" class="iv-in" maxlength="200" value="'+val('descripcion')+'"></label>';
+  h += '</div></details>';
+  // Stock (producto existente, fuera del conteo)
+  if(p && !conteo && !p.es_servicio) {
+    h += '<div class="iv-stockbox"><div><span>En stock</span><b class="'+(_invBajo(p)?'bajo':'')+'">'+Number(p.stock||0)+'</b></div><div class="iv-fila2">'
+       + '<button class="ad-btn2" onclick="invEntrada(\''+p.id+'\')">＋ Entrada</button><button class="ad-btn2" onclick="invAjuste(\''+p.id+'\')">Ajustar</button><button class="ad-btn2" onclick="invMovimientos(\''+p.id+'\')">📜 Historial</button></div>'
+       + (p.contado_at ? '<div class="iv-nota">Contado el '+new Date(p.contado_at).toLocaleDateString('es-CO',{day:'numeric',month:'long'})+(p.contado_por?' por '+_escA(p.contado_por):'')+'</div>' : '<div class="iv-nota" style="color:#fbbf24">Todavía no se ha contado</div>')+'</div>';
+  }
+  h += '<div class="iv-pie"><button class="ad-btn" id="ivf-guardar" onclick="invGuardarFicha('+(p?'\''+p.id+'\'':'null')+','+conteo+')">'+(conteo?'✓ Guardar conteo':'Guardar')+'</button>';
+  if(p) {
+    h += '<button class="ad-btn2" onclick="invEtiquetas([\''+p.id+'\'])">🏷 Etiqueta</button>';
+    if(admin) h += p.activo === false ? '<button class="ad-btn2" onclick="invArchivar(\''+p.id+'\',false)">Reactivar</button>' : '<button class="ad-x" onclick="invArchivar(\''+p.id+'\',true)">Archivar</button>';
+  }
+  h += '</div>';
+  invModal(h, 'iv-ficha', 'iv-ficha-ov');
+  invGanancia();
+  setTimeout(() => { const f = document.getElementById(conteo ? 'ivf-cant' : (p ? '' : 'ivf-nombre')); if(f) f.focus(); }, 80);
+}
+function invCant(d) { const i = document.getElementById('ivf-cant'); if(!i) return; i.value = Math.max(0, (Number(i.value)||0) + d); }
+function invGanancia() {
+  const el = document.getElementById('ivf-gan'); if(!el) return;
+  const c = _invNum(document.getElementById('ivf-costo')?.value), v = _invNum(document.getElementById('ivf-precio')?.value);
+  if(!c || !v) { el.innerHTML = ''; return; }
+  const g = v - c, pct = Math.round(g / v * 100);
+  el.innerHTML = 'Ganancia por unidad: <b class="'+(g<0?'neg':'')+'">'+_pesos(g)+'</b> ('+pct+'% del precio)';
+}
+function invFotoElegida(input) {
+  const f = input.files && input.files[0]; if(!f) return;
+  _invFotoNueva = f;
+  const box = document.getElementById('ivf-foto');
+  if(box) box.innerHTML = '<img src="'+URL.createObjectURL(f)+'" alt="">';
+}
+async function invSubirFoto(file, id) {
+  const archivo = await achicarFotoParaSubir(file, 900, 0.72);
+  const path = 'inventario/'+id+'_'+Date.now()+'.jpg';
+  const { error } = await db.storage.from('fotos-bicicletas').upload(path, archivo, {upsert:true, contentType: archivo.type || 'image/jpeg'});
+  if(error) throw new Error('No se pudo subir la foto');
+  return db.storage.from('fotos-bicicletas').getPublicUrl(path).data.publicUrl;
+}
+async function invGuardarFicha(id, conteo) {
+  if(_invGuardando) return;
+  const p = id ? _invProd(id) : null, admin = _invEsAdmin();
+  const g = k => (document.getElementById(k)?.value || '').trim();
+  const nombre = g('ivf-nombre'), codigo = g('ivf-codigo'), categoria = g('ivf-cat');
+  const esServ = !!document.getElementById('ivf-serv')?.checked;
+  if(!nombre) { showToast('⚠ Escribe el nombre del producto'); return; }
+  if(codigo) { const otro = invTodos.find(x => x.codigo_barras === codigo && x.id !== id); if(otro) { showToast('⚠ Ese código ya lo tiene: '+otro.nombre); return; } }
+  if(conteo && !categoria) { showToast('⚠ Elige la categoría'); return; }
+  const cantTxt = g('ivf-cant');
+  if(conteo && cantTxt === '') { showToast('⚠ Escribe cuántos hay (0 si no hay)'); return; }
+  const data = {
+    nombre, codigo_barras: codigo || null, categoria: esServ ? 'Servicios' : (categoria || 'Sin clasificar'),
+    ubicacion: g('ivf-ubic') || null, marca: g('ivf-marca') || null, compatible: g('ivf-compat') || null,
+    proveedor: g('ivf-prov') || null, stock_minimo: Math.max(0, Math.round(_invNum(g('ivf-min')))), es_servicio: esServ,
+    precio_venta: _invNum(g('ivf-precio')), descripcion: g('ivf-desc')
+  };
+  if(admin) data.precio_costo = _invNum(g('ivf-costo'));
+  const btn = document.getElementById('ivf-guardar');
+  _invGuardando = true; if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+  try {
+    if(_invFotoNueva) {
+      data.foto_url = await invSubirFoto(_invFotoNueva, id || ('nuevo_'+Date.now()));
+      const vieja = p && extraerPathStorage(p.foto_url);
+      if(vieja && vieja.startsWith('inventario/')) db.storage.from('fotos-bicicletas').remove([vieja]).catch(()=>{});
+    }
+    if(data.ubicacion) localStorage.setItem('rte_inv_ubic', data.ubicacion);
+    let pid = id;
+    if(id) {
+      const r = await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {method:'PATCH', headers:Object.assign(_invHJ(),{'Prefer':'return=minimal'}), body:JSON.stringify(data)}).catch(()=>null);
+      if(!r || !r.ok) throw new Error(r && r.status===409 ? 'Ese código ya lo tiene otro producto' : 'No se pudo guardar (revisa el internet)');
+      Object.assign(p, data);
+    } else {
+      const r = await fetch(SUPA_URL+'/rest/v1/inventario', {method:'POST', headers:Object.assign(_invHJ(),{'Prefer':'return=representation'}), body:JSON.stringify(Object.assign({stock:0, activo:true}, data))}).catch(()=>null);
+      if(!r || !r.ok) throw new Error(r && r.status===409 ? 'Ese código ya lo tiene otro producto' : 'No se pudo guardar (revisa el internet)');
+      const fila = (await r.json())[0];
+      pid = fila.id; invTodos.push(fila); if(fila.activo !== false) inventarioCache.push(fila);
+      invTodos.sort((a,b) => (a.nombre||'').localeCompare(b.nombre||'', 'es'));
+    }
+    if(!esServ && (conteo || (!id && cantTxt !== ''))) {
+      await invMover(pid, Math.max(0, Math.round(_invNum(cantTxt))), 'conteo', {fijar:true, motivo: id ? 'Conteo' : 'Producto nuevo'});
+    }
+    document.getElementById('iv-ficha-ov')?.remove();
+    showToast(conteo ? '✓ Contado: '+nombre+' ('+Math.round(_invNum(cantTxt))+')' : '✓ Producto guardado');
+    _invRefrescar();
+    if(conteo) setTimeout(() => document.getElementById('ivc-q')?.focus(), 80);
+  } catch(e) { showToast('❌ '+e.message); }
+  finally { _invGuardando = false; if(btn) { btn.disabled = false; btn.textContent = conteo ? '✓ Guardar conteo' : 'Guardar'; } }
+}
+async function invArchivar(id, archivar) {
+  const p = _invProd(id); if(!p) return;
+  if(archivar && !confirm('¿Archivar "'+p.nombre+'"?\nDeja de salir en la lista y en la venta, pero no se borra: lo puedes reactivar desde "Archivados".')) return;
+  const r = await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {method:'PATCH', headers:Object.assign(_invHJ(),{'Prefer':'return=minimal'}), body:JSON.stringify({activo:!archivar})}).catch(()=>null);
+  if(!r || !r.ok) { showToast('❌ No se pudo guardar'); return; }
+  p.activo = !archivar;
+  inventarioCache = invTodos.filter(x => x.activo !== false);
+  document.getElementById('iv-ficha-ov')?.remove();
+  showToast(archivar ? '🗄 Producto archivado' : '✓ Producto reactivado');
+  _invRefrescar();
+}
+
+// ---------- Entradas, ajustes e historial ----------
+function invEntrada(id) {
+  const p = _invProd(id); if(!p) return;
+  const admin = _invEsAdmin();
+  let h = _invCab('Entrada de mercancía') + '<div class="iv-nota" style="margin-top:0">'+_escA(p.nombre)+' · hay '+Number(p.stock||0)+'</div><div class="iv-form">';
+  h += '<label>¿Cuántos llegaron?<input id="ive-cant" class="iv-in" type="number" inputmode="numeric" min="1" placeholder="0"></label>';
+  if(admin) h += '<label>Costo de cada uno<input id="ive-costo" class="iv-in" type="number" inputmode="numeric" min="0" value="'+(Number(p.precio_costo)||'')+'"></label>';
+  h += '<label>Proveedor<input id="ive-prov" class="iv-in" value="'+_escA(p.proveedor||'')+'"></label>';
+  h += '<label>Factura o nota<input id="ive-nota" class="iv-in" maxlength="120"></label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" id="ive-btn" onclick="invGuardarEntrada(\''+id+'\')">Guardar entrada</button></div>';
+  invModal(h, '', 'iv-mov-ov');
+  setTimeout(() => document.getElementById('ive-cant')?.focus(), 80);
+}
+async function invGuardarEntrada(id) {
+  const cant = Math.round(_invNum(document.getElementById('ive-cant')?.value));
+  if(!(cant > 0)) { showToast('⚠ Escribe cuántos llegaron'); return; }
+  const btn = document.getElementById('ive-btn'); if(btn.disabled) return; btn.disabled = true;
+  try {
+    const nuevo = await invMover(id, cant, 'entrada', {costo: _invNum(document.getElementById('ive-costo')?.value) || null,
+      proveedor: (document.getElementById('ive-prov')?.value||'').trim(), motivo: (document.getElementById('ive-nota')?.value||'').trim()});
+    document.getElementById('iv-mov-ov')?.remove();
+    showToast('✓ Entrada guardada. Ahora hay '+nuevo);
+    if(document.getElementById('iv-ficha-ov')) invAbrirFicha(id);
+    _invRefrescar();
+  } catch(e) { showToast('❌ '+e.message); btn.disabled = false; }
+}
+function invAjuste(id) {
+  const p = _invProd(id); if(!p) return;
+  const motivos = ['Se dañó','Se perdió','Se usó en el taller','Corrección de conteo','Otro'];
+  let h = _invCab('Ajustar stock') + '<div class="iv-nota" style="margin-top:0">'+_escA(p.nombre)+' · el sistema dice '+Number(p.stock||0)+'</div><div class="iv-form">';
+  h += '<label>¿Cuántos hay de verdad?<input id="iva-cant" class="iv-in" type="number" inputmode="numeric" min="0" value="'+Number(p.stock||0)+'"></label>';
+  h += '<label>Motivo<select id="iva-mot" class="iv-in">'+motivos.map(m=>'<option>'+m+'</option>').join('')+'</select></label>';
+  h += '<label class="iv-full">Detalle<input id="iva-nota" class="iv-in" maxlength="120" placeholder="Opcional"></label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" id="iva-btn" onclick="invGuardarAjuste(\''+id+'\')">Guardar ajuste</button></div>';
+  invModal(h, '', 'iv-mov-ov');
+}
+async function invGuardarAjuste(id) {
+  const v = document.getElementById('iva-cant')?.value;
+  if(v === '' || _invNum(v) < 0) { showToast('⚠ Escribe la cantidad'); return; }
+  const btn = document.getElementById('iva-btn'); if(btn.disabled) return; btn.disabled = true;
+  const nota = (document.getElementById('iva-nota')?.value||'').trim();
+  try {
+    const nuevo = await invMover(id, Math.round(_invNum(v)), 'ajuste', {fijar:true, motivo: document.getElementById('iva-mot').value + (nota ? ': '+nota : '')});
+    document.getElementById('iv-mov-ov')?.remove();
+    showToast('✓ Ajuste guardado. Ahora hay '+nuevo);
+    if(document.getElementById('iv-ficha-ov')) invAbrirFicha(id);
+    _invRefrescar();
+  } catch(e) { showToast('❌ '+e.message); btn.disabled = false; }
+}
+const INV_TIPOS = {conteo:'Conteo', entrada:'Entrada', venta:'Venta', anulacion:'Venta anulada', ajuste:'Ajuste', orden:'Orden'};
+async function invMovimientos(id) {
+  const p = id ? _invProd(id) : null;
+  const ov = invModal(_invCab(p ? 'Historial · '+_escA(p.nombre) : 'Últimos movimientos del inventario') + '<div id="ivm-lista"><div class="ad-vacio">Cargando…</div></div>', 'iv-ancha', 'iv-hist-ov');
+  try {
+    const r = await fetch(SUPA_URL+'/rest/v1/inventario_movimientos?select=*'+(id?'&producto_id=eq.'+id:'')+'&order=fecha.desc&limit='+(id?100:200), {headers:_invH()});
+    if(!r.ok) throw new Error('No se pudo leer el historial');
+    const l = await r.json();
+    const cont = ov.querySelector('#ivm-lista');
+    if(!l.length) { cont.innerHTML = '<div class="ad-vacio">Todavía no hay movimientos.</div>'; return; }
+    cont.innerHTML = '<div class="iv-mov iv-mov-th"><div>Fecha</div><div>'+(id?'Qué pasó':'Producto')+'</div><div class="v">Cant.</div><div class="v">Quedó</div></div>' + l.map(m => {
+      const f = new Date(m.fecha).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'America/Bogota'});
+      const det = [m.motivo, m.proveedor, m.usuario ? 'por '+m.usuario : ''].filter(Boolean).map(_escA).join(' · ');
+      return '<div class="iv-mov"><div class="ad-f">'+f+'</div><div>'+(id?'':'<b>'+_escA(m.producto_nombre||'')+'</b><br>')+_escA(INV_TIPOS[m.tipo]||m.tipo)+(det?'<small>'+det+'</small>':'')+'</div>'
+        + '<div class="v '+(m.cantidad<0?'neg':'')+'">'+(m.cantidad>0?'+':'')+m.cantidad+'</div><div class="v q">'+m.stock_despues+'</div></div>';
+    }).join('');
+  } catch(e) { ov.querySelector('#ivm-lista').innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; }
+}
+
+// ---------- Conteo ----------
+let invConteoVer = 'faltan';
+function invAbrirConteo() {
+  let h = _invCab('🧮 Conteo de inventario');
+  h += '<div id="ivc-prog"></div>';
+  h += '<div class="iv-nota" style="margin-top:0">Toma cada producto, escanéalo (o búscalo), tómale la foto y escribe cuántos hay. Puedes salir y seguir otro día: lo contado queda guardado.</div>';
+  h += '<div class="iv-fila"><button class="ad-btn" onclick="invEscanear(c=>invCodigoEscaneado(c,true))">📷 Escanear</button>'
+     + '<input id="ivc-q" class="iv-in" placeholder="Buscar o usar el lector…" autocomplete="off" oninput="invPintarConteo()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();invConteoEnter(this.value)}"></div>';
+  h += '<div class="iv-chips" id="ivc-chips"></div><div id="ivc-lista" class="iv-conteo-lista"></div><div id="ivc-pie"></div>';
+  invModal(h, 'iv-ancha', 'iv-conteo-ov');
+  invPintarConteo();
+}
+function invConteoEnter(txt) {
+  txt = String(txt||'').trim(); if(!txt) return;
+  const i = document.getElementById('ivc-q');
+  const p = invTodos.find(x => (x.codigo_barras||'') === txt);
+  if(p || (/^\S{4,}$/.test(txt) && /\d/.test(txt))) { if(i) i.value = ''; invPintarConteo(); invCodigoEscaneado(txt, true); }
+}
+function invPintarConteo() {
+  const prods = invTodos.filter(p => p.activo !== false && !p.es_servicio);
+  const hechos = prods.filter(p => p.contado_at).length, total = prods.length;
+  const pct = total ? Math.round(hechos/total*100) : 0;
+  const prog = document.getElementById('ivc-prog'); if(!prog) return;
+  prog.innerHTML = '<div class="iv-prog-t">Contados <b>'+hechos+'</b> de <b>'+total+'</b></div><div class="iv-prog"><div style="width:'+pct+'%"></div></div>';
+  document.getElementById('ivc-chips').innerHTML = [['faltan','Faltan ('+(total-hechos)+')'],['hechos','Ya contados ('+hechos+')']]
+    .map(c => '<button class="iv-chip'+(invConteoVer===c[0]?' on':'')+'" onclick="invConteoVer=\''+c[0]+'\';invPintarConteo()">'+c[1]+'</button>').join('');
+  const q = (document.getElementById('ivc-q')?.value||'').trim().toLowerCase();
+  let l = prods.filter(p => invConteoVer === 'faltan' ? !p.contado_at : !!p.contado_at);
+  if(q) l = l.filter(p => [p.nombre,p.codigo_barras,p.ubicacion].join(' ').toLowerCase().includes(q));
+  if(invConteoVer === 'hechos') l.sort((a,b) => (b.contado_at||'').localeCompare(a.contado_at||''));
+  const cont = document.getElementById('ivc-lista');
+  cont.innerHTML = l.length ? l.slice(0,200).map(p => invFila(p).replace('invAbrirFicha(\''+p.id+'\')', 'invAbrirFicha(\''+p.id+'\',{conteo:true})')).join('')
+    : '<div class="ad-vacio">'+(invConteoVer==='faltan' && !q ? '🎉 ¡Ya se contó todo!' : 'Nada por aquí.')+'</div>';
+  const pie = document.getElementById('ivc-pie');
+  const faltan = total - hechos;
+  pie.innerHTML = (_invEsAdmin() && faltan && hechos) ? '<div class="iv-terminar"><div>¿Ya contaste todo lo que hay en el taller? <button class="ad-x" style="text-decoration:underline;font-size:12px" onclick="invTerminarConteo()">Archivar los '+faltan+' que no se contaron</button></div></div>' : '';
+}
+async function invTerminarConteo() {
+  const faltan = invTodos.filter(p => p.activo !== false && !p.es_servicio && !p.contado_at);
+  if(!faltan.length) return;
+  if(!confirm('¿Archivar los '+faltan.length+' productos que no se contaron?\nNo se borran: quedan en "Archivados" y se pueden reactivar.')) return;
+  const r = await fetch(SUPA_URL+'/rest/v1/inventario?activo=is.true&es_servicio=is.false&contado_at=is.null', {method:'PATCH', headers:Object.assign(_invHJ(),{'Prefer':'return=minimal'}), body:JSON.stringify({activo:false})}).catch(()=>null);
+  if(!r || !r.ok) { showToast('❌ No se pudo archivar'); return; }
+  faltan.forEach(p => p.activo = false);
+  inventarioCache = invTodos.filter(x => x.activo !== false);
+  showToast('🗄 '+faltan.length+' productos archivados');
+  _invRefrescar();
+}
+
+// ---------- Cámara del celular como lector ----------
+function invCargarScript(src, global) {
+  if(window[global]) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('no hay conexión para cargar el lector')); document.head.appendChild(s); });
+}
+async function invEscanear(alLeer) {
+  window._invScanCb = alLeer;
+  let h = _invCab('Escanear código', 'invCerrarScanner()');
+  h += '<div id="iv-cam" class="iv-cam"><div class="ad-vacio">Abriendo la cámara…</div></div>';
+  h += '<div class="iv-nota">Apunta al código de barras y acércalo hasta que se vea nítido. Si no lo lee, escribe el número:</div>';
+  h += '<div class="iv-fila"><input id="iv-cam-man" class="iv-in" inputmode="numeric" placeholder="Número del código" onkeydown="if(event.key===\'Enter\')invCodigoLeido(this.value)"><button class="ad-btn2" onclick="invCodigoLeido(document.getElementById(\'iv-cam-man\').value)">Usar</button></div>';
+  invModal(h, 'iv-scan', 'iv-scan-ov');
+  try {
+    await invCargarScript('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js', 'Html5Qrcode');
+    const F = window.Html5QrcodeSupportedFormats;
+    document.getElementById('iv-cam').innerHTML = '';
+    _invScanner = new Html5Qrcode('iv-cam', {verbose:false, experimentalFeatures:{useBarCodeDetectorIfSupported:true},
+      formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.QR_CODE]});
+    await _invScanner.start({facingMode:'environment'}, {fps:12, qrbox:(w,h)=>({width:Math.floor(Math.min(w*0.9,340)), height:Math.floor(Math.min(h*0.5,150))})},
+      txt => invCodigoLeido(txt), () => {});
+  } catch(e) {
+    const c = document.getElementById('iv-cam');
+    if(c) c.innerHTML = '<div class="ad-vacio">No se pudo abrir la cámara ('+_escA(e && e.message || e)+'). Revisa que el navegador tenga permiso para usar la cámara, o escribe el código abajo.</div>';
+  }
+}
+async function invCodigoLeido(txt) {
+  txt = String(txt||'').trim(); if(!txt) return;
+  const cb = window._invScanCb; window._invScanCb = null;
+  await invCerrarScanner();
+  if(navigator.vibrate) navigator.vibrate(60);
+  if(cb) cb(txt);
+}
+async function invCerrarScanner() {
+  const s = _invScanner; _invScanner = null;
+  try { if(s) { await s.stop(); s.clear(); } } catch(e) {}
+  document.getElementById('iv-scan-ov')?.remove();
+}
+
+// ---------- Etiquetas con código de barras ----------
+function invEtiquetasLista() {
+  const vista = invFiltrados().filter(p => !p.es_servicio && p.codigo_barras);
+  const hoy = _hoyCO();
+  const deHoy = invTodos.filter(p => p.activo !== false && !p.es_servicio && p.codigo_barras && p.contado_at && new Date(new Date(p.contado_at).getTime()-5*3600e3).toISOString().slice(0,10) === hoy);
+  let h = _invCab('🏷 Imprimir etiquetas');
+  h += '<div class="iv-nota" style="margin-top:0">¿De cuáles productos?</div>';
+  h += '<button class="ad-btn2 iv-ancho" '+(deHoy.length?'':'disabled ')+'onclick="invEtiquetas(['+deHoy.map(p=>'\''+p.id+'\'').join(',')+'])">Los que se contaron hoy ('+deHoy.length+')</button>';
+  h += '<button class="ad-btn2 iv-ancho" '+(vista.length?'':'disabled ')+'onclick="invEtiquetas(['+vista.map(p=>'\''+p.id+'\'').join(',')+'])">Los que estoy viendo en la lista ('+vista.length+')</button>';
+  h += '<div class="iv-nota">Para un solo producto, ábrelo y toca "🏷 Etiqueta".</div>';
+  invModal(h, '', 'iv-et-ov');
+}
+function invEtiquetas(ids) {
+  const l = ids.map(_invProd).filter(p => p && p.codigo_barras);
+  if(!l.length) { showToast('⚠ Ese producto no tiene código de barras'); return; }
+  window._invEtIds = l.map(p => p.id);
+  const formato = localStorage.getItem('rte_inv_etq') || 'termica';
+  let h = _invCab('🏷 Etiquetas ('+l.length+' '+(l.length===1?'producto':'productos')+')');
+  h += '<div class="iv-form"><label class="iv-full">Tamaño<select id="ivt-formato" class="iv-in">'
+     + '<option value="termica"'+(formato==='termica'?' selected':'')+'>Impresora de etiquetas 40 × 25 mm</option>'
+     + '<option value="termica50"'+(formato==='termica50'?' selected':'')+'>Impresora de etiquetas 50 × 30 mm</option>'
+     + '<option value="carta"'+(formato==='carta'?' selected':'')+'>Hoja carta de etiquetas (30 por hoja)</option></select></label>';
+  h += '<label>Copias<select id="ivt-copias" class="iv-in"><option value="1">1 de cada uno</option><option value="stock">Una por cada unidad en stock</option></select></label>';
+  h += '<label class="iv-check" style="align-self:end"><input type="checkbox" id="ivt-precio" checked> Mostrar el precio</label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" onclick="invImprimirEtiquetas()">Imprimir</button></div>';
+  document.getElementById('iv-et-ov')?.remove();
+  invModal(h, '', 'iv-et-ov');
+}
+async function invImprimirEtiquetas() {
+  const formato = document.getElementById('ivt-formato').value, copias = document.getElementById('ivt-copias').value, conPrecio = document.getElementById('ivt-precio').checked;
+  localStorage.setItem('rte_inv_etq', formato);
+  const et = [];
+  (window._invEtIds||[]).map(_invProd).filter(Boolean).forEach(p => { const n = copias === 'stock' ? Math.max(1, Math.min(200, Number(p.stock||0))) : 1; for(let i=0;i<n;i++) et.push(p); });
+  if(!et.length) return;
+  // La ventana se abre antes de esperar, para que el navegador no la bloquee
+  const w = window.open('', '_blank', 'width=500,height=600');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana de impresión'); return; }
+  w.document.write('<p style="font-family:Arial">Preparando etiquetas…</p>');
+  try { await invCargarScript('https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js', 'JsBarcode'); }
+  catch(e) { w.close(); showToast('❌ Sin internet para crear los códigos de barras'); return; }
+  const svgs = {};
+  et.forEach(p => {
+    if(svgs[p.codigo_barras]) return;
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    try {
+      JsBarcode(el, p.codigo_barras, {format:'CODE128', displayValue:true, fontSize:13, textMargin:0, margin:0, height:38, width:1.6});
+      el.setAttribute('viewBox', '0 0 '+parseFloat(el.getAttribute('width'))+' '+parseFloat(el.getAttribute('height')));
+      el.removeAttribute('width'); el.removeAttribute('height'); el.removeAttribute('style');
+      el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svgs[p.codigo_barras] = el.outerHTML;
+    } catch(e) { svgs[p.codigo_barras] = '<div>'+_escA(p.codigo_barras)+'</div>'; }
+  });
+  const dim = {termica:['40mm','25mm'], termica50:['50mm','30mm']}[formato];
+  const css = formato === 'carta'
+    ? '@page{size:letter;margin:12.7mm 4.8mm}body{margin:0}.hoja{display:grid;grid-template-columns:repeat(3,66.7mm);grid-auto-rows:25.4mm;column-gap:3.2mm}.et{width:66.7mm;height:25.4mm;padding:1.5mm 3mm}'
+    : '@page{size:'+dim[0]+' '+dim[1]+';margin:0}body{margin:0}.et{width:'+dim[0]+';height:'+dim[1]+';padding:1mm 1.5mm;page-break-after:always;break-after:page}';
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>'+css
+    + '*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#000}.et{display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}'
+    + '.n{font-size:7pt;font-weight:bold;line-height:1.1;max-height:2.25em;overflow:hidden;text-align:center;width:100%}svg{display:block;width:100%;flex:1;min-height:0}.p{font-size:9pt;font-weight:bold;line-height:1}'
+    + '</style></head><body><div class="hoja">'
+    + et.map(p => '<div class="et"><div class="n">'+_escA(p.nombre)+'</div>'+svgs[p.codigo_barras]+(conPrecio?'<div class="p">'+_pesos(p.precio_venta)+'</div>':'')+'</div>').join('')
+    + '</div></body></html>';
+  w.document.open(); w.document.write(html); w.document.close();
+  document.getElementById('iv-et-ov')?.remove();
+  setTimeout(() => { try { w.focus(); w.print(); } catch(e) {} }, 300);
+}
+
+// ---------- Lector de códigos USB (pistola) ----------
 let barcodeBuffer = '';
 let barcodeTimer = null;
-
 document.addEventListener('keydown', function(e) {
-  // Only activate when barcode input is focused or in caja/inventario screen
   const activeScreen = document.querySelector('.screen.active');
-  if(!activeScreen || !activeScreen.id.includes('caja')) return;
-
+  if(!activeScreen) return;
+  const enCaja = activeScreen.id.includes('caja'), enInv = activeScreen.id === 'screen-inventario';
+  if(!enCaja && !enInv) return;
+  // En inventario, si se está escribiendo en un campo, ese campo se encarga
+  if(enInv && (document.querySelector('.iv-modal') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))) { barcodeBuffer = ''; return; }
   if(e.key === 'Enter' && barcodeBuffer.length > 3) {
-    procesarCodigoBarras(barcodeBuffer);
-    barcodeBuffer = '';
-    clearTimeout(barcodeTimer);
+    const c = barcodeBuffer; barcodeBuffer = ''; clearTimeout(barcodeTimer);
+    if(enInv) invCodigoEscaneado(c); else procesarCodigoBarras(c);
     return;
   }
   if(e.key.length === 1) {
@@ -6499,142 +6983,17 @@ document.addEventListener('keydown', function(e) {
     barcodeTimer = setTimeout(() => { barcodeBuffer = ''; }, 100);
   }
 });
-
 async function procesarCodigoBarras(codigo) {
-  // Search in inventory
-  const prod = inventarioCache.find(p => p.codigo_barras === codigo);
-  if(prod) {
-    if(cajaTabActiva === 'venta') {
-      agregarAlCarrito({...prod, tipo:'repuesto'});
-      showToast('✓ ' + prod.nombre + ' agregado');
-    } else if(cajaTabActiva === 'inventario') {
-      mostrarProductoBarcode(prod);
-    }
-    return;
+  if(cajaTabActiva !== 'venta') return;
+  let prod = inventarioCache.find(p => p.codigo_barras === codigo);
+  if(!prod) {
+    const r = await fetch(SUPA_URL+'/rest/v1/inventario?codigo_barras=eq.'+encodeURIComponent(codigo), {headers:_invH()}).catch(()=>null);
+    const rows = r && r.ok ? await r.json() : [];
+    prod = rows.find(x => x.activo !== false);
+    if(prod) inventarioCache.push(prod);
   }
-  // Search in DB if not in cache
-  const resp = await fetch(SUPA_URL+'/rest/v1/inventario?codigo_barras=eq.'+encodeURIComponent(codigo), {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const rows = await resp.json();
-  if(rows.length) {
-    inventarioCache.push(...rows.filter(r=>!inventarioCache.find(c=>c.id===r.id)));
-    if(cajaTabActiva === 'venta') {
-      agregarAlCarrito({...rows[0], tipo:'repuesto'});
-      showToast('✓ ' + rows[0].nombre + ' agregado');
-    } else {
-      mostrarProductoBarcode(rows[0]);
-    }
-  } else {
-    showToast('Codigo ' + codigo + ' no encontrado');
-  }
-}
-
-function mostrarProductoBarcode(p) {
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.35);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;';
-  overlay.innerHTML = `
-  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:360px;padding:24px;">
-    <div style="font-size:11px;font-family:var(--mono);color:var(--green);margin-bottom:4px;">${p.codigo_barras||''}</div>
-    <div style="font-size:17px;font-weight:700;margin-bottom:8px;">${p.nombre}</div>
-    <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
-      <div><div style="font-size:11px;color:var(--text3);">Stock actual</div><div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${p.stock<=2?'var(--red)':p.stock<=5?'var(--amber)':'var(--text)'};">${p.stock}</div></div>
-      <div style="text-align:right;"><div style="font-size:11px;color:var(--text3);">Precio venta</div><div style="font-family:Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;color:var(--green);">$${Number(p.precio_venta||0).toLocaleString('es-CO')}</div></div>
-    </div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Ajustar stock:</div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;">
-      <button onclick="ajusteRapidoStock('${p.id}',${p.stock},-1,this)" style="flex:1;background:var(--red-dim);color:var(--red);border:1px solid rgba(255,23,68,.2);border-radius:8px;padding:10px;font-size:16px;font-weight:700;cursor:pointer;">− Salida</button>
-      <button onclick="ajusteRapidoStock('${p.id}',${p.stock},1,this)" style="flex:1;background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,.2);border-radius:8px;padding:10px;font-size:16px;font-weight:700;cursor:pointer;">+ Entrada</button>
-    </div>
-    <div style="display:flex;gap:8px;">
-      <input type="number" id="bc-cantidad" placeholder="Cant." min="1" value="1" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:14px;padding:8px 12px;outline:none;">
-      <button onclick="this.closest('div[style*=fixed]').remove()" style="flex:1;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;font-family:var(--sans);">Cerrar</button>
-    </div>
-  </div>`;
-  document.body.appendChild(overlay);
-}
-
-async function ajusteRapidoStock(id, stockActual, delta, btn) {
-  const cantInput = btn.closest('div').nextElementSibling.querySelector('#bc-cantidad');
-  const cant = parseInt(cantInput?.value||1) * delta;
-  const nuevoStock = Math.max(0, stockActual + cant);
-  await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {
-    method:'PATCH',
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-    body: JSON.stringify({stock: nuevoStock})
-  });
-  // Update cache
-  const cached = inventarioCache.find(p=>p.id===id);
-  if(cached) cached.stock = nuevoStock;
-  showToast(delta>0 ? '✓ Entrada registrada — stock: '+nuevoStock : '✓ Salida registrada — stock: '+nuevoStock);
-  btn.closest('div[style*=fixed]').remove();
-  if(cajaTabActiva === 'inventario') renderInventario(document.getElementById('caja-contenido'));
-}
-
-let invCache = [];
-function filtrarInventario(q) {
-  // Filter inventory list in real time
-  const rows = document.querySelectorAll('#inv-lista > div[style*="border"]');
-  if(!q) { rows.forEach(r=>r.style.display=''); return; }
-  rows.forEach(r => {
-    const text = r.textContent.toLowerCase();
-    r.style.display = text.includes(q.toLowerCase()) ? '' : 'none';
-  });
-}
-
-// Add codigo_barras column to inventario form
-const _origAbrirForm = abrirFormInventario;
-function abrirFormInventario(producto) {
-  const overlay = document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(30,27,75,0.35);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-end;justify-content:center;';
-  overlay.innerHTML=`
-  <div style="background:var(--bg2);border-top:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px 32px;max-height:85vh;overflow-y:auto;">
-    <div style="width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto 18px;"></div>
-    <div style="font-size:16px;font-weight:600;margin-bottom:16px;">${producto?'Editar producto':'Nuevo producto'}</div>
-    <div class="field"><label>Nombre / Repuesto o Servicio</label><input type="text" id="inv-nombre" value="${producto?.nombre||''}" placeholder="Ej: Bateria 48V 10Ah"></div>
-    <div class="field"><label>Codigo de barras</label>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="inv-barcode-field" value="${producto?.codigo_barras||''}" placeholder="Escanea o escribe el codigo" style="flex:1;">
-      </div>
-    </div>
-    <div class="field"><label>Descripcion</label><input type="text" id="inv-desc" value="${producto?.descripcion||''}" placeholder="Descripcion opcional"></div>
-    <div class="row2">
-      <div class="field"><label>Precio costo $</label><input type="number" id="inv-costo" value="${producto?.precio_costo||''}" placeholder="0"></div>
-      <div class="field"><label>Precio venta $</label><input type="number" id="inv-venta" value="${producto?.precio_venta||''}" placeholder="0"></div>
-    </div>
-    <div class="field"><label>Stock</label><input type="number" id="inv-stock" value="${producto?.stock||0}" placeholder="0"></div>
-    <div class="field"><label>Departamento / Categoria</label><input type="text" id="inv-cat" value="${producto?.categoria||''}" placeholder="Ej: Baterias, Llantas..."></div>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="guardarInventarioNuevo('${producto?.id||''}',this.closest('div[style*=fixed]'))">Guardar</button>
-      <button class="btn btn-ghost" onclick="this.closest('div[style*=fixed]').remove()">Cancelar</button>
-    </div>
-  </div>`;
-  document.body.appendChild(overlay);
-}
-
-async function guardarInventarioNuevo(id, overlay) {
-  const data = {
-    nombre: document.getElementById('inv-nombre').value.trim(),
-    codigo_barras: document.getElementById('inv-barcode-field').value.trim()||null,
-    descripcion: document.getElementById('inv-desc').value.trim(),
-    precio_costo: Number(document.getElementById('inv-costo').value)||0,
-    precio_venta: Number(document.getElementById('inv-venta').value)||0,
-    stock: Number(document.getElementById('inv-stock').value)||0,
-    categoria: document.getElementById('inv-cat').value.trim()
-  };
-  if(!data.nombre) { showToast('Escribe el nombre del producto'); return; }
-  if(id) {
-    await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {
-      method:'PATCH', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify(data)
-    });
-  } else {
-    await fetch(SUPA_URL+'/rest/v1/inventario', {
-      method:'POST', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify(data)
-    });
-  }
-  overlay.remove();
-  showToast('Producto guardado');
-  renderInventario(document.getElementById('caja-contenido'));
+  if(prod) { agregarAlCarrito({...prod, tipo:'repuesto'}); showToast('✓ ' + prod.nombre + ' agregado'); }
+  else showToast('Código ' + codigo + ' no encontrado');
 }
 
 
@@ -7683,10 +8042,6 @@ function imprimirRecibosAbono(i) {
 
 
 
-function renderScreenInventario() {
-  const el = document.getElementById('inventario-contenido');
-  if(el) renderInventario(el);
-}
 
 
 // ===== TECNICO DASHBOARD =====
