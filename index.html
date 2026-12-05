@@ -1803,7 +1803,7 @@ function enviarWADesdeStore() {
   if(store && store.getAttribute('data-msg') && store.getAttribute('data-tel')) {
     const msg = store.getAttribute('data-msg');
     const tel = store.getAttribute('data-tel');
-    window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
+    window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg), '_blank');
     return;
   }
   // Construir mensaje directamente
@@ -1818,7 +1818,7 @@ function enviarWADesdeStore() {
   const msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv);
   tel = tel.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel = '57'+tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg), '_blank');
 }
 
 function enviarWA(tipo, orden) {
@@ -1839,7 +1839,7 @@ function enviarWA(tipo, orden) {
     msg = msgOrdenLista(orden.nombre, taller, orden.id);
     tel=orden.tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
   }
-  window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 // ===== TÉCNICO =====
@@ -2428,14 +2428,14 @@ function reenviarWARecepcion(ordenId) {
   const msg = msgOrdenRegistrada(nombre, taller, ordenId, [o.marca, o.referencia, o.color_vehiculo].filter(Boolean).join(' · '), o.servicio);
   let t = String(o.tel || '').replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
-  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
 }
 function reenviarWAListo(ordenId, nombre, tel) {
   const taller = cfg.nombre || 'ReparaTuEco';
   const msg = msgOrdenLista(nombre, taller, ordenId);
   let t = tel.replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
-  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
 }
 
 // ===== ELIMINAR ORDEN =====
@@ -2948,7 +2948,7 @@ Revisamos tu vehículo eléctrico (Orden: *${ordenId}*) y encontramos que necesi
 Esperamos tu respuesta. 🚲⚡`;
   let tel = (a.tel_cliente || o.tel).replace(/\D/g, '');
   if(!tel.startsWith('57')) tel = '57' + tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg), '_blank');
   showToast('WA enviado al cliente');
   abrirModalTecnico(ordenId);
 }
@@ -3170,7 +3170,7 @@ Durante la revisión de tu vehículo encontramos lo siguiente:
 Responde *SÍ* para autorizar o *NO* para rechazar.
 
 *${taller}* 🚲⚡`;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
   showToast('✓ Autorización guardada y mensaje enviado');
 }
 
@@ -3200,7 +3200,7 @@ Recordatorio sobre la revisión de tu vehículo:
 Estado: ${a.estado==='autorizado'?'✅ Autorizado':a.estado==='rechazado'?'❌ Rechazado':'⏳ Pendiente de respuesta'}
 
 *${taller}* 🚲⚡`;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
 }
 
 
@@ -3389,7 +3389,7 @@ Durante la revision de tu vehículo encontramos que necesita:
 Responde *SI* para autorizar o *NO* para rechazar.
 
 *${taller}* 🚲⚡`;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
   showToast('Aprobado y mensaje enviado');
   actualizarBadgePanel();
   abrirModalTecnico(ordenId);
@@ -4103,7 +4103,7 @@ Revisamos tu vehículo (Orden: *${ordenId}*) y necesita:
 *${taller}* 🚲⚡`;
   let tel = telCliente.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel='57'+tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
   showToast('Aprobado y WA enviado');
   renderPanel();
 }
@@ -4148,7 +4148,7 @@ Revisamos tu vehículo eléctrico (Orden: *${ordenId}*) y encontramos que necesi
 Esperamos tu respuesta. 🚲⚡`;
   let tel = (a.tel_cliente || o.tel).replace(/\D/g, '');
   if(!tel.startsWith('57')) tel = '57' + tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg), '_blank');
   showToast('WA enviado al cliente');
   abrirModalTecnico(ordenId);
 }
@@ -4159,7 +4159,7 @@ async function adminAvisarListoCliente(ordenId, nombreCliente, telCliente) {
   const msg = msgOrdenLista(nombreCliente, taller, ordenId);
   let tel = telCliente.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel='57'+tel;
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
   // Quitar flag de aviso pendiente
   await fetch(SUPA_URL+'/rest/v1/ordenes?id=eq.'+ordenId, {
     method:'PATCH',
