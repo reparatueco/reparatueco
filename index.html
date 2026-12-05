@@ -2076,11 +2076,14 @@ function renderOrdenCards(data, fn, conFoto) {
     const tiempo = mins < 60 ? mins + 'm' : mins < 1440 ? Math.floor(mins/60) + 'h' : Math.floor(mins/1440) + 'd';
     html += '<div onclick="(function(){try{window[\''+fn+'\']( \''+o.id+'\');}catch(e){console.error(e);}})();"';
     html += ' style="background:' + c.bg + ';border:2px solid ' + c.border + ';border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer;">';
+    // Foto grande arriba: la primera foto de ingreso (la que tomó quien recibió la orden).
+    // Se ordenan por la hora guardada en el nombre del archivo (ingreso_<hora>_<n>.jpg).
+    const horaFoto = u => { const m = String(u).match(/_(\d{12,14})_(\d+)\./); return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity; };
+    const ingresoO = conFoto ? (o.fotos_ingreso||[]).filter(Boolean).map((u,k)=>[u,k]).sort((a,b)=> (horaFoto(a[0]) - horaFoto(b[0])) || (a[1]-b[1])).map(x=>x[0]) : [];
+    const fotoO = ingresoO[0] || (conFoto ? ((o.fotos_proceso||[]).filter(Boolean)[0] || null) : null);
+    if(fotoO) html += '<div style="margin:-16px -16px 12px;height:190px;border-radius:14px 14px 0 0;overflow:hidden;background:#0f172a;"><img src="' + fotoO + '" loading="lazy" alt="Foto de ingreso" style="width:100%;height:100%;object-fit:cover;display:block;"></div>';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">';
-    const fotosO = conFoto ? [...(o.fotos_ingreso||[]), ...(o.fotos_proceso||[])].filter(Boolean) : [];
-    const fotoO = fotosO.length ? fotosO[0] : null; // primera foto que tomó quien recibió la orden
-    if(fotoO) html += '<div style="position:relative;width:84px;height:84px;flex-shrink:0;"><img src="' + fotoO + '" loading="lazy" alt="" style="width:84px;height:84px;border-radius:12px;object-fit:cover;border:2px solid ' + c.border + ';display:block;"><span style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0f172a;border:1.5px solid ' + c.border + ';display:flex;align-items:center;justify-content:center;">' + (iconoTec(o.estado,13) || c.emoji) + '</span></div>';
-    else html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + (conFoto && ICONOS_TEC[o.estado] ? iconoTec(o.estado,22) : c.emoji) + '</div>';
+    html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + (conFoto && ICONOS_TEC[o.estado] ? iconoTec(o.estado,22) : c.emoji) + '</div>';
     html += '<div style="flex:1;min-width:0;">';
     html += '<div style="font-family:var(--mono);font-size:11px;color:' + c.color + ';">' + o.id + '</div>';
     html += '<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + o.nombre + '</div>';
