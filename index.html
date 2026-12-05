@@ -1958,6 +1958,7 @@ async function abrirModalTecnico(id) {
   document.getElementById('modal-overlay').classList.add('open');
   const { data: o } = await db.from('ordenes').select('*').eq('id',id).single();
   if(!o){ document.getElementById('modal-body').innerHTML='<p>Error al cargar</p>'; return; }
+  window._ordenAbierta = o; // para reenviar el WhatsApp sin volver a consultar
   const esAdmin = usuarioActual && usuarioActual.rol === 'admin';
   const puedeAbonar = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion') && o.estado !== 'entregada';
 
@@ -2227,12 +2228,14 @@ async function abrirModalTecnico(id) {
   html += '<button class="btn btn-primary" onclick="guardarYCerrar(\''+id+'\')">';
   html += '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar cambios</button>';
 
-  if(esAdmin) {
-    // WhatsApp buttons
+  if(esAdmin || (usuarioActual && usuarioActual.rol === 'recepcion')) {
+    // Botones para volver a enviar el WhatsApp al cliente (admin y recepción)
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
-    html += '<button onclick="reenviarWARecepcion(\''+id+'\',\''+o.nombre.replace(/'/g,"\\'")+'\',\''+o.tel+'\',\''+o.servicio+'\',\''+o.marca+'\')" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#f0fdf4;border:1.5px solid rgba(37,211,102,0.4);border-radius:10px;padding:10px 8px;font-family:var(--sans);font-size:12px;font-weight:600;color:#15803d;cursor:pointer;">📱 WA Recepción</button>';
-    html += '<button onclick="reenviarWAListo(\''+id+'\',\''+o.nombre.replace(/'/g,"\\'")+'\',\''+o.tel+'\')" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#f0fdf4;border:1.5px solid rgba(37,211,102,0.4);border-radius:10px;padding:10px 8px;font-family:var(--sans);font-size:12px;font-weight:600;color:#15803d;cursor:pointer;">📱 WA Lista/Terminada</button>';
+    html += '<button onclick="reenviarWARecepcion(\''+id+'\')" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#f0fdf4;border:1.5px solid rgba(37,211,102,0.4);border-radius:10px;padding:10px 8px;font-family:var(--sans);font-size:12px;font-weight:600;color:#15803d;cursor:pointer;">📱 Reenviar registro</button>';
+    html += '<button onclick="reenviarWAListo(\''+id+'\',\''+o.nombre.replace(/'/g,"\\'")+'\',\''+o.tel+'\')" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#f0fdf4;border:1.5px solid rgba(37,211,102,0.4);border-radius:10px;padding:10px 8px;font-family:var(--sans);font-size:12px;font-weight:600;color:#15803d;cursor:pointer;">✅ Avisar que está listo</button>';
     html += '</div>';
+  }
+  if(esAdmin) {
 
     // Cambiar estado
     html += '<div style="background:#f8fafc;border:1.5px solid rgba(99,102,241,0.15);border-radius:10px;padding:10px 12px;">';
@@ -2416,10 +2419,14 @@ async function guardarEdicionExtra(ordenId, idx, overlay) {
 }
 
 // ===== REENVIAR WHATSAPP =====
-function reenviarWARecepcion(ordenId, nombre, tel, servicio, marca) {
+function reenviarWARecepcion(ordenId) {
+  // Vuelve a armar el mensaje de "orden registrada" con los datos guardados de la orden abierta
+  const o = window._ordenAbierta;
+  if(!o || o.id !== ordenId) { showToast('Abre la orden de nuevo e intenta otra vez'); return; }
   const taller = cfg.nombre || 'ReparaTuEco';
-  const msg = msgOrdenRegistrada(nombre, taller, ordenId, marca || '', servicio);
-  let t = tel.replace(/\D/g,'');
+  const nombre = String(o.nombre || '').split(' ')[0];
+  const msg = msgOrdenRegistrada(nombre, taller, ordenId, [o.marca, o.referencia, o.color_vehiculo].filter(Boolean).join(' · '), o.servicio);
+  let t = String(o.tel || '').replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
 }
