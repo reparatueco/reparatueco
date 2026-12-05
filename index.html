@@ -602,6 +602,28 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .sr-item{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important}.sr-item span{flex:1}.sr-item b{font-family:var(--mono);color:#4ade80!important}
 .sr-total{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;color:#94a3b8!important}.sr-total b{font-family:var(--mono);font-size:22px;color:#4ade80!important}.sr-total small{font-size:11px}
 .vt-recibo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:-6px 0 16px;cursor:pointer}.vt-recibo input{width:18px;height:18px}
+/* ===== Cotizaciones ===== */
+.ct-num{width:64px;flex-shrink:0;font-family:var(--mono);font-size:13px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ct-num small{display:block;font-family:var(--sans);font-size:10.5px;font-weight:600;color:#94a3b8!important}
+.ct-est{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;vertical-align:middle}
+.ct-pendiente{color:#fbbf24!important;background:rgba(251,191,36,.12)!important}.ct-aceptada{color:#4ade80!important;background:rgba(74,222,128,.12)!important}.ct-rechazada{color:#f87171!important;background:rgba(248,113,113,.12)!important}
+.iv-cab .ct-est{font-size:11px;margin-left:6px}
+.ct-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#67e8f9!important;margin:12px 0 2px}
+.ct-it{display:grid;grid-template-columns:1fr auto 120px 90px 24px;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ct-it-n{min-width:0}.ct-it-n b{display:block;font-size:13px;color:#e2e8f0!important}.ct-it-n small{font-size:10.5px;color:#94a3b8!important}.ct-it-n .iv-in{padding:8px 10px;font-size:13px}
+.ct-cant{display:flex;align-items:center;gap:4px}.ct-cant button{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#111a2e!important;color:#e2e8f0!important;font-size:15px;font-weight:700;cursor:pointer}
+.ct-cant span{min-width:20px;text-align:center;font-family:var(--mono);font-weight:800;color:#e2e8f0!important}
+.ct-pr{position:relative}.ct-pr span{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;color:#94a3b8!important}.ct-pr .iv-in{padding:8px 8px 8px 20px;font-family:var(--mono);text-align:right;font-size:13px}
+.ct-sub{text-align:right;font-family:var(--mono);font-size:13px;color:#4ade80!important;white-space:nowrap}
+.ct-mano{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ct-mano .ad-btn2{font-size:12.5px;padding:8px 12px}
+.ct-cli{background:#0b1222!important;border-radius:12px;padding:12px;margin-bottom:10px}.ct-cli b{display:block;font-size:16px;color:#e2e8f0!important}
+.ct-cli span{display:inline-block;font-size:12.5px;color:#94a3b8!important;margin-right:12px;margin-top:3px}.ct-cli p{font-size:13px;color:#cbd5e1!important;margin:8px 0 0}
+.ct-k{font-size:10px;color:#67e8f9!important}
+.ct-meta{font-size:12px;color:#94a3b8!important;margin:10px 0 4px;line-height:1.5}
+.ct-acc .ad-btn2{flex:1;min-width:120px;text-align:center}
+.ct-decide{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.ct-decide-t{font-size:13px;font-weight:800;color:#e2e8f0!important}
+.ct-decide .iv-pie{margin-top:8px}.ct-decide .ad-btn2{flex:1;text-align:center}.ct-no{border-color:rgba(248,113,113,.45)!important;color:#f87171!important}
+.ct-aviso{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b1222!important;border:1px solid rgba(103,232,249,.45);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#e2e8f0!important}.ct-aviso b{color:#67e8f9!important}
+@media(max-width:760px){.ct-it{grid-template-columns:auto 1fr auto;grid-template-areas:"n n x" "c p s"}.ct-it-n{grid-area:n}.ct-cant{grid-area:c}.ct-pr{grid-area:p}.ct-sub{grid-area:s}.ct-it>.ad-x{grid-area:x}}
 /* ===== Inventario ===== */
 .iv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .iv-stat{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer}
@@ -810,6 +832,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <button class="sidebar-nav-item" id="nav-panel" onclick="goScreen('panel',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Órdenes
       </button>
+      <button class="sidebar-nav-item" id="nav-cotizaciones" onclick="goScreen('cotizaciones',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M14.5 12.2c-.4-.7-1.3-1-2.5-1-1.4 0-2.3.6-2.3 1.5 0 2.2 4.8 1.2 4.8 3.4 0 .9-1 1.6-2.5 1.6-1.2 0-2.1-.4-2.6-1.1"/></svg>Cotizaciones
+      </button>
       <button class="sidebar-nav-item" id="nav-tecnico-sb" onclick="goScreen('tecnico',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Trabajo técnicos
       </button>
@@ -880,6 +905,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <button class="top-tab" id="ttab-recepcion" onclick="goScreen('recepcion',this)">Nueva</button>
       <button class="top-tab" id="ttab-tecnico" onclick="goScreen('tecnico',this)">Técnico</button>
       <button class="top-tab" id="ttab-panel" onclick="goScreen('panel',this)">Panel <span id="panel-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;margin-left:3px;font-family:var(--mono);"></span></button>
+      <button class="top-tab" id="ttab-cotizaciones" onclick="goScreen('cotizaciones',this)">Cotizaciones</button>
       <button class="top-tab" id="ttab-inventario" onclick="goScreen('inventario',this)">Inventario</button>
       <button class="top-tab" id="ttab-caja" onclick="goScreen('caja',this)">Caja & Venta</button>
       <button class="top-tab" id="ttab-historial" onclick="goScreen('historial',this)">Historial</button>
@@ -1263,6 +1289,15 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
         </button>
       </div>
       <div id="inventario-contenido"></div>
+    </div>
+
+    <!-- COTIZACIONES -->
+    <div id="screen-cotizaciones" class="screen">
+      <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <button onclick="goScreen('home',document.getElementById('nav-home'))" class="ad-volver">‹ Inicio</button>
+        <div class="section-title" style="margin:0;">Cotizaciones</div>
+      </div>
+      <div id="cotizaciones-contenido"></div>
     </div>
 
     <!-- HISTORIAL -->
@@ -1854,6 +1889,7 @@ function goScreen(name, el) {
   if(name==='tecnico'){renderTecnicoDashboard();}
   if(name==='admin'){ renderAdmin(); }
   if(name==='inventario'){ renderScreenInventario(); }
+  if(name==='cotizaciones'){ renderCotizaciones(); }
   abrirGrupoDe(el);
   if(name==='config'){
     const sc = document.getElementById('screen-config');
@@ -2198,6 +2234,8 @@ async function guardarOrden() {
     repuestos: [],
     diagnostico: ''
   };
+  const cotOrigen = _cotizParaOrden; // si la orden viene de una cotización, hereda precios y repuestos
+  if(cotOrigen) Object.assign(orden, cotDatosOrden(cotOrigen));
   try {
     let { error } = await db.from('ordenes').insert(orden);
     // Si el número ya existe (otra persona guardó una orden al mismo tiempo), tomar el siguiente y reintentar
@@ -2211,6 +2249,7 @@ async function guardarOrden() {
     if(error){ showToast('❌ '+error.message); btn.textContent='Guardar orden'; btn.disabled=false; prog.style.display='none'; return; }
     // Registrar cliente — silencioso, nunca bloquea el guardado
     try { await registrarCliente({nombre, apellido, tel, documento}); } catch(e) { console.warn('Cliente:', e.message); }
+    if(cotOrigen) { await cotMarcarOrden(cotOrigen, ordenNum); _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
     actualizarBadge();
     prog.style.display='none';
     setStep(3);
@@ -2514,6 +2553,7 @@ function mostrarBadgeServicio(val) {
 }
 
 function resetRecepcion() {
+  if(typeof _cotizParaOrden !== 'undefined') { _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
   ['r-nombre','r-apellido','r-tel','r-documento','r-marca','r-referencia','r-color','r-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const badgeCli = document.getElementById('r-cliente-encontrado'); if(badgeCli) badgeCli.style.display='none';
   document.getElementById('r-tecnico').value='';
@@ -5406,6 +5446,366 @@ async function adminAprobarListo(ordenId, nombreCliente, telCliente, btn) {
   showToast('✅ Aprobada — envía el WhatsApp al cliente');
 }
 
+
+// ===== COTIZACIONES =====
+// Tabla cotizaciones (supabase/06_cotizaciones.sql). Número visible C-0001 = id.
+// items: [{nombre, tipo:'repuesto'|'servicio', producto_id, cantidad, precio_unitario}]
+const COT_VIGENCIA = 8;
+const COT_ESTADOS = {pendiente:'Pendiente', aceptada:'Aceptada', rechazada:'No aceptó'};
+let cotTodas = [], cotVista = {q:'', estado:'pendiente'}, _cotItems = [], _cotEditId = null, _cotGuardando = false, _cotizParaOrden = null;
+const cotNum = id => 'C-' + String(id).padStart(4, '0');
+const _cotH = () => ({'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY});
+const _cotHJ = () => Object.assign(_cotH(), {'Content-Type':'application/json','Prefer':'return=representation'});
+const _cotFecha = (d, conAnio) => new Date(d).toLocaleDateString('es-CO', Object.assign({day:'numeric', month:'short', timeZone:'America/Bogota'}, conAnio ? {year:'numeric'} : {}));
+const _cotFechaLarga = d => new Date(d).toLocaleDateString('es-CO', {day:'numeric', month:'long', timeZone:'America/Bogota'});
+function cotVence(c) { return new Date(new Date(c.fecha).getTime() + Number(c.vigencia_dias || COT_VIGENCIA) * 864e5); }
+function cotDiasRestan(c) { return Math.ceil((cotVence(c).getTime() - Date.now()) / 864e5); }
+const cotVencida = c => c.estado === 'pendiente' && cotDiasRestan(c) < 0;
+const _cotBici = c => [c.marca, c.referencia].filter(Boolean).join(' ');
+const _cotTel = t => { t = String(t || '').replace(/\D/g, ''); return t && !t.startsWith('57') ? '57' + t : t; };
+const _cotSubtotal = i => Math.round(Number(i.precio_unitario) || 0) * Math.max(1, Math.round(Number(i.cantidad) || 1));
+const _cotTotal = items => items.reduce((t, i) => t + _cotSubtotal(i), 0);
+
+async function cotCargar() {
+  const r = await fetchTodo(SUPA_URL+'/rest/v1/cotizaciones?select=*&order=fecha.desc', {headers:_cotH()});
+  if(!r.ok) throw new Error(r.status === 404 ? 'Falta crear la tabla de cotizaciones en Supabase (archivo 06_cotizaciones.sql)' : 'No se pudieron leer las cotizaciones (revisa el internet)');
+  cotTodas = await r.json();
+  return cotTodas;
+}
+
+async function renderCotizaciones() {
+  const el = document.getElementById('cotizaciones-contenido'); if(!el) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando cotizaciones...</div>';
+  try { await cotCargar(); } catch(e) { el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return; }
+  if(!inventarioCache.length) invCargar().catch(() => {}); // para buscar repuestos y servicios al cotizar
+  let h = '<div id="ct-stats" class="iv-stats"></div>';
+  h += '<div class="iv-barra"><button class="ad-btn" onclick="cotAbrirEditor(null)">＋ Nueva cotización</button></div>';
+  h += '<div class="iv-buscar"><input type="text" id="ct-q" placeholder="Buscar por cliente, teléfono, bici o número…" autocomplete="off" value="'+_escA(cotVista.q)+'" oninput="cotVista.q=this.value;cotPintarLista()"></div>';
+  h += '<div class="iv-chips" id="ct-chips"></div><div id="ct-lista"></div>';
+  el.innerHTML = h;
+  cotPintarLista();
+}
+
+function cotPintarLista() {
+  const mes = _hoyCO().slice(0, 7);
+  const enMes = c => new Date(new Date(c.fecha).getTime() - 5*3600e3).toISOString().slice(0, 7) === mes;
+  const pend = cotTodas.filter(c => c.estado === 'pendiente');
+  const vencen = pend.filter(c => cotDiasRestan(c) <= 2);
+  const acepMes = cotTodas.filter(c => c.estado === 'aceptada' && enMes(c));
+  const st = document.getElementById('ct-stats');
+  if(st) st.innerHTML =
+    '<div class="iv-stat amb" onclick="cotFiltro(\'pendiente\')"><span>Pendientes</span><b>'+pend.length+'</b></div>'
+   +'<div class="iv-stat'+(vencen.length?' neg':'')+'" onclick="cotFiltro(\'pendiente\')"><span>Vencen o vencidas</span><b>'+vencen.length+'</b></div>'
+   +'<div class="iv-stat ok" onclick="cotFiltro(\'aceptada\')"><span>Aceptadas este mes</span><b>'+acepMes.length+'</b></div>'
+   +'<div class="iv-stat ok" onclick="cotFiltro(\'aceptada\')"><span>Valor aceptado mes</span><b style="font-size:17px">'+_pesos(_cotTotalLista(acepMes))+'</b></div>';
+  const ch = document.getElementById('ct-chips');
+  const chips = [['pendiente','Pendientes'],['aceptada','Aceptadas'],['rechazada','No aceptó'],['todas','Todas']];
+  if(ch) ch.innerHTML = chips.map(x => '<button class="iv-chip'+(cotVista.estado===x[0]?' on':'')+'" onclick="cotFiltro(\''+x[0]+'\')">'+x[1]+' <small>'+(x[0]==='todas'?cotTodas.length:cotTodas.filter(c=>c.estado===x[0]).length)+'</small></button>').join('');
+  const q = (cotVista.q || '').trim().toLowerCase().replace(/^c-0*/, '');
+  let l = cotTodas.filter(c => cotVista.estado === 'todas' || c.estado === cotVista.estado);
+  if(q) l = l.filter(c => String(c.id) === q || [c.cliente_nombre, c.cliente_tel, c.marca, c.referencia, c.descripcion].some(v => String(v||'').toLowerCase().includes(q)));
+  const el = document.getElementById('ct-lista'); if(!el) return;
+  if(!l.length) { el.innerHTML = '<div class="ad-vacio">'+(cotTodas.length ? 'No hay cotizaciones aquí.' : 'Todavía no hay cotizaciones. Toca <b>＋ Nueva cotización</b> para hacer la primera.')+'</div>'; return; }
+  el.innerHTML = l.map(c => {
+    const items = c.items || [];
+    let tags = '<span class="ct-est ct-'+c.estado+'">'+COT_ESTADOS[c.estado]+'</span>';
+    if(c.estado === 'pendiente') {
+      const d = cotDiasRestan(c);
+      tags += d < 0 ? '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">Vencida</span>'
+            : '<span class="iv-tag'+(d<=2?' amb':'')+'">'+(d===0?'Vence hoy':'Vence en '+d+' día'+(d===1?'':'s'))+'</span>';
+      if(c.enviada_at) tags += '<span class="iv-tag">Enviada</span>';
+    }
+    if(c.orden_id) tags += '<span class="iv-tag" style="color:#67e8f9!important;border-color:rgba(103,232,249,.45)">Orden '+_escA(c.orden_id)+'</span>';
+    return '<div class="iv-item" onclick="cotVer('+c.id+')">'
+      +'<div class="ct-num">'+cotNum(c.id)+'<small>'+_cotFecha(c.fecha)+'</small></div>'
+      +'<div class="iv-info"><div class="iv-nom">'+_escA(c.cliente_nombre)+'</div>'
+      +'<div class="iv-sub">'+_escA([_cotBici(c), c.descripcion].filter(Boolean).join(' · ') || items.map(i=>i.nombre).join(', '))+'</div>'
+      +'<div class="iv-tags">'+tags+'</div></div>'
+      +'<div class="iv-der"><div class="iv-precio">'+_pesos(c.total)+'</div><small>'+items.length+' ítem'+(items.length===1?'':'s')+'</small></div></div>';
+  }).join('');
+}
+const _cotTotalLista = l => l.reduce((t, c) => t + Number(c.total || 0), 0);
+function cotFiltro(e) { cotVista.estado = e; cotPintarLista(); }
+
+// ---------- Crear / editar ----------
+function cotAbrirEditor(id) {
+  const c = id ? cotTodas.find(x => x.id === id) : null;
+  if(c && c.orden_id) { showToast('Esta cotización ya se convirtió en orden'); return; }
+  _cotEditId = c ? c.id : null;
+  _cotItems = c ? (c.items || []).map(i => Object.assign({}, i)) : [];
+  if(!inventarioCache.length) invCargar().catch(() => {});
+  const v = k => _escA(c ? (c[k] || '') : '');
+  let h = _invCab(c ? 'Editar cotización '+cotNum(c.id) : 'Nueva cotización', "cotCerrarEditor()");
+  h += '<div class="ct-sec">Cliente y bici</div>';
+  h += '<div class="iv-form"><label>Teléfono / WhatsApp<input id="ct-tel" class="iv-in" type="tel" inputmode="tel" placeholder="3001234567" value="'+v('cliente_tel')+'"></label>';
+  h += '<label>Nombre del cliente *<input id="ct-nombre" class="iv-in" maxlength="80" placeholder="Ej: María García" value="'+v('cliente_nombre')+'"></label>';
+  h += '<label>Marca<input id="ct-marca" class="iv-in" maxlength="40" placeholder="Ej: Starker" value="'+v('marca')+'"></label>';
+  h += '<label>Referencia / Modelo<input id="ct-ref" class="iv-in" maxlength="60" placeholder="Ej: Lithium" value="'+v('referencia')+'"></label>';
+  h += '<label class="iv-full">¿Qué necesita el cliente?<textarea id="ct-desc" class="iv-in" rows="2" maxlength="300" placeholder="Ej: Frena mal y la batería dura poco">'+v('descripcion')+'</textarea></label></div>';
+  h += '<div class="ct-sec">Lo que se cotiza</div>';
+  h += '<div class="sr-rep"><div class="iv-fila"><input id="ct-buscar" class="iv-in" placeholder="Buscar repuesto o servicio del inventario…" autocomplete="off" oninput="cotBuscarItem(this.value)">'
+     + '<button type="button" class="ad-btn2" title="Escanear código" onclick="invEscanear(cotCodigoItem)">📷</button></div>';
+  h += '<div id="ct-res" class="iv-asig"></div>';
+  h += '<div id="ct-items"></div>';
+  h += '<div class="ct-mano"><button type="button" class="ad-btn2" onclick="cotItemLibre(\'servicio\')">＋ Mano de obra / servicio</button><button type="button" class="ad-btn2" onclick="cotItemLibre(\'repuesto\')">＋ Repuesto que no está en inventario</button></div></div>';
+  h += '<div class="sr-total" id="ct-total"></div>';
+  h += '<div class="iv-form"><label>Válida por (días)<input id="ct-vig" class="iv-in" type="number" inputmode="numeric" min="1" max="90" value="'+(c ? c.vigencia_dias : COT_VIGENCIA)+'"></label>';
+  h += '<label class="iv-full">Nota para el cliente (opcional)<input id="ct-notas" class="iv-in" maxlength="200" placeholder="Ej: El repuesto llega en 3 días" value="'+v('notas')+'"></label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn2" onclick="cotGuardar(false)">Guardar</button><button class="ad-btn" onclick="cotGuardar(true)">Guardar y enviar por WhatsApp</button></div>';
+  invModal(h, 'iv-ancha', 'ct-ov');
+  cotPintarItems();
+  setTimeout(() => document.getElementById(c ? 'ct-buscar' : 'ct-tel')?.focus(), 60);
+}
+function cotCerrarEditor() {
+  if(_cotItems.length && !confirm('¿Cerrar sin guardar la cotización?')) return;
+  document.getElementById('ct-ov')?.remove();
+}
+function cotBuscarItem(q) {
+  const el = document.getElementById('ct-res'); if(!el) return;
+  q = q.trim().toLowerCase(); if(q.length < 2) { el.innerHTML = ''; return; }
+  const l = inventarioCache.filter(p => (p.nombre||'').toLowerCase().includes(q) || (p.codigo_barras||'') === q).slice(0, 7);
+  el.innerHTML = l.map(p => '<div class="iv-asig-f" onclick="cotAgregarProd(\''+p.id+'\')"><b>'+_escA(p.nombre)+'</b><small>'+_pesos(p.precio_venta)+(p.es_servicio ? ' · servicio' : ' · hay '+Number(p.stock||0))+'</small></div>').join('')
+    || '<div class="ad-vacio">No está en el inventario. Usa los botones de abajo para escribirlo a mano.</div>';
+}
+function cotCodigoItem(c) {
+  const p = inventarioCache.find(x => x.codigo_barras === c);
+  if(p) cotAgregarProd(p.id); else showToast('Código '+c+' no encontrado');
+}
+function cotAgregarProd(id) {
+  const p = inventarioCache.find(x => x.id === id); if(!p) return;
+  const ya = _cotItems.find(i => i.producto_id === id);
+  if(ya) ya.cantidad = Number(ya.cantidad || 1) + 1;
+  else _cotItems.push({nombre:p.nombre, tipo:p.es_servicio ? 'servicio' : 'repuesto', producto_id:p.id, cantidad:1, precio_unitario:Number(p.precio_venta)||0});
+  const b = document.getElementById('ct-buscar'); if(b) b.value = '';
+  const r = document.getElementById('ct-res'); if(r) r.innerHTML = '';
+  cotPintarItems();
+}
+function cotItemLibre(tipo) {
+  _cotItems.push({nombre: tipo === 'servicio' ? 'Mano de obra' : '', tipo, producto_id:null, cantidad:1, precio_unitario:0, libre:true});
+  cotPintarItems();
+  const ins = document.querySelectorAll('#ct-items .ct-nom-in'); const last = ins[ins.length - 1];
+  if(last) { last.focus(); last.select(); }
+}
+function cotPintarItems() {
+  const el = document.getElementById('ct-items'); if(!el) return;
+  el.innerHTML = _cotItems.length ? _cotItems.map((i, k) =>
+    '<div class="ct-it">'
+    +'<div class="ct-it-n">'+(i.libre || !i.producto_id ? '<input class="iv-in ct-nom-in" maxlength="80" placeholder="'+(i.tipo==='servicio'?'Ej: Mano de obra cambio de frenos':'Nombre del repuesto')+'" value="'+_escA(i.nombre)+'" oninput="_cotItems['+k+'].nombre=this.value">' : '<b>'+_escA(i.nombre)+'</b>')
+    +'<small>'+(i.tipo==='servicio'?'Servicio':'Repuesto')+'</small></div>'
+    +'<div class="ct-cant"><button type="button" onclick="cotCant('+k+',-1)">−</button><span>'+i.cantidad+'</span><button type="button" onclick="cotCant('+k+',1)">＋</button></div>'
+    +'<div class="ct-pr"><span>$</span><input class="iv-in" type="number" inputmode="numeric" min="0" value="'+(i.precio_unitario||'')+'" placeholder="Precio" oninput="_cotItems['+k+'].precio_unitario=Number(this.value)||0;cotPintarTotal()"></div>'
+    +'<b class="ct-sub" id="ct-sub-'+k+'">'+_pesos(_cotSubtotal(i))+'</b>'
+    +'<button type="button" class="ad-x" title="Quitar" onclick="_cotItems.splice('+k+',1);cotPintarItems()">✕</button></div>').join('')
+    : '<div class="ad-vacio" style="padding:10px 4px 4px">Busca arriba lo que necesita la bici, o agrega la mano de obra.</div>';
+  cotPintarTotal();
+}
+function cotCant(k, d) { const i = _cotItems[k]; if(!i) return; i.cantidad = Math.max(1, Number(i.cantidad||1) + d); cotPintarItems(); }
+function cotPintarTotal() {
+  _cotItems.forEach((i, k) => { const s = document.getElementById('ct-sub-'+k); if(s) s.textContent = _pesos(_cotSubtotal(i)); });
+  const mo = _cotItems.filter(i => i.tipo === 'servicio').reduce((t, i) => t + _cotSubtotal(i), 0);
+  const rep = _cotItems.filter(i => i.tipo !== 'servicio').reduce((t, i) => t + _cotSubtotal(i), 0);
+  const t = document.getElementById('ct-total');
+  if(t) t.innerHTML = 'Total <b>'+_pesos(mo + rep)+'</b>'+(mo && rep ? '<small>repuestos '+_pesos(rep)+' + mano de obra '+_pesos(mo)+'</small>' : '');
+}
+async function cotGuardar(enviar) {
+  if(_cotGuardando) return;
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  const nombre = g('ct-nombre'), tel = g('ct-tel').replace(/\D/g, '');
+  if(!nombre) { showToast('⚠ Escribe el nombre del cliente'); document.getElementById('ct-nombre')?.focus(); return; }
+  if(tel && tel.length < 7) { showToast('⚠ Revisa el teléfono'); return; }
+  if(enviar && !tel) { showToast('⚠ Para enviar por WhatsApp falta el teléfono'); document.getElementById('ct-tel')?.focus(); return; }
+  const items = _cotItems.filter(i => String(i.nombre||'').trim()).map(i => ({nombre:String(i.nombre).trim(), tipo:i.tipo === 'servicio' ? 'servicio' : 'repuesto', producto_id:i.producto_id || null, cantidad:Math.max(1, Math.round(Number(i.cantidad)||1)), precio_unitario:Math.round(Number(i.precio_unitario)||0)}));
+  if(!items.length) { showToast('⚠ Agrega al menos un repuesto o servicio'); return; }
+  const sinPrecio = items.find(i => !(i.precio_unitario > 0));
+  if(sinPrecio) { showToast('⚠ Falta el precio de: '+sinPrecio.nombre); return; }
+  const body = {cliente_nombre:nombre, cliente_tel:tel || null, marca:g('ct-marca') || null, referencia:g('ct-ref') || null, descripcion:g('ct-desc') || null,
+    items, total:_cotTotal(items), vigencia_dias:Math.min(90, Math.max(1, Math.round(Number(g('ct-vig')) || COT_VIGENCIA))), notas:g('ct-notas') || null};
+  if(!_cotEditId) body.creado_por = usuarioActual?.nombre || null;
+  const win = enviar ? window.open('', '_blank') : null; // se abre ya, para que el celular no lo bloquee
+  _cotGuardando = true;
+  try {
+    const url = SUPA_URL+'/rest/v1/cotizaciones' + (_cotEditId ? '?id=eq.'+_cotEditId : '');
+    const r = await fetch(url, {method:_cotEditId ? 'PATCH' : 'POST', headers:_cotHJ(), body:JSON.stringify(body)});
+    if(!r.ok) throw new Error(r.status === 404 ? 'Falta crear la tabla de cotizaciones en Supabase' : 'No se pudo guardar (revisa el internet)');
+    const c = (await r.json())[0];
+    const ix = cotTodas.findIndex(x => x.id === c.id);
+    if(ix >= 0) cotTodas[ix] = c; else cotTodas.unshift(c);
+    _cotItems = [];
+    document.getElementById('ct-ov')?.remove();
+    if(document.getElementById('screen-cotizaciones')?.classList.contains('active')) { cotVista.estado = 'pendiente'; cotPintarLista(); }
+    showToast('✓ Cotización '+cotNum(c.id)+' guardada');
+    if(enviar) cotWhatsApp(c.id, win); else cotVer(c.id);
+  } catch(e) { if(win) win.close(); showToast('❌ '+e.message); }
+  finally { _cotGuardando = false; }
+}
+
+// ---------- Ver una cotización ----------
+function cotVer(id) {
+  const c = cotTodas.find(x => x.id === id); if(!c) return;
+  const items = c.items || [];
+  const d = cotDiasRestan(c);
+  let h = _invCab('Cotización '+cotNum(c.id)+' <span class="ct-est ct-'+c.estado+'">'+COT_ESTADOS[c.estado]+'</span>');
+  h += '<div class="ct-cli"><b>'+_escA(c.cliente_nombre)+'</b>'+(c.cliente_tel ? '<span>'+_escA(c.cliente_tel)+'</span>' : '')
+    + (_cotBici(c) ? '<span>🛵 '+_escA(_cotBici(c))+'</span>' : '') + (c.descripcion ? '<p>'+_escA(c.descripcion)+'</p>' : '') + '</div>';
+  h += '<div class="ct-tabla">'+items.map(i => '<div class="sr-item"><span>'+i.cantidad+' × '+_escA(i.nombre)+(i.tipo==='servicio'?' <small class="ct-k">servicio</small>':'')+'</span><b>'+_pesos(_cotSubtotal(i))+'</b></div>').join('')+'</div>';
+  h += '<div class="sr-total" style="margin-top:8px">Total <b>'+_pesos(c.total)+'</b></div>';
+  h += '<div class="ct-meta">Hecha el '+_cotFecha(c.fecha, true)+(c.creado_por ? ' por '+_escA(c.creado_por) : '')+' · ';
+  h += c.estado === 'pendiente' ? (d < 0 ? '<b style="color:#f87171!important">venció el '+_cotFechaLarga(cotVence(c))+'</b>' : 'válida hasta el '+_cotFechaLarga(cotVence(c))) : 'válida por '+c.vigencia_dias+' días';
+  if(c.enviada_at) h += ' · enviada por WhatsApp el '+_cotFecha(c.enviada_at);
+  h += '</div>';
+  if(c.notas) h += '<div class="iv-nota">📝 '+_escA(c.notas)+'</div>';
+  h += '<div class="iv-pie ct-acc">';
+  if(c.cliente_tel) h += '<button class="ad-btn2" onclick="cotWhatsApp('+c.id+')">💬 Enviar por WhatsApp</button>';
+  h += '<button class="ad-btn2" onclick="cotImprimir('+c.id+')">🖨️ Imprimir</button>';
+  if(!c.orden_id) h += '<button class="ad-btn2" onclick="document.getElementById(\'ct-ver\').remove();cotAbrirEditor('+c.id+')">✏️ Editar</button>';
+  h += '<button class="ad-btn2" onclick="cotDuplicar('+c.id+')">⧉ Copiar</button>';
+  h += '</div>';
+  h += '<div class="ct-decide">';
+  if(c.estado === 'pendiente') {
+    h += '<div class="ct-decide-t">¿Qué respondió el cliente?</div><div class="iv-pie">';
+    h += '<button class="ad-btn" onclick="cotConvertir('+c.id+')">✓ Aceptó: crear orden</button>';
+    h += '<button class="ad-btn2 ct-no" onclick="cotEstado('+c.id+',\'rechazada\')">✕ No aceptó</button></div>';
+  } else if(c.estado === 'aceptada' && !c.orden_id) {
+    h += '<div class="iv-pie"><button class="ad-btn" onclick="cotConvertir('+c.id+')">Crear la orden de esta cotización</button><button class="ad-btn2" onclick="cotEstado('+c.id+',\'pendiente\')">Volver a pendiente</button></div>';
+  } else if(c.orden_id) {
+    h += '<div class="iv-pie"><button class="ad-btn2" onclick="document.getElementById(\'ct-ver\').remove();abrirModalTecnico(\''+_escA(c.orden_id)+'\')">Ver la orden '+_escA(c.orden_id)+'</button></div>';
+  } else {
+    h += '<div class="iv-pie"><button class="ad-btn2" onclick="cotEstado('+c.id+',\'pendiente\')">Volver a pendiente</button></div>';
+  }
+  h += '</div>';
+  invModal(h, '', 'ct-ver');
+}
+async function cotPatch(id, cambios) {
+  const r = await fetch(SUPA_URL+'/rest/v1/cotizaciones?id=eq.'+id, {method:'PATCH', headers:_cotHJ(), body:JSON.stringify(cambios)});
+  if(!r.ok) throw new Error('No se pudo guardar (revisa el internet)');
+  const c = (await r.json())[0];
+  const ix = cotTodas.findIndex(x => x.id === id); if(ix >= 0 && c) cotTodas[ix] = c;
+  return c;
+}
+async function cotEstado(id, estado) {
+  try { await cotPatch(id, {estado}); } catch(e) { showToast('❌ '+e.message); return; }
+  showToast(estado === 'rechazada' ? 'Marcada: el cliente no aceptó' : '✓ Cotización '+COT_ESTADOS[estado].toLowerCase());
+  cotPintarLista(); cotVer(id);
+}
+async function cotDuplicar(id) {
+  const c = cotTodas.find(x => x.id === id); if(!c) return;
+  document.getElementById('ct-ver')?.remove();
+  cotAbrirEditor(null);
+  const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+  set('ct-tel', c.cliente_tel); set('ct-nombre', c.cliente_nombre); set('ct-marca', c.marca); set('ct-ref', c.referencia); set('ct-desc', c.descripcion); set('ct-notas', c.notas);
+  _cotItems = (c.items || []).map(i => Object.assign({}, i)); cotPintarItems();
+  showToast('Copia lista: cambia lo que necesites y guarda');
+}
+
+// ---------- WhatsApp e impresión ----------
+function msgCotizacion(c) {
+  const taller = cfg.nombre || EMPRESA.nombre;
+  const nombre = String(c.cliente_nombre || '').split(' ')[0];
+  let m = 'Hola *'+nombre+'* 👋\n';
+  m += 'Te enviamos la cotización *'+cotNum(c.id)+'* de *'+taller+'* ⚡\n';
+  if(_cotBici(c)) m += '🛵 '+_cotBici(c)+'\n';
+  if(c.descripcion) m += '📝 '+c.descripcion+'\n';
+  m += '\n';
+  (c.items || []).forEach(i => { m += '• '+(i.cantidad > 1 ? i.cantidad+' × ' : '')+i.nombre+': '+_pesos(_cotSubtotal(i))+'\n'; });
+  m += '\n💰 *Total: '+_pesos(c.total)+'*\n';
+  m += '📅 Válida hasta el '+_cotFechaLarga(cotVence(c))+'.\n';
+  if(c.notas) m += 'ℹ️ '+c.notas+'\n';
+  m += '\nSi estás de acuerdo, respóndenos por aquí y recibimos tu vehículo. 🙌\n';
+  m += '📍 '+EMPRESA.direccion+' · 📞 '+EMPRESA.tel;
+  return m;
+}
+function cotWhatsApp(id, win) {
+  const c = cotTodas.find(x => x.id === id); if(!c) return;
+  const tel = _cotTel(c.cliente_tel);
+  if(!tel) { if(win) win.close(); showToast('⚠ Esta cotización no tiene teléfono'); return; }
+  const url = 'https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msgCotizacion(c));
+  if(win) win.location.href = url; else window.open(url, '_blank');
+  cotPatch(id, {enviada_at:new Date().toISOString()}).then(() => { cotPintarLista(); if(document.getElementById('ct-ver')) cotVer(id); }).catch(() => {});
+}
+function cotImprimir(id) {
+  const c = cotTodas.find(x => x.id === id); if(!c) return;
+  const e = t => _escA(t);
+  const w = window.open('', '_blank', 'width=400,height=600');
+  if(!w) { showToast('⚠ Permite las ventanas emergentes para imprimir'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cotización ${cotNum(c.id)}</title>
+  <style>
+    body{font-family:'Courier New',monospace;font-size:12px;margin:0 auto;padding:16px;color:#000;max-width:300px;}
+    .center{text-align:center;} .bold{font-weight:bold;} .line{border-top:1px dashed #000;margin:8px 0;}
+    .row{display:flex;justify-content:space-between;gap:8px;margin:3px 0;} .row span:last-child{white-space:nowrap}
+    .total{font-size:15px;font-weight:bold;} .small{font-size:10.5px;}
+    @media print{body{padding:0;}}
+  </style></head><body>
+  <div class="center" style="margin-bottom:6px;"><img src="${LOGO_B64}" style="height:70px;width:auto;object-fit:contain;" alt="Logo"></div>
+  <div class="center bold" style="font-size:15px;">${EMPRESA.nombre}</div>
+  <div class="center">${EMPRESA.subtitulo}</div>
+  <div class="center">${EMPRESA.direccion}</div>
+  <div class="center">Tel: ${EMPRESA.tel}</div>
+  <div class="center">NIT: ${EMPRESA.nit}</div>
+  <div class="line"></div>
+  <div class="center bold" style="font-size:26px;letter-spacing:1px;border:2px solid #000;padding:6px 0;margin:4px 0;">COTIZACIÓN</div>
+  <div class="center bold" style="font-size:16px;">${cotNum(c.id)}</div>
+  <div class="center small bold">NO ES UN RECIBO DE PAGO</div>
+  <div class="line"></div>
+  <div class="row"><span>Fecha:</span><span>${_cotFecha(c.fecha, true)}</span></div>
+  <div class="row"><span>Válida hasta:</span><span>${_cotFecha(cotVence(c), true)}</span></div>
+  <div class="row"><span>Cliente:</span><span>${e(c.cliente_nombre)}</span></div>
+  ${c.cliente_tel ? `<div class="row"><span>Teléfono:</span><span>${e(c.cliente_tel)}</span></div>` : ''}
+  ${_cotBici(c) ? `<div class="row"><span>Vehículo:</span><span>${e(_cotBici(c))}</span></div>` : ''}
+  ${c.descripcion ? `<div style="margin-top:4px">Solicitud: ${e(c.descripcion)}</div>` : ''}
+  <div class="line"></div>
+  <div class="bold" style="margin-bottom:4px;">REPUESTOS / SERVICIOS</div>
+  ${(c.items || []).map(i => `<div class="row"><span>${i.cantidad}x ${e(i.nombre)}</span><span>$${_cotSubtotal(i).toLocaleString('es-CO')}</span></div>`).join('')}
+  <div class="line"></div>
+  <div class="row total"><span>TOTAL</span><span>$${Number(c.total).toLocaleString('es-CO')}</span></div>
+  <div class="center small">${EMPRESA.iva}</div>
+  ${c.notas ? `<div class="line"></div><div>Nota: ${e(c.notas)}</div>` : ''}
+  <div class="line"></div>
+  <div class="small">Esta cotización no es una factura. Los precios pueden cambiar si al revisar el vehículo se encuentra otro daño, o después de la fecha de validez.</div>
+  <div class="center" style="margin-top:12px;">Gracias por preferirnos</div>
+  <div class="center">ReparaTuEco 🚲⚡</div>
+  <script>window.onload=()=>{window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+// ---------- Convertir en orden ----------
+// Abre Nueva orden con los datos de la cotización. Al guardar la orden, la cotización queda aceptada y ligada.
+function cotConvertir(id) {
+  const c = cotTodas.find(x => x.id === id); if(!c) return;
+  if(c.orden_id) { showToast('Ya tiene la orden '+c.orden_id); return; }
+  document.getElementById('ct-ver')?.remove();
+  resetRecepcion();
+  _cotizParaOrden = c;
+  const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+  set('r-tel', c.cliente_tel); set('r-nombre', c.cliente_nombre); set('r-marca', c.marca); set('r-referencia', c.referencia);
+  const lista = (c.items || []).map(i => '- '+(i.cantidad > 1 ? i.cantidad+' × ' : '')+i.nombre+': '+_pesos(_cotSubtotal(i))).join('\n');
+  set('r-desc', (c.descripcion ? c.descripcion+'\n\n' : '')+'Según cotización '+cotNum(c.id)+' ('+_pesos(c.total)+'):\n'+lista);
+  cotAvisoRecepcion();
+  goScreen('recepcion', document.getElementById('nav-recepcion'));
+  if(typeof pintarColoresRec === 'function') pintarColoresRec();
+  if(typeof revisarFaltantesRec === 'function') revisarFaltantesRec();
+  showToast('Completa el color, el servicio y las fotos, y guarda la orden');
+}
+function cotAvisoRecepcion() {
+  document.getElementById('rec-cot-aviso')?.remove();
+  const c = _cotizParaOrden; if(!c) return;
+  const p1 = document.getElementById('rec-p1'); if(!p1) return;
+  const d = document.createElement('div');
+  d.id = 'rec-cot-aviso'; d.className = 'ct-aviso';
+  d.innerHTML = '<span>📄 Orden desde la cotización <b>'+cotNum(c.id)+'</b> · '+_escA(c.cliente_nombre)+' · '+_pesos(c.total)+'</span><button type="button" class="ad-x" onclick="_cotizParaOrden=null;this.parentNode.remove()">Quitar</button>';
+  p1.parentNode.insertBefore(d, p1);
+}
+// Lo que la orden hereda de la cotización: servicios -> presupuesto; repuestos -> lista de repuestos
+function cotDatosOrden(c) {
+  const items = c.items || [];
+  return {
+    presupuesto: items.filter(i => i.tipo === 'servicio').reduce((t, i) => t + _cotSubtotal(i), 0),
+    repuestos: items.filter(i => i.tipo !== 'servicio').map(i => ({nombre:(i.cantidad > 1 ? i.cantidad+' × ' : '')+i.nombre, precio:String(_cotSubtotal(i))}))
+  };
+}
+async function cotMarcarOrden(c, ordenId) {
+  try { await cotPatch(c.id, {estado:'aceptada', orden_id:ordenId}); } catch(e) { showToast('⚠ La orden quedó guardada, pero no se pudo marcar la cotización'); }
+}
 
 // ===== CAJA MODULE =====
 const EMPRESA = {
