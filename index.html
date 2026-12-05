@@ -434,6 +434,12 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-mas{background:#0f172a;border:1px solid rgba(129,140,248,.3);border-radius:14px;padding:12px;margin-bottom:12px}
 .om-mas-tit{font-size:13px;font-weight:800;color:#c7d2fe;margin-bottom:10px}
 .om-mas-sub{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+.om-aviso-cobro{font-size:12px;color:#fcd34d;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.4}
+.om-cambios{display:flex;flex-direction:column;gap:6px}
+.om-cambio{font-size:12px;color:#94a3b8;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 10px;line-height:1.4}
+.om-cambio-q{font-size:11px;font-weight:700;color:#a5b4fc;margin-bottom:2px}
+.om-cambio-d{color:#e2e8f0;font-weight:600}
+.om-ed-serv{display:flex;gap:8px}.om-ed-serv .om-sel{font-size:14px;font-weight:700;padding:8px 10px}.om-mas .om-ed-serv .om-btn2{width:auto;flex:none}
 .om-mas-nota{font-size:11px;color:#64748b;margin-top:6px;text-align:center}
 .om-estados{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
 .om-est{padding:8px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#111827;color:#cbd5e1;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer}
@@ -3064,6 +3070,7 @@ async function abrirModalTecnico(id) {
   if(!o){ document.getElementById('modal-body').innerHTML='<p>Error al cargar</p>'; return; }
   window._ordenAbierta = o; // para reenviar el WhatsApp sin volver a consultar
   const esAdmin = usuarioActual && usuarioActual.rol === 'admin';
+  const esRecep = usuarioActual && usuarioActual.rol === 'recepcion';
   const puedeAsignarTec = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion');
   if(puedeAsignarTec && !getTecnicos().length) await cargarUsuariosDB();
   const puedeAbonar = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion') && o.estado !== 'entregada';
@@ -3166,7 +3173,6 @@ async function abrirModalTecnico(id) {
   );
 
   // ===== Ventana de la orden (rediseño): encabezado, pasos, un botón principal y secciones que se abren =====
-  const esRecep = usuarioActual && usuarioActual.rol === 'recepcion';
   const nomEsc = String(o.nombre||'').replace(/'/g,"\\'");
   const telDig = String(o.tel||'').replace(/\D/g,'');
   const telWa = telDig ? (telDig.startsWith('57') ? telDig : '57'+telDig) : '';
@@ -3218,14 +3224,34 @@ async function abrirModalTecnico(id) {
     html += '<div class="om-linea">'+ico(IC.tec,14)+'<span>Técnico: <b style="color:var(--text);">'+o.tecnico+'</b></span></div>';
   }
   html += '</div>';
-  if(esAdmin) html += '<button class="om-editar" onclick="var m=document.getElementById(\'om-mas-'+id+'\');m.style.display=m.style.display===\'none\'?\'block\':\'none\';if(m.style.display===\'block\')m.scrollIntoView({behavior:\'smooth\',block:\'nearest\'});" title="Editar">'+ico(IC.edit,14)+'Editar</button>';
+  const puedeCorregir = esAdmin || esRecep;
+  if(puedeCorregir) html += '<button class="om-editar" onclick="var m=document.getElementById(\'om-mas-'+id+'\');m.style.display=m.style.display===\'none\'?\'block\':\'none\';if(m.style.display===\'block\')m.scrollIntoView({behavior:\'smooth\',block:\'nearest\'});" title="Editar">'+ico(IC.edit,14)+'Editar</button>';
   html += '</div>';
 
-  // --- Panel "Editar" (solo admin): datos del cliente, cambiar estado a mano, eliminar ---
-  if(esAdmin) {
+  // --- Lo que pidió el cliente (servicio): se usa arriba y en el panel Editar ---
+  const otroCual = servicioOtroCual(o.servicio);
+  const servBase = otroCual !== null ? 'Otro' : o.servicio;
+  const servicioOpciones = SERVICIOS_TALLER.slice();
+  if(servBase && !servicioOpciones.includes(servBase)) servicioOpciones.unshift(servBase);
+  const servicioOptsModal = servicioOpciones.map(s=>`<option value="${s}" ${servBase===s?'selected':''}>${s}</option>`).join('');
+
+  // --- Panel "Editar" (admin y recepción): corregir servicio y precios, datos del cliente; admin además estado y eliminar ---
+  if(puedeCorregir) {
     html += '<div id="om-mas-'+id+'" class="om-mas" style="display:none;">';
     html += '<div class="om-mas-tit">Editar esta orden</div>';
+    html += '<div class="om-mas-sub" style="margin-top:0;">Corregir el servicio</div>';
+    const servEsc = String(o.servicio||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    html += '<div class="om-ed-serv"><input id="om-ed-serv-'+o.id+'" class="om-sel" list="om-ed-lista-'+o.id+'" maxlength="80" value="'+servEsc+'" placeholder="Escribe o elige el servicio" onkeydown="if(event.key===\'Enter\'){event.preventDefault();omCorregirServicio(\''+o.id+'\')}">';
+    html += '<button class="om-btn2" onclick="omCorregirServicio(\''+o.id+'\')">'+ico(IC.check,15)+'Guardar</button></div>';
+    html += '<datalist id="om-ed-lista-'+o.id+'">'+SERVICIOS_TALLER.filter(x=>x!=='Otro').map(x=>'<option value="'+x+'">').join('')+'</datalist>';
+    html += '<div class="om-mas-nota" style="text-align:left;margin:4px 0 4px;">Puedes escribirlo a tu gusto (ej: Lavada profesional), aunque la orden ya haya avanzado. Queda anotado quién y cuándo.</div>';
+    html += '<button class="om-btn2" onclick="omIrAPrecios(\''+o.id+'\')">'+ico(IC.money,15)+'Corregir precios</button>';
+    if(o.estado === 'entregada') html += '<div class="om-aviso-cobro">Esta orden ya se cobró. Si corriges el precio aquí, lo ya cobrado no cambia: registra la diferencia en Ventas.</div>';
+    html += '<div class="om-mas-sub">Cliente</div>';
     html += '<button class="om-btn2" onclick="editarClienteModal(this.dataset.id,this.dataset.nombre,this.dataset.tel)" data-id="'+o.id+'" data-nombre="'+String(o.nombre||'').replace(/"/g,'&quot;')+'" data-tel="'+o.tel+'">'+ico(IC.edit,15)+'Cambiar nombre o teléfono</button>';
+    html += omCambiosHTML(o);
+  }
+  if(esAdmin) {
     html += '<div class="om-mas-sub">Cambiar el estado a mano</div><div class="om-estados">';
     const estadosM = [{v:'pendiente',l:'Pendiente'},{v:'en_proceso',l:'En proceso'},{v:'pendiente_admin',l:'Por aprobar'},{v:'listo',l:'Terminada'},{v:'entregada',l:'Entregada'}];
     estadosM.forEach(e => {
@@ -3235,15 +3261,10 @@ async function abrirModalTecnico(id) {
     html += '</div>';
     html += '<button class="om-btn2 om-peligro" onclick="eliminarOrden(\''+id+'\')">'+ico(IC.trash,15)+'Eliminar orden</button>';
     html += '<div class="om-mas-nota">Antes de eliminar te pedirá confirmar.</div>';
-    html += '</div>';
   }
+  if(puedeCorregir) html += '</div>';
 
   // --- Lo que pidió el cliente ---
-  const otroCual = servicioOtroCual(o.servicio);
-  const servBase = otroCual !== null ? 'Otro' : o.servicio;
-  const servicioOpciones = SERVICIOS_TALLER.slice();
-  if(servBase && !servicioOpciones.includes(servBase)) servicioOpciones.unshift(servBase);
-  const servicioOptsModal = servicioOpciones.map(s=>`<option value="${s}" ${servBase===s?'selected':''}>${s}</option>`).join('');
   html += '<div class="om-pidio">';
   html += '<div class="om-pidio-tit">'+ico(IC.note,15)+'Lo que pidió el cliente</div>';
   html += '<select id="sel-serv-'+o.id+'" class="om-sel om-sel-serv" onchange="omCambiarServicio(\''+o.id+'\',this)">'+servicioOptsModal+'</select>';
@@ -3294,7 +3315,7 @@ async function abrirModalTecnico(id) {
 
   // --- Sección: Trabajo ---
   const nTrab = repsArr.length + extras.length;
-  html += '<details class="om-sec" open><summary>'+ico(IC.work,17)+'<span class="om-sec-t">Trabajo</span><span class="om-sec-r">'+(o.diagnostico?'Con diagnóstico':'Falta diagnóstico')+(nTrab?' · '+nTrab+' ítem'+(nTrab>1?'s':''):'')+'</span></summary><div class="om-sec-c">';
+  html += '<details class="om-sec" id="om-trab-'+id+'" open><summary>'+ico(IC.work,17)+'<span class="om-sec-t">Trabajo</span><span class="om-sec-r">'+(o.diagnostico?'Con diagnóstico':'Falta diagnóstico')+(nTrab?' · '+nTrab+' ítem'+(nTrab>1?'s':''):'')+'</span></summary><div class="om-sec-c">';
   html += diagHTML;
   html += '<div style="margin-bottom:12px;"><div class="card-title">Repuestos y mano de obra</div>';
   html += '<div id="reps-'+id+'">'+repHTML+'</div>';
@@ -3404,6 +3425,7 @@ async function abrirModalTecnico(id) {
 
   const mb = document.getElementById('modal-body');
   mb.innerHTML = html;
+  _omPreciosAlAbrir = {id, estado: o.estado, txt: omResumenPrecios(repsArr)};
   // Guardado automático del diagnóstico y los repuestos mientras se escribe
   mb.oninput = function(ev){
     const t = ev.target;
@@ -3504,6 +3526,13 @@ async function cambiarTecnico(id, tecnico) {
   showToast('✓ Técnico actualizado');
 }
 // "Otro: Cambio de mástil" → "Cambio de mástil"; "Otro" → ""; otro servicio → null
+// Grupo para reportes: "Otro: x" -> Otro; "Lavada profesional" -> Lavada (si empieza con un servicio de la lista)
+function servicioGrupo(serv) {
+  if(!serv) return 'Sin servicio';
+  if(servicioOtroCual(serv) !== null) return 'Otro';
+  const l = serv.toLowerCase();
+  return SERVICIOS_TALLER.find(x => x !== 'Otro' && (l === x.toLowerCase() || l.startsWith(x.toLowerCase()+' '))) || serv;
+}
 function servicioOtroCual(serv) {
   if(serv === 'Otro') return '';
   const m = /^Otro:\s*(.*)$/.exec(serv || '');
@@ -3523,11 +3552,91 @@ function omGuardarOtro(id) {
   const cual = (document.getElementById('om-otro-in-'+id)?.value || '').trim();
   cambiarServicio(id, cual ? 'Otro: ' + cual : 'Otro');
 }
+// ===== Corregir servicio y precio después de avanzar, dejando rastro (columna ordenes.cambios, SQL 08) =====
+let _omPreciosAlAbrir = null;
+// Servicio escrito a mano en "Editar": si coincide con uno de la lista se guarda tal cual; si no, se guarda como lo escribieron
+async function omCorregirServicio(id) {
+  const inp = document.getElementById('om-ed-serv-'+id);
+  let v = (inp?.value || '').trim().replace(/\s+/g,' ');
+  if(!v) { showToast('⚠ Escribe el servicio'); inp?.focus(); return; }
+  const igual = SERVICIOS_TALLER.find(x => x.toLowerCase() === v.toLowerCase());
+  if(igual) v = igual;
+  if(v === 'Otro') { showToast('⚠ Escribe cuál servicio'); inp?.focus(); return; }
+  v = v.charAt(0).toUpperCase() + v.slice(1);
+  const ab = window._ordenAbierta;
+  if(ab && ab.id === id && ab.servicio === v) { showToast('Ese ya es el servicio'); return; }
+  await cambiarServicio(id, v);
+  // Refrescar el selector de arriba ("Lo que pidió el cliente")
+  const arriba = document.getElementById('sel-serv-'+id);
+  if(arriba) {
+    const base = servicioOtroCual(v) !== null ? 'Otro' : v;
+    if(![...arriba.options].some(op => op.value === base)) arriba.insertBefore(new Option(base, base), arriba.firstChild);
+    arriba.value = base;
+    const caja = document.getElementById('om-otro-'+id); if(caja) caja.hidden = base !== 'Otro';
+  }
+}
+async function omIrAPrecios(id) {
+  const sec = document.getElementById('om-trab-'+id);
+  if(sec) sec.open = true;
+  const inp = document.querySelector('#reps-'+id+' input[type="number"]');
+  if(!inp) { await addRep(id); return; }
+  inp.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(()=>inp.focus(), 350);
+}
+function omResumenPrecios(reps) {
+  return (reps||[]).filter(r => !r._tipo && (r.nombre||'').trim())
+    .map(r => r.nombre.trim() + (Number(r.precio) ? ' $'+Number(r.precio).toLocaleString('es-CO') : ' (sin precio)')).join(', ') || 'Sin precios';
+}
+function omCambiosHTML(o) {
+  const lista = (o && Array.isArray(o.cambios) ? o.cambios : []).slice().reverse();
+  const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let h = '<div id="om-cambios-'+o.id+'">';
+  if(lista.length) {
+    h += '<div class="om-mas-sub">Correcciones hechas</div><div class="om-cambios">';
+    lista.forEach(c => {
+      const d = new Date(c.fecha);
+      const f = d.toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
+      h += '<div class="om-cambio"><div class="om-cambio-q">'+esc(c.que==='precio'?'Precios':'Servicio')+' · '+esc(c.por||'')+' · '+esc(f)+'</div>';
+      h += '<div><s>'+esc(c.antes)+'</s></div><div class="om-cambio-d">'+esc(c.despues)+'</div></div>';
+    });
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+// Anota una corrección en la orden. Si la misma persona corrige lo mismo en menos de 10 min, se junta en una sola línea.
+async function omAnotarCambio(id, que, antes, despues) {
+  if(antes === despues) return;
+  try {
+    const { data, error } = await db.from('ordenes').select('cambios').eq('id', id).single();
+    if(error) { console.warn('cambios: falta pegar el SQL 08', error.message); return; }
+    const lista = Array.isArray(data?.cambios) ? data.cambios.slice() : [];
+    const por = (usuarioActual && usuarioActual.nombre) || '';
+    const ult = lista[lista.length-1];
+    if(ult && ult.que === que && ult.por === por && (Date.now() - new Date(ult.fecha).getTime()) < 600000) {
+      ult.despues = despues; ult.fecha = new Date().toISOString();
+      if(ult.antes === despues) lista.pop();
+    } else {
+      lista.push({que, antes, despues, por, fecha: new Date().toISOString()});
+    }
+    const r = await db.from('ordenes').update({cambios: lista}).eq('id', id);
+    if(r.error) { console.warn('cambios', r.error.message); return; }
+    if(window._ordenAbierta && window._ordenAbierta.id === id) window._ordenAbierta.cambios = lista;
+    const cont = document.getElementById('om-cambios-'+id);
+    if(cont) cont.outerHTML = omCambiosHTML({id, cambios: lista});
+  } catch(e) { console.warn('cambios', e); }
+}
 async function cambiarServicio(id, servicio) {
   if(!servicio) return;
   try {
+    const ab = window._ordenAbierta && window._ordenAbierta.id === id ? window._ordenAbierta : null;
+    const antes = ab ? ab.servicio : null;
     const { error } = await db.from('ordenes').update({servicio}).eq('id',id);
     if(error){ showToast('❌ '+error.message); return; }
+    if(ab) {
+      ab.servicio = servicio;
+      const ed = document.getElementById('om-ed-serv-'+id);
+      if(ed) ed.value = servicio;
+      if(antes && antes !== servicio && ab.estado !== 'pendiente') omAnotarCambio(id, 'servicio', antes, servicio);
+    }
     ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
     allOrdenes=[];
     showToast('✅ Servicio cambiado a: '+servicio);
@@ -3755,6 +3864,12 @@ async function guardarDiagRepuestos(id) {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
     body: JSON.stringify({diagnostico: diag?.value||'', repuestos: todosRepuestos})
   });
+  // Rastro: precios corregidos cuando la orden ya pasó de "En proceso"
+  const ini = _omPreciosAlAbrir;
+  if(ini && ini.id === id && ['pendiente_admin','listo','entregada'].includes(ini.estado)) {
+    const ahora = omResumenPrecios(reps);
+    if(ahora !== ini.txt) { const antes = ini.txt; ini.txt = ahora; await omAnotarCambio(id, 'precio', antes, ahora); }
+  }
 }
 
 async function guardarYCerrar(id, sinGuardar) {
@@ -5547,7 +5662,7 @@ function renderNomina(ordenes) {
     // Count by service type
     const porServicio = {};
     misOrdenes.forEach(o => {
-      const sv = servicioOtroCual(o.servicio)!==null ? 'Otro' : o.servicio; porServicio[sv] = (porServicio[sv]||0) + 1;
+      const sv = servicioGrupo(o.servicio); porServicio[sv] = (porServicio[sv]||0) + 1;
     });
 
     html += `
@@ -9229,7 +9344,7 @@ function mostrarResumenTec(periodo) {
   // Desglose por servicio
   const porServicio = {};
   filtradas.forEach(function(o){
-    const s = servicioOtroCual(o.servicio)!==null ? 'Otro' : (o.servicio || 'Sin servicio');
+    const s = servicioGrupo(o.servicio);
     if(!porServicio[s]) porServicio[s] = 0;
     porServicio[s]++;
   });
@@ -9488,7 +9603,7 @@ function aplicarFiltroTecnico() {
   // Resumen por servicio
   const porServicio = {};
   filtradas.forEach(o => {
-    const s = servicioOtroCual(o.servicio)!==null ? 'Otro' : (o.servicio || 'Sin servicio');
+    const s = servicioGrupo(o.servicio);
     if(!porServicio[s]) porServicio[s] = 0;
     porServicio[s]++;
   });
