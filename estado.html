@@ -262,7 +262,8 @@ async function cargarOrden(ordenIdParam) {
 
   try {
     // Limpiar el ID — quitar espacios, convertir a mayúsculas
-    const idLimpio = ordenId.trim().toUpperCase();
+    let idLimpio = ordenId.trim().toUpperCase();
+    if(/^\d+$/.test(idLimpio)) idLimpio = 'ORD-' + idLimpio; // enlace corto ?o=1858
     
     const resp = await fetch(SUPA_URL + '/rest/v1/ordenes?id=eq.' + encodeURIComponent(idLimpio) + '&select=id,nombre,servicio,estado,fecha,marca,referencia,color_vehiculo,tecnico,fotos_proceso,fotos_ingreso,diagnostico,repuestos,presupuesto', {
       headers: { 

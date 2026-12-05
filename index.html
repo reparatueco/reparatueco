@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>/* Enlace corto de seguimiento: ?o=1858 lleva a la página del cliente */(function(){var q=new URLSearchParams(location.search);if(q.get('o')){location.replace('estado.html?o='+encodeURIComponent(q.get('o')));}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f0f4ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1286,6 +1287,37 @@ async function dbTodo(armar) {
   return { data: todo, error: null };
 }
 
+// ===== Mensajes de WhatsApp para el cliente =====
+// Enlace corto de seguimiento: abre la app con ?o=1858 y esta redirige a estado.html
+function linkOrden(id) {
+  const n = String(id || '').trim().replace(/^ORD-/i, '');
+  return 'https://reparatueco.github.io/reparatueco/?o=' + encodeURIComponent(n);
+}
+const WA_LINEA = '━━━━━━━━━━━━━━';
+function msgOrdenRegistrada(nombre, taller, id, vehiculo, servicio) {
+  return '¡Hola ' + (nombre || '') + '! 👋\n\n'
+    + 'Gracias por confiar en *' + taller + '* ⚡\n\n'
+    + '✅ *Tu vehículo quedó registrado*\n'
+    + WA_LINEA + '\n'
+    + '🧾 *Orden:* ' + id + '\n'
+    + (vehiculo ? '🛴 *Vehículo:* ' + vehiculo + '\n' : '')
+    + (servicio ? '🔧 *Servicio:* ' + servicio + '\n' : '')
+    + WA_LINEA + '\n\n'
+    + 'Te avisaremos apenas esté listo. 🙌\n\n'
+    + '📲 *Sigue tu orden aquí:*\n' + linkOrden(id);
+}
+function msgOrdenLista(nombre, taller, id) {
+  return '¡Hola ' + (nombre || '') + '! 🎉\n\n'
+    + 'Tu vehículo ya está *LISTO* para recoger ✅\n'
+    + WA_LINEA + '\n'
+    + '🧾 *Orden:* ' + id + '\n'
+    + '🏪 *Taller:* ' + taller + '\n'
+    + WA_LINEA + '\n\n'
+    + 'Puedes pasar dentro de nuestro horario de atención o escribirnos para coordinar la entrega. 🛵⚡\n\n'
+    + '¡Te esperamos! 😊\n\n'
+    + '📲 *Ver tu orden:*\n' + linkOrden(id);
+}
+
 // ===== RECEPCIÓN =====
 let ordenNum = null;
 async function genOrdenNum() {
@@ -1327,17 +1359,8 @@ async function recepcionP2() {
     document.getElementById('conf-serv').textContent=serv;
     const tecnico=document.getElementById('r-tecnico').value;
     document.getElementById('conf-tecnico').textContent=tecnico||'Sin asignar';
-    const partsV=[marca,referencia,color].filter(Boolean).join(' · ');
-    const vehiculoLine=(marca||referencia)?'\n\nVehículo: '+partsV:'';
-    const trackUrl='https://reparatueco.github.io/reparatueco/estado.html?o='+ordenNum;
     // WA usa solo el nombre (sin apellido)
-    const msg='Hola '+nombre+' 👋'
-      +'\n\nGracias por confiar en *'+taller+'*!'
-      +'\n\nTu vehículo eléctrico quedó registrado con la orden *'+ordenNum+'*.'+vehiculoLine
-      +'\n\nServicio: '+serv
-      +'\n\nTe avisaremos cuando esté listo. 🚲⚡'
-      +'\n\n🔗 Sigue el estado de tu orden aquí:'
-      +'\n'+trackUrl;
+    const msg=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,referencia,color].filter(Boolean).join(' · '), serv);
     document.getElementById('msg-cliente').innerHTML=msg.replace(/\n/g,'<br>').replace(/[*]([^*]+)[*]/g,'<b>$1</b>');
     document.getElementById('rec-p1').style.display='none';
     document.getElementById('rec-p2').style.display='';
@@ -1419,15 +1442,7 @@ async function guardarOrden() {
     const ref=document.getElementById('r-referencia').value.trim();
     const color=document.getElementById('r-color').value.trim();
     const taller=cfg.nombre||'ReparaTuEco';
-    const vehiculoLine=(marca||ref)?'\n\nVehículo: '+[marca,ref,color].filter(Boolean).join(' · '):'';
-    const trackUrl='https://reparatueco.github.io/reparatueco/estado.html?o='+ordenNum;
-    const msgCompleto='Hola '+nombre+' 👋'
-      +'\n\nGracias por confiar en *'+taller+'*!'
-      +'\n\nTu vehículo eléctrico quedó registrado con la orden *'+ordenNum+'*.'+vehiculoLine
-      +'\n\nServicio: '+serv
-      +'\n\nTe avisaremos cuando esté listo. 🚲⚡'
-      +'\n\n🔗 Sigue el estado de tu orden aquí:'
-      +'\n'+trackUrl;
+    const msgCompleto=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,ref,color].filter(Boolean).join(' · '), serv);
     // Guardar mensaje en elemento oculto para uso del botón WA
     let msgStore = document.getElementById('wa-msg-store');
     if(!msgStore){ msgStore = document.createElement('div'); msgStore.id='wa-msg-store'; msgStore.style.display='none'; document.body.appendChild(msgStore); }
@@ -1800,15 +1815,7 @@ function enviarWADesdeStore() {
   const ref = document.getElementById('r-referencia')?.value.trim() || '';
   const color = document.getElementById('r-color')?.value.trim() || '';
   const numOrden = ordenNum || document.getElementById('conf-num-ok')?.textContent.trim() || document.getElementById('conf-num')?.textContent.trim() || '';
-  const vehiculoLine = (marca||ref) ? '\n\nVehículo: '+[marca,ref,color].filter(Boolean).join(' · ') : '';
-  const trackUrl = 'https://reparatueco.github.io/reparatueco/estado.html?o='+numOrden;
-  const msg = 'Hola '+nombre+' 👋'
-    +'\n\nGracias por confiar en *'+taller+'*!'
-    +'\n\nTu vehículo eléctrico quedó registrado con la orden *'+numOrden+'*.'+vehiculoLine
-    +'\n\nServicio: '+serv
-    +'\n\nTe avisaremos cuando esté listo. 🚲⚡'
-    +'\n\n🔗 Sigue el estado de tu orden aquí:'
-    +'\n'+trackUrl;
+  const msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv);
   tel = tel.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel = '57'+tel;
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg), '_blank');
@@ -1824,28 +1831,12 @@ function enviarWA(tipo, orden) {
     const marca=document.getElementById('r-marca')?.value.trim()||'';
     const ref=document.getElementById('r-referencia')?.value.trim()||'';
     const color=document.getElementById('r-color')?.value.trim()||'';
-    const vehiculoLine = (marca||ref) ? '\n\nVehículo: '+[marca,ref,color].filter(Boolean).join(' · ') : '';
     // Asegurar que tenemos el número de orden
     const numOrden = ordenNum || document.getElementById('conf-num-ok')?.textContent.trim() || document.getElementById('conf-num')?.textContent.trim() || '';
-    const trackUrl = 'https://reparatueco.github.io/reparatueco/estado.html?o='+numOrden;
-    msg = 'Hola '+nombre+' 👋'
-      +'\n\nGracias por confiar en *'+taller+'*!'
-      +'\n\nTu vehículo eléctrico quedó registrado con la orden *'+numOrden+'*.'+vehiculoLine
-      +'\n\nServicio: '+serv
-      +'\n\nTe avisaremos cuando esté listo. 🚲⚡'
-      +'\n\n🔗 Sigue el estado de tu orden aquí:'
-      +'\n'+trackUrl;
+    msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv);
     tel=tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
   } else if(tipo==='lista'&&orden){
-    const vehiculoLista = [orden.marca, orden.referencia, orden.color_vehiculo].filter(Boolean).join(' ');
-    const trackLista = 'https://reparatueco.github.io/reparatueco/estado.html?o='+orden.id;
-    msg = '⚡ Hola, '+orden.nombre+'.\n'
-      +'Tu vehículo eléctrico ya está listo para recoger.\n\n'
-      +'Orden: *'+orden.id+'*\n'
-      +'Taller: *'+taller+'*\n\n'
-      +'Puedes pasar a recogerlo dentro de nuestro horario de atención o coordinando previamente la entrega.\n\n'
-      +'¡Quedamos atentos a tu confirmación!\n\n'
-      +'🔗 '+trackLista;
+    msg = msgOrdenLista(orden.nombre, taller, orden.id);
     tel=orden.tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
   }
   window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -2427,16 +2418,14 @@ async function guardarEdicionExtra(ordenId, idx, overlay) {
 // ===== REENVIAR WHATSAPP =====
 function reenviarWARecepcion(ordenId, nombre, tel, servicio, marca) {
   const taller = cfg.nombre || 'ReparaTuEco';
-  const vehiculoLine = marca ? '\n\nVehículo: '+marca : '';
-  const msg = 'Hola '+nombre+' 👋\n\nGracias por confiar en *'+taller+'*!\n\nTu vehículo eléctrico quedó registrado con la orden *'+ordenId+'*.'+vehiculoLine+'\n\nServicio: '+servicio+'\n\nTe avisaremos cuando esté lista. 🚲⚡';
+  const msg = msgOrdenRegistrada(nombre, taller, ordenId, marca || '', servicio);
   let t = tel.replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
 }
 function reenviarWAListo(ordenId, nombre, tel) {
   const taller = cfg.nombre || 'ReparaTuEco';
-  const trackUrl = 'https://reparatueco.github.io/reparatueco/estado.html?o='+ordenId;
-  const msg = '⚡ Hola, '+nombre+'.\nTu vehículo eléctrico ya está listo para recoger.\n\nOrden: *'+ordenId+'*\nTaller: *'+taller+'*\n\nPuedes pasar a recogerlo dentro de nuestro horario de atención o coordinando previamente la entrega.\n\n¡Quedamos atentos a tu confirmación!\n\n🔗 '+trackUrl;
+  const msg = msgOrdenLista(nombre, taller, ordenId);
   let t = tel.replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
@@ -4160,18 +4149,7 @@ Esperamos tu respuesta. 🚲⚡`;
 async function adminAvisarListoCliente(ordenId, nombreCliente, telCliente) {
   const cfg2 = JSON.parse(localStorage.getItem('vt_config') || '{}');
   const taller = cfg2.nombre || 'ReparaTuEco';
-  const trackUrl = 'https://reparatueco.github.io/reparatueco/estado.html?o='+ordenId;
-  const msg = `⚡ Hola, ${nombreCliente}.
-Tu vehículo eléctrico ya está listo para recoger.
-
-Orden: *${ordenId}*
-Taller: *${taller}*
-
-Puedes pasar a recogerlo dentro de nuestro horario de atención o coordinando previamente la entrega.
-
-¡Quedamos atentos a tu confirmación!
-
-🔗 ${trackUrl}`;
+  const msg = msgOrdenLista(nombreCliente, taller, ordenId);
   let tel = telCliente.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel='57'+tel;
   window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
