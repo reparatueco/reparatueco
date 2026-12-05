@@ -236,6 +236,53 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 .login-foot{display:flex;justify-content:center;gap:14px;margin-top:18px;font-size:11.5px;color:#64748b;font-weight:600;}
 .login-foot span{display:inline-flex;align-items:center;gap:4px;}
 .top-tab{white-space:nowrap;}
+
+/* ===== NUEVA ORDEN: diseño animado ===== */
+.rec-hero{position:relative;overflow:hidden;border-radius:20px;padding:18px 20px;margin-bottom:16px;color:#fff;
+  background:linear-gradient(120deg,#16a34a,#0ea5e9,#4f46e5);background-size:300% 300%;animation:rteGrad 14s ease infinite,rteFadeUp .45s ease both;box-shadow:0 10px 26px rgba(14,165,233,.25);}
+.rec-hero::before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.13);right:-40px;top:-60px;}
+.rec-hero-row{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;}
+.rec-hero-t{font-size:22px;font-weight:800;line-height:1.15;}
+.rec-hero-s{font-size:12.5px;opacity:.92;margin-top:3px;}
+.rec-hero-ico{font-size:40px;animation:rteRide 3s ease-in-out infinite;}
+#screen-recepcion .stepper{background:#fff;border-radius:16px;padding:12px 14px 8px;box-shadow:var(--shadow);}
+#screen-recepcion .step-circle{width:34px;height:34px;font-size:13px;}
+#screen-recepcion .step-circle.active{animation:rtePulseAzul 2s infinite;}
+#screen-recepcion .step-lbl{font-size:10.5px;}
+#screen-recepcion .step-line{height:4px;}
+@keyframes rtePulseAzul{0%{box-shadow:0 0 0 0 rgba(99,102,241,.5);}70%{box-shadow:0 0 0 10px rgba(99,102,241,0);}100%{box-shadow:0 0 0 0 rgba(99,102,241,0);}}
+#rec-p1>.card,#rec-p2>.card{position:relative;overflow:hidden;border:none;border-radius:18px;padding-left:22px;animation:rteFadeUp .45s ease both;transition:box-shadow .2s ease;}
+#rec-p1>.card::before,#rec-p2>.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rec-c,#6366f1);}
+#rec-p1>.card:focus-within{box-shadow:0 10px 28px rgba(79,70,229,.14);}
+#rec-p1>.card:nth-of-type(2){animation-delay:.06s;}#rec-p1>.card:nth-of-type(3){animation-delay:.12s;}#rec-p1>.card:nth-of-type(4){animation-delay:.18s;}
+.rec-ct{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--text);text-transform:none;letter-spacing:0;margin-bottom:14px;}
+.rec-ct .ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--rec-bg,#eef2ff);flex-shrink:0;}
+.rec-ct small{display:block;font-size:11.5px;font-weight:500;color:var(--text3);margin-top:1px;}
+.rec-c-cli{--rec-c:#6366f1;--rec-bg:#eef2ff;}.rec-c-veh{--rec-c:#0ea5e9;--rec-bg:#e0f2fe;}.rec-c-srv{--rec-c:#16a34a;--rec-bg:#dcfce7;}.rec-c-foto{--rec-c:#f59e0b;--rec-bg:#fef3c7;}
+#rec-p1 .field input,#rec-p1 .field select,#rec-p1 .field textarea{border-radius:12px;padding:12px 13px;font-size:15px;}
+.rec-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(min-width:560px){.rec-chips{grid-template-columns:repeat(3,1fr);}}
+.rec-chip{display:flex;align-items:center;gap:8px;text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:10px 10px;cursor:pointer;
+  font-family:var(--sans);font-size:13px;font-weight:700;color:#1e1b4b;line-height:1.2;transition:transform .15s ease,border-color .15s,background .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;}
+.rec-chip .e{font-size:20px;flex-shrink:0;transition:transform .25s ease;}
+.rec-chip:hover{border-color:#86efac;transform:translateY(-1px);}
+.rec-chip:active{transform:scale(.96);}
+.rec-chip.sel{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#16a34a;color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.3);}
+.rec-chip.sel .e{transform:scale(1.2) rotate(-8deg);}
+.rec-colores{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.rec-color{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #cbd5e1;cursor:pointer;transition:transform .15s ease,box-shadow .15s;padding:0;}
+.rec-color:hover{transform:scale(1.15);}
+.rec-color.sel{box-shadow:0 0 0 2.5px #4f46e5;transform:scale(1.15);}
+.rec-falta{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;border-radius:12px;padding:10px 12px;margin-bottom:10px;transition:all .25s ease;}
+.rec-falta.no{background:#fff7ed;color:#c2410c;border:1.5px dashed #fdba74;}
+.rec-falta.si{background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;}
+#rec-p1>.btn-primary{padding:15px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(120deg,#4f46e5,#6366f1,#16a34a);background-size:200% 200%;animation:rteGrad 6s ease infinite;box-shadow:0 8px 22px rgba(79,70,229,.3);}
+#rec-p2 .order-num-big{background:linear-gradient(120deg,#4f46e5,#0ea5e9,#16a34a);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:40px;}
+#rec-p2 .divider{border:none;border-top:2px dashed #e2e8f0;background:none;height:0;}
+#rec-bloque-postguar>div:first-child{animation:rtePop .5s cubic-bezier(.2,1.4,.4,1) both;}
+#rec-bloque-postguar>div:first-child>div:first-child{display:inline-block;animation:rteFloat 2.5s ease-in-out infinite;}
+@keyframes rtePop{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.rec-hero,.rec-hero-ico,#rec-p1>.card,#rec-p2>.card,#screen-recepcion .step-circle.active,#rec-p1>.btn-primary,#rec-bloque-postguar>div:first-child,#rec-bloque-postguar>div:first-child>div:first-child{animation:none!important;}}
 @media(prefers-reduced-motion:reduce){.home-hero,.home-hero-bici,.home-mod-btn,#home-stats>div,.login-blob,.login-logo,.login-btn,.login-btn::after,.login-card,.home-dot{animation:none!important;}}
 </style>
 </head>
@@ -373,7 +420,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 
     <!-- RECEPCIÓN -->
     <div id="screen-recepcion" class="screen active">
-      <div style="padding-top:4px;margin-bottom:16px;"><div class="section-title">Nueva orden de servicio</div></div>
+      <div class="rec-hero"><div class="rec-hero-row"><div><div class="rec-hero-t">Nueva orden</div><div class="rec-hero-s">Registra la bici o patineta del cliente en 3 pasos</div></div><div class="rec-hero-ico">🛵</div></div></div>
       <div class="stepper">
         <div class="step-node"><div class="step-circle active" id="st1">1</div><div class="step-lbl active">Datos</div></div>
         <div class="step-line" id="sl1"></div>
@@ -382,8 +429,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
         <div class="step-node"><div class="step-circle" id="st3">3</div><div class="step-lbl">WhatsApp</div></div>
       </div>
       <div id="rec-p1">
-        <div class="card">
-          <div class="card-title">Cliente</div>
+        <div class="card rec-c-cli">
+          <div class="rec-ct"><span class="ico">👤</span><div>Cliente<small>¿Quién trae el vehículo?</small></div></div>
           <div class="row2">
             <div class="field"><label>Nombre</label><input type="text" id="r-nombre" placeholder="Ej: María"></div>
             <div class="field"><label>Apellido</label><input type="text" id="r-apellido" placeholder="Ej: García"></div>
@@ -394,23 +441,25 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
           </div>
           <div id="r-cliente-encontrado" style="display:none;font-size:12px;color:var(--green,#16a34a);font-weight:600;margin-top:-6px;margin-bottom:10px;"></div>
         </div>
-        <div class="card">
-          <div class="card-title">Datos del vehículo</div>
+        <div class="card rec-c-veh">
+          <div class="rec-ct"><span class="ico">🛴</span><div>Vehículo<small>Marca, modelo y color</small></div></div>
           <div class="row2">
             <div class="field"><label>Marca</label><input type="text" id="r-marca" placeholder="Ej: Specialized, Trek"></div>
             <div class="field"><label>Referencia / Modelo</label><input type="text" id="r-referencia" placeholder="Ej: Turbo Vado 4.0"></div>
           </div>
-          <div class="field"><label>Color</label><input type="text" id="r-color" placeholder="Ej: Negro mate, Azul"></div>
+          <div class="field"><label>Color</label><input type="text" id="r-color" placeholder="Toca uno o varios colores, o escríbelos" oninput="pintarColoresRec()">
+            <div class="rec-colores" id="rec-colores"></div></div>
         </div>
-        <div class="card">
-          <div class="card-title">Servicio</div>
+        <div class="card rec-c-srv">
+          <div class="rec-ct"><span class="ico">🔧</span><div>Servicio<small>Toca el trabajo que se va a hacer</small></div></div>
           <div class="field"><label>Técnico asignado</label>
             <select id="r-tecnico">
               <option value="">Sin asignar</option>
             </select>
           </div>
           <div class="field"><label>Tipo de servicio</label>
-            <select id="r-servicio" onchange="mostrarBadgeServicio(this.value)">
+            <div class="rec-chips" id="rec-chips"></div>
+            <select id="r-servicio" onchange="mostrarBadgeServicio(this.value)" style="display:none;">
               <option value="">Seleccionar...</option>
               <option>Mantenimiento Full</option>
               <option>Mantenimiento Básico</option>
@@ -444,8 +493,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
           </div>
           <div class="field"><label>Descripción / falla reportada</label><textarea id="r-desc" placeholder="Describe el problema..."></textarea></div>
         </div>
-        <div class="card">
-          <div class="card-title">Foto de ingreso</div>
+        <div class="card rec-c-foto">
+          <div class="rec-ct"><span class="ico">📸</span><div>Fotos de ingreso<small>Así llegó el vehículo al taller</small></div></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
             <button onclick="document.getElementById('f-ingreso-camara').click()" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.3);border-radius:12px;padding:16px 10px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;transition:all .18s;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8"><rect x="2" y="6" width="20" height="15" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>
@@ -461,6 +510,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
           <div class="photo-grid" id="pg-ingreso"></div>
           <div class="upload-progress" id="prog-ingreso" style="display:none"><div class="upload-progress-bar" id="prog-bar-ingreso" style="width:0%"></div></div>
         </div>
+        <div class="rec-falta no" id="rec-falta">⚠️ Falta: nombre, teléfono y servicio</div>
         <button class="btn btn-primary" onclick="recepcionP2()">Continuar →</button>
       </div>
       <div id="rec-p2" style="display:none">
@@ -507,9 +557,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
             <div class="card-title">Mensaje para el cliente</div>
             <div class="wa-bubble" id="msg-cliente"></div>
             <button class="btn btn-wa" style="width:100%;margin-top:10px;" onclick="enviarWADesdeStore()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              📱 Enviar WhatsApp al cliente
-            </button>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
               📱 Enviar WhatsApp al cliente
             </button>
@@ -1593,6 +1640,7 @@ function getServicioValor() {
 }
 
 function mostrarBadgeServicio(val) {
+  pintarChipsServicio(); revisarFaltantesRec();
   const badge = document.getElementById('servicio-badge');
   const texto = document.getElementById('servicio-badge-texto');
   const otroCampo = document.getElementById('servicio-otro-campo');
@@ -1642,6 +1690,59 @@ function resetRecepcion() {
   document.getElementById('rec-bloque-postguar').style.display='none';
   const btn=document.getElementById('btn-guardar'); btn.textContent='Guardar orden'; btn.disabled=false;
   fotosIngreso=[]; ordenNum=null; setStep(1);
+  pintarColoresRec(); revisarFaltantesRec();
+}
+// ===== Nueva orden: botones de servicio, colores y aviso de datos faltantes (solo visual) =====
+const REC_SERV_EMOJI = {'Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
+function pintarChipsServicio() {
+  const cont = document.getElementById('rec-chips'), sel = document.getElementById('r-servicio');
+  if(!cont || !sel) return;
+  if(!cont.children.length) {
+    Array.from(sel.options).forEach(o => {
+      if(!o.value) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'rec-chip'; b.dataset.v = o.value;
+      b.innerHTML = '<span class="e">'+(REC_SERV_EMOJI[o.value]||'🔧')+'</span><span></span>';
+      b.lastChild.textContent = o.value;
+      b.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); };
+      cont.appendChild(b);
+    });
+  }
+  cont.querySelectorAll('.rec-chip').forEach(b => b.classList.toggle('sel', b.dataset.v === sel.value));
+}
+const REC_COLORES = [['Negro','#111827'],['Blanco','#ffffff'],['Gris','#9ca3af'],['Rojo','#dc2626'],['Azul','#2563eb'],['Verde','#16a34a'],['Amarillo','#facc15'],['Naranja','#f97316'],['Rosado','#ec4899'],['Morado','#7c3aed'],['Lila','#c4b5fd'],['Vinotinto','#7f1d1d'],['Café','#78350f'],['Beige','#e7d8b8'],['Plateado','#d1d5db'],['Dorado','#ca8a04'],['Azul oscuro','#1e3a8a'],['Azul claro','#7dd3fc'],['Turquesa','#14b8a6'],['Verde militar','#4d5d2b']];
+function pintarColoresRec() {
+  const cont = document.getElementById('rec-colores'), inp = document.getElementById('r-color');
+  if(!cont || !inp) return;
+  if(!cont.children.length) {
+    REC_COLORES.forEach(([n,c]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'rec-color'; b.title = n; b.setAttribute('aria-label', n); b.style.background = c;
+      b.onclick = () => {
+        // Se pueden marcar varios colores; tocar uno marcado lo quita. El campo se puede seguir editando a mano.
+        let lista = coloresDeTextoRec(inp.value);
+        const i = lista.findIndex(x => x.toLowerCase() === n.toLowerCase());
+        if(i >= 0) lista.splice(i, 1); else lista.push(n);
+        inp.value = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length-1] : (lista[0] || '');
+        pintarColoresRec();
+      };
+      cont.appendChild(b);
+    });
+  }
+  const lista = coloresDeTextoRec(inp.value).map(x => x.toLowerCase());
+  cont.querySelectorAll('.rec-color').forEach(b => b.classList.toggle('sel', lista.includes(b.title.toLowerCase())));
+}
+function coloresDeTextoRec(txt) {
+  return (txt || '').split(/\s*,\s*|\s+y\s+/i).map(x => x.trim()).filter(Boolean);
+}
+function revisarFaltantesRec() {
+  const el = document.getElementById('rec-falta'); if(!el) return;
+  const falta = [];
+  if(!document.getElementById('r-nombre').value.trim()) falta.push('nombre');
+  if(!document.getElementById('r-tel').value.trim()) falta.push('teléfono');
+  if(!getServicioValor()) falta.push('servicio');
+  if(falta.length) { el.className = 'rec-falta no'; el.textContent = '⚠️ Falta: ' + falta.join(', ').replace(/, ([^,]*)$/, ' y $1'); }
+  else { el.className = 'rec-falta si'; el.textContent = '✅ Todo listo, puedes continuar'; }
 }
 function enviarWADesdeStore() {
   // Intentar usar mensaje guardado
@@ -7262,6 +7363,8 @@ aplicarConfig();
 </div>
 <script>
 (function(){
+  try { pintarChipsServicio(); pintarColoresRec(); revisarFaltantesRec(); } catch(e) {}
+  var p1=document.getElementById('rec-p1'); if(p1) p1.addEventListener('input', function(){ try{ revisarFaltantesRec(); }catch(e){} });
   // Sacudir la tarjeta cuando aparece un error (solo visual)
   var err=document.getElementById('login-error'), card=document.getElementById('login-card');
   if(err && card && window.MutationObserver) new MutationObserver(function(){
