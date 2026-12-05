@@ -722,6 +722,7 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
         <div class="filter-tab" onclick="filtrarPorTecnico('sin_asignar',this)">Sin asignar</div>
       </div>
 
+      <div id="tec-mostrando" style="font-size:12px;color:var(--text3);margin:-6px 0 10px;"></div>
       <!-- Estado selector cards -->
       <div id="tec-estado-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
         <button onclick="selEstadoTec('pendiente')" id="card-pendiente" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .18s;box-shadow:0 2px 10px rgba(245,158,11,0.15);">
@@ -968,7 +969,7 @@ function renderTabsTecnico() {
   const cont = document.getElementById('tabs-tecnico');
   if(!cont) return;
   let html = '<div class="filter-tab active" onclick="filtrarPorTecnico(\'todos\',this)">Todos</div>';
-  getTecnicos().forEach(t => {
+  [...new Set(USUARIOS_DB.filter(u => u.rol === 'tecnico' && u.activo !== false).map(u => u.nombre))].forEach(t => {
     html += `<div class="filter-tab" onclick="filtrarPorTecnico('${t}',this)">${t}</div>`;
   });
   html += '<div class="filter-tab" onclick="filtrarPorTecnico(\'sin_asignar\',this)">Sin asignar</div>';
@@ -2076,9 +2077,9 @@ function renderOrdenCards(data, fn, conFoto) {
     html += '<div onclick="(function(){try{window[\''+fn+'\']( \''+o.id+'\');}catch(e){console.error(e);}})();"';
     html += ' style="background:' + c.bg + ';border:2px solid ' + c.border + ';border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer;">';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">';
-    const fotosO = conFoto ? [...(o.fotos_proceso||[]), ...(o.fotos_ingreso||[])].filter(Boolean) : [];
-    const fotoO = fotosO.length ? fotosO[fotosO.length-1] : null;
-    if(fotoO) html += '<div style="position:relative;width:56px;height:56px;flex-shrink:0;"><img src="' + fotoO + '" loading="lazy" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid ' + c.border + ';display:block;"><span style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0f172a;border:1.5px solid ' + c.border + ';display:flex;align-items:center;justify-content:center;">' + (iconoTec(o.estado,13) || c.emoji) + '</span></div>';
+    const fotosO = conFoto ? [...(o.fotos_ingreso||[]), ...(o.fotos_proceso||[])].filter(Boolean) : [];
+    const fotoO = fotosO.length ? fotosO[0] : null; // primera foto que tomó quien recibió la orden
+    if(fotoO) html += '<div style="position:relative;width:84px;height:84px;flex-shrink:0;"><img src="' + fotoO + '" loading="lazy" alt="" style="width:84px;height:84px;border-radius:12px;object-fit:cover;border:2px solid ' + c.border + ';display:block;"><span style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0f172a;border:1.5px solid ' + c.border + ';display:flex;align-items:center;justify-content:center;">' + (iconoTec(o.estado,13) || c.emoji) + '</span></div>';
     else html += '<div style="width:44px;height:44px;border-radius:12px;background:' + c.border + ';display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + (conFoto && ICONOS_TEC[o.estado] ? iconoTec(o.estado,22) : c.emoji) + '</div>';
     html += '<div style="flex:1;min-width:0;">';
     html += '<div style="font-family:var(--mono);font-size:11px;color:' + c.color + ';">' + o.id + '</div>';
@@ -2116,6 +2117,7 @@ function filtrarPorTecnico(tec,el) {
   document.querySelectorAll('#tabs-tecnico .filter-tab').forEach(t=>t.classList.remove('active'));
   if(el) el.classList.add('active');
   if(estadoTecActivo) {
+    actualizarConteosTec();
     renderTecnico(estadoTecActivo);
   } else {
     renderTecnicoDashboard();
@@ -6822,7 +6824,15 @@ async function renderTecnicoDashboard() {
     if(c) { c.style.opacity='1'; c.style.transform=''; c.style.boxShadow=''; }
   });
 
-  // Load counts
+  actualizarConteosTec();
+}
+
+let conteoTecSeq = 0;
+async function actualizarConteosTec() {
+  const miSeq = ++conteoTecSeq;
+  const lbl = document.getElementById('tec-mostrando');
+  if(lbl) lbl.textContent = filtroTecnico === 'todos' ? 'Mostrando: todos los técnicos' : filtroTecnico === 'sin_asignar' ? 'Mostrando: órdenes sin técnico' : 'Mostrando: órdenes de ' + filtroTecnico;
+  ['pendiente','en_proceso','pendiente_admin','listo'].forEach(k => { const el = document.getElementById('cnt-'+k); if(el) el.textContent = '…'; });
   try {
     let url = SUPA_URL+'/rest/v1/ordenes?select=estado&estado=in.(pendiente,en_proceso,pendiente_admin,listo)';
     if(filtroTecnico !== 'todos' && filtroTecnico !== 'sin_asignar') {
@@ -6832,6 +6842,7 @@ async function renderTecnicoDashboard() {
     }
     const resp = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
     const rows = await resp.json();
+    if(miSeq !== conteoTecSeq) return; // llegó tarde: ya se eligió otro técnico
     const counts = {pendiente:0,en_proceso:0,pendiente_admin:0,listo:0};
     rows.forEach(r => { if(counts[r.estado]!==undefined) counts[r.estado]++; });
     Object.entries(counts).forEach(([k,v]) => {
