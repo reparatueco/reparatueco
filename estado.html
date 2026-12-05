@@ -213,6 +213,7 @@ const TALLER = {
   tel: '3208180967',
   direccion: 'Calle 7 # 2 - 65',
   ciudad: 'Madrid, Cundinamarca',
+  mapa: 'https://maps.app.goo.gl/SPWwyrkH91CbQXLv6',  // perfil de Google Maps del taller
   horario: 'Lunes a sábado · 10:00 a. m. a 10:00 p. m. · Festivos cerrado'
 };
 
@@ -333,7 +334,7 @@ function tarjetaContacto(o, n) {
   const txt = o ? 'Hola ReparaTuEco 👋 Quiero preguntar por mi orden ' + o.id + (o.nombre ? ' (' + o.nombre + ')' : '') : 'Hola ReparaTuEco 👋';
   const wa = 'https://api.whatsapp.com/send?phone=' + telIntl() + '&text=' + encodeURIComponent(txt);
   const dir = TALLER.direccion + (TALLER.ciudad ? ', ' + TALLER.ciudad : '');
-  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('ReparaTuEco ' + dir);
+  const mapa = TALLER.mapa || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('ReparaTuEco ' + dir));
   return `
     <section class="card" style="animation-delay:${(n||0)*.08}s">
       <div class="titulo">${ic('tel')} ¿Tienes preguntas?</div>
