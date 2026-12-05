@@ -1258,10 +1258,10 @@ async function subirFotosProceso(files, ordenId) {
 // ===== RECEPCIÓN =====
 let ordenNum = null;
 async function genOrdenNum() {
-  // Traer todas las órdenes ordenadas por id descendente para encontrar el máximo
-  const { data } = await db.from('ordenes').select('id').order('created_at', {ascending: false}).limit(1);
-  // También buscar el máximo numérico entre todas las órdenes
-  const { data: all } = await db.from('ordenes').select('id');
+  // Supabase devuelve máximo 1000 filas por consulta y ya hay más órdenes que eso,
+  // así que se buscan solo las más recientes (por fecha de creación) para hallar el número mayor.
+  const { data: all, error } = await db.from('ordenes').select('id').order('created_at', {ascending: false, nullsFirst: false}).limit(300);
+  if(error) throw new Error(error.message);
   let maxNum = 0;
   (all || []).forEach(o => {
     const match = o.id && o.id.match(/ORD-(\d+)/);
@@ -1363,7 +1363,14 @@ async function guardarOrden() {
     diagnostico: ''
   };
   try {
-    const { error } = await db.from('ordenes').insert(orden);
+    let { error } = await db.from('ordenes').insert(orden);
+    // Si el número ya existe (otra persona guardó una orden al mismo tiempo), tomar el siguiente y reintentar
+    for(let intento=0; error && (error.code==='23505' || /duplicate|conflict/i.test(error.message||'')) && intento<3; intento++) {
+      ordenNum = await genOrdenNum();
+      orden.id = ordenNum;
+      document.getElementById('conf-num').textContent = ordenNum;
+      ({ error } = await db.from('ordenes').insert(orden));
+    }
     document.getElementById('prog-bar-ingreso').style.width='100%';
     if(error){ showToast('❌ '+error.message); btn.textContent='Guardar orden'; btn.disabled=false; prog.style.display='none'; return; }
     // Registrar cliente — silencioso, nunca bloquea el guardado
