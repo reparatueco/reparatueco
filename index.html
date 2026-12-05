@@ -457,6 +457,7 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-paso-l{font-size:10.5px;color:#64748b;font-weight:600;line-height:1.15}
 .om-paso.hecho .om-paso-l{color:#86efac}
 .om-paso.actual .om-paso-l{color:#67e8f9;font-weight:800}
+.om-paso-f{font-size:9.5px;color:#64748b;line-height:1.1}
 .om-accion{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .om-main{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:none;border-radius:14px;padding:15px;font-family:var(--sans);font-size:16px;font-weight:800;color:#022c22!important;background:linear-gradient(135deg,#00e676,#00e5ff);cursor:pointer;box-shadow:0 6px 22px rgba(0,229,255,.25)}
 .om-main:disabled{opacity:.6}
@@ -2102,6 +2103,12 @@ function contarFotosRec() {
 (function(){ const ini = () => { const g = document.getElementById('pg-ingreso'); if(g) new MutationObserver(contarFotosRec).observe(g, {childList:true, subtree:true}); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini(); })();
 // Los servicios más usados (órdenes de los últimos 4 meses) salen primero; el resto con "Ver más".
+// Fecha en que la orden entró a su etapa actual (fechas_estado lo llena la base de datos sola).
+// Si no hay fecha guardada para esa etapa (órdenes de antes del cambio), se usa la fecha de ingreso.
+function fechaEtapa(o) {
+  const f = o && o.fechas_estado && o.fechas_estado[o.estado];
+  return f ? {fecha:f, exacta:true} : {fecha:o.fecha, exacta:false};
+}
 // Días en la misma etapa a partir de los cuales una orden se considera "quieta" (alerta en el panel de control)
 const ALERTA_DIAS = {
   pendiente:       {dias:2, txt:'Sin iniciar'},
@@ -2542,9 +2549,11 @@ async function abrirModalTecnico(id) {
   // --- Pasos del estado ---
   const pasos = [{v:'pendiente',l:'Pendiente'},{v:'en_proceso',l:'En proceso'},{v:'pendiente_admin',l:'Por aprobar'},{v:'listo',l:'Lista'},{v:'entregada',l:'Entregada'}];
   const idxP = Math.max(0, pasos.findIndex(p=>p.v===o.estado));
+  const fe = Object.assign({pendiente:o.fecha}, o.fechas_estado||{}, o.fecha_entrega?{entregada:o.fecha_entrega}:{});
+  const fmtPaso = f => { const d = new Date(f); return d.toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}).replace(/\s?([ap])\.?\s?m\.?/i,'$1m'); };
   html += '<div class="om-pasos">';
   pasos.forEach((p,k) => {
-    html += '<div class="om-paso'+(k<idxP?' hecho':k===idxP?' actual':'')+'"><span class="om-bola">'+(k<idxP?ico(IC.check,12):(k+1))+'</span><span class="om-paso-l">'+p.l+'</span></div>';
+    html += '<div class="om-paso'+(k<idxP?' hecho':k===idxP?' actual':'')+'"><span class="om-bola">'+(k<idxP?ico(IC.check,12):(k+1))+'</span><span class="om-paso-l">'+p.l+'</span>'+(fe[p.v]?'<span class="om-paso-f">'+fmtPaso(fe[p.v])+'</span>':'')+'</div>';
   });
   html += '</div>';
 
@@ -3911,7 +3920,7 @@ async function renderPanel() {
   listaEl.innerHTML = '';
 
   try {
-    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=fecha.desc', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,fechas_estado,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=fecha.desc', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const ordenes = await resp.json();
@@ -4018,20 +4027,21 @@ async function renderPanel() {
     // Órdenes quietas: llevan muchos días en la misma etapa (por ahora se cuenta desde que entró la orden)
     const quietas = ordenes.map(o => {
       const lim = ALERTA_DIAS[o.estado]; if(!lim) return null;
-      const dias = Math.floor((Date.now() - new Date(o.fecha).getTime()) / 86400000);
-      return dias >= lim.dias ? {o, dias, txt:lim.txt} : null;
+      const desde = fechaEtapa(o);
+      const dias = Math.floor((Date.now() - new Date(desde.fecha).getTime()) / 86400000);
+      return dias >= lim.dias ? {o, dias, txt:lim.txt, exacta:desde.exacta} : null;
     }).filter(Boolean).sort((a,b)=>b.dias-a.dias);
     const nQuietas = quietas.length;
     if(nQuietas) {
       const filas = quietas.map(q => `
         <div class="oq-fila" onclick="abrirModalTecnico('${q.o.id}')">
-          <div class="oq-dias${q.dias>=30?' rojo':''}"><b>${q.dias}</b><small>días</small></div>
+          <div class="oq-dias${q.dias>=30?' rojo':''}" title="${q.exacta?'Días en esta etapa':'Días desde que entró (fecha de la etapa sin registrar)'}"><b>${q.dias}</b><small>días${q.exacta?'':'*'}</small></div>
           <div class="oq-info"><div class="oq-top"><span class="oq-num">${q.o.id}</span><span class="oq-motivo">${q.txt}</span></div>
             <div class="oq-nom">${q.o.nombre||''}</div>
             <div class="oq-sub">${q.o.servicio||''} · ${q.o.tecnico||'Sin técnico'}</div></div>
           ${q.o.estado==='listo' && q.o.tel ? `<button class="oq-wa" onclick="event.stopPropagation();reenviarWAListo('${q.o.id}','${String(q.o.nombre||'').replace(/'/g,"\\'")}','${q.o.tel}')">Recordar</button>` : ''}
         </div>`).join('');
-      alertasHTML += `<div class="card oq-card"><div class="oq-head"><div class="oq-ico">⏱️</div><div><div class="oq-tit">${nQuietas===1?'1 orden quieta':nQuietas+' órdenes quietas'} hace días</div><div class="oq-nota">Sin iniciar ${ALERTA_DIAS.pendiente.dias}+ días, en proceso ${ALERTA_DIAS.en_proceso.dias}+, por aprobar ${ALERTA_DIAS.pendiente_admin.dias}+, lista sin recoger ${ALERTA_DIAS.listo.dias}+. Días contados desde que entró.</div></div></div>${filas}</div>`;
+      alertasHTML += `<div class="card oq-card"><div class="oq-head"><div class="oq-ico">⏱️</div><div><div class="oq-tit">${nQuietas===1?'1 orden quieta':nQuietas+' órdenes quietas'} hace días</div><div class="oq-nota">Sin iniciar ${ALERTA_DIAS.pendiente.dias}+ días, en proceso ${ALERTA_DIAS.en_proceso.dias}+, por aprobar ${ALERTA_DIAS.pendiente_admin.dias}+, lista sin recoger ${ALERTA_DIAS.listo.dias}+. Días en la etapa actual (* = contados desde que entró, porque esa etapa empezó antes de guardar fechas).</div></div></div>${filas}</div>`;
     }
 
     const nAprob = esperandoAdmin.length, nAvisar = listasParaAviso.length, nAutz = autzPend.length;
