@@ -341,6 +341,20 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
   #lista-tecnico>div[onclick]{margin-bottom:0!important;}
   #lista-tecnico>button,#lista-tecnico>.empty,#lista-tecnico>.loading{grid-column:1/-1;justify-self:start;}
   #lista-tecnico>.empty,#lista-tecnico>.loading{justify-self:stretch;}}
+.rec-tip{font-size:11.5px;color:var(--text3);margin:-4px 0 12px;}
+.rec-chips .rec-chip.extra{display:none;}
+.rec-chips.todos .rec-chip.extra{display:flex;}
+.rec-mas{grid-column:1/-1;background:transparent;border:1.5px dashed rgba(255,255,255,.18);border-radius:12px;padding:9px;color:#93c5fd;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;}
+.rec-mas:hover{border-color:#38bdf8;color:#e0f2fe;}
+.rec-fotos-cnt{font-size:12px;color:var(--text3);margin:2px 0 8px;}
+.rec-fotos-cnt.ok{color:#4ade80;font-weight:700;}
+@media(max-width:640px){.rec-hero{padding:12px 16px!important;border-radius:16px!important;margin-bottom:12px!important;}
+  .rec-hero-t{font-size:18px!important;}.rec-hero-s{font-size:11.5px!important;}.rec-hero-ico{font-size:28px!important;}}
+@media(min-width:1000px){.rec-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
+  .rec-col>.card{margin-bottom:16px;}
+  .rec-foot{position:sticky;bottom:0;z-index:5;padding:12px 0 14px;background:linear-gradient(180deg,rgba(11,17,32,0),#0b1120 35%);}
+  .rec-foot .rec-falta{margin-bottom:8px;}
+  .rec-foot .rec-falta.no{background:#2a1d14!important;}.rec-foot .rec-falta.si{background:#11261b!important;}}
 @media(prefers-reduced-motion:reduce){.sb-ico,.tb-ico,.screen.active,.modal-overlay.open .modal,.btn-primary:hover::after{animation:none!important;}}
 
 /* ===== NUEVA ORDEN: diseño animado ===== */
@@ -357,10 +371,10 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 #screen-recepcion .step-lbl{font-size:10.5px;}
 #screen-recepcion .step-line{height:4px;}
 @keyframes rtePulseAzul{0%{box-shadow:0 0 0 0 rgba(99,102,241,.5);}70%{box-shadow:0 0 0 10px rgba(99,102,241,0);}100%{box-shadow:0 0 0 0 rgba(99,102,241,0);}}
-#rec-p1>.card,#rec-p2>.card{position:relative;overflow:hidden;border:none;border-radius:18px;padding-left:22px;animation:rteFadeUp .45s ease both;transition:box-shadow .2s ease;}
-#rec-p1>.card::before,#rec-p2>.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rec-c,#6366f1);}
-#rec-p1>.card:focus-within{box-shadow:0 10px 28px rgba(79,70,229,.14);}
-#rec-p1>.card:nth-of-type(2){animation-delay:.06s;}#rec-p1>.card:nth-of-type(3){animation-delay:.12s;}#rec-p1>.card:nth-of-type(4){animation-delay:.18s;}
+#rec-p1 .card,#rec-p2>.card{position:relative;overflow:hidden;border:none;border-radius:18px;padding-left:22px;animation:rteFadeUp .45s ease both;transition:box-shadow .2s ease;}
+#rec-p1 .card::before,#rec-p2>.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rec-c,#6366f1);}
+#rec-p1 .card:focus-within{box-shadow:0 10px 28px rgba(79,70,229,.14);}
+#rec-p1 .card:nth-of-type(2){animation-delay:.06s;}#rec-p1 .card:nth-of-type(3){animation-delay:.12s;}#rec-p1 .card:nth-of-type(4){animation-delay:.18s;}
 .rec-ct{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--text);text-transform:none;letter-spacing:0;margin-bottom:14px;}
 .rec-ct .ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--rec-bg,#eef2ff);flex-shrink:0;}
 .rec-ct small{display:block;font-size:11.5px;font-weight:500;color:var(--text3);margin-top:1px;}
@@ -382,13 +396,13 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .rec-falta{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;border-radius:12px;padding:10px 12px;margin-bottom:10px;transition:all .25s ease;}
 .rec-falta.no{background:#fff7ed;color:#c2410c;border:1.5px dashed #fdba74;}
 .rec-falta.si{background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;}
-#rec-p1>.btn-primary{padding:15px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(120deg,#4f46e5,#6366f1,#16a34a);background-size:200% 200%;animation:rteGrad 6s ease infinite;box-shadow:0 8px 22px rgba(79,70,229,.3);}
+#rec-p1 .rec-foot>.btn-primary{padding:15px;font-size:16px;font-weight:800;border-radius:14px;background:linear-gradient(120deg,#4f46e5,#6366f1,#16a34a);background-size:200% 200%;animation:rteGrad 6s ease infinite;box-shadow:0 8px 22px rgba(79,70,229,.3);}
 #rec-p2 .order-num-big{background:linear-gradient(120deg,#4f46e5,#0ea5e9,#16a34a);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:40px;}
 #rec-p2 .divider{border:none;border-top:2px dashed #e2e8f0;background:none;height:0;}
 #rec-bloque-postguar>div:first-child{animation:rtePop .5s cubic-bezier(.2,1.4,.4,1) both;}
 #rec-bloque-postguar>div:first-child>div:first-child{display:inline-block;animation:rteFloat 2.5s ease-in-out infinite;}
 @keyframes rtePop{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:none;}}
-@media(prefers-reduced-motion:reduce){.rec-hero,.rec-hero-ico,#rec-p1>.card,#rec-p2>.card,#screen-recepcion .step-circle.active,#rec-p1>.btn-primary,#rec-bloque-postguar>div:first-child,#rec-bloque-postguar>div:first-child>div:first-child{animation:none!important;}}
+@media(prefers-reduced-motion:reduce){.rec-hero,.rec-hero-ico,#rec-p1 .card,#rec-p2>.card,#screen-recepcion .step-circle.active,#rec-p1 .rec-foot>.btn-primary,#rec-bloque-postguar>div:first-child,#rec-bloque-postguar>div:first-child>div:first-child{animation:none!important;}}
 @media(prefers-reduced-motion:reduce){.home-hero,.home-hero-bici,.home-mod-btn,#home-stats>div,.login-blob,.login-logo,.login-btn,.login-btn::after,.login-card,.home-dot{animation:none!important;}}
 </style>
 </head>
@@ -537,20 +551,23 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
         <div class="step-node"><div class="step-circle" id="st3">3</div><div class="step-lbl">WhatsApp</div></div>
       </div>
       <div id="rec-p1">
+       <div class="rec-cols">
+        <div class="rec-col">
         <div class="card rec-c-cli">
-          <div class="rec-ct"><span class="ico">👤</span><div>Cliente<small>¿Quién trae el vehículo?</small></div></div>
-          <div class="row2">
-            <div class="field"><label>Nombre</label><input type="text" id="r-nombre" placeholder="Ej: María"></div>
-            <div class="field"><label>Apellido</label><input type="text" id="r-apellido" placeholder="Ej: García"></div>
-          </div>
+          <div class="rec-ct"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rec-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><div>Cliente<small>¿Quién trae el vehículo?</small></div></div>
           <div class="row2">
             <div class="field"><label>Teléfono / WhatsApp</label><input type="tel" id="r-tel" placeholder="3001234567" oninput="buscarClientePorTel(this.value)"></div>
             <div class="field"><label>Nº Documento</label><input type="text" id="r-documento" placeholder="Cédula o ID"></div>
           </div>
+          <div class="rec-tip">Si el cliente ya vino antes, al escribir su teléfono se llenan sus datos.</div>
           <div id="r-cliente-encontrado" style="display:none;font-size:12px;color:var(--green,#16a34a);font-weight:600;margin-top:-6px;margin-bottom:10px;"></div>
+          <div class="row2">
+            <div class="field"><label>Nombre</label><input type="text" id="r-nombre" placeholder="Ej: María"></div>
+            <div class="field"><label>Apellido</label><input type="text" id="r-apellido" placeholder="Ej: García"></div>
+          </div>
         </div>
         <div class="card rec-c-veh">
-          <div class="rec-ct"><span class="ico">🛴</span><div>Vehículo<small>Marca, modelo y color</small></div></div>
+          <div class="rec-ct"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rec-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h2l3 11.5M5.5 17.5h9L17 6"/></svg></span><div>Vehículo<small>Marca, modelo y color</small></div></div>
           <div class="row2">
             <div class="field"><label>Marca</label><input type="text" id="r-marca" placeholder="Ej: Specialized, Trek"></div>
             <div class="field"><label>Referencia / Modelo</label><input type="text" id="r-referencia" placeholder="Ej: Turbo Vado 4.0"></div>
@@ -558,8 +575,10 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
           <div class="field"><label>Color</label><input type="text" id="r-color" placeholder="Toca uno o varios colores, o escríbelos" oninput="pintarColoresRec()">
             <div class="rec-colores" id="rec-colores"></div></div>
         </div>
+        </div>
+        <div class="rec-col">
         <div class="card rec-c-srv">
-          <div class="rec-ct"><span class="ico">🔧</span><div>Servicio<small>Toca el trabajo que se va a hacer</small></div></div>
+          <div class="rec-ct"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rec-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><div>Servicio<small>Toca el trabajo que se va a hacer</small></div></div>
           <div class="field"><label>Técnico asignado</label>
             <select id="r-tecnico">
               <option value="">Sin asignar</option>
@@ -602,24 +621,29 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
           <div class="field"><label>Descripción / falla reportada</label><textarea id="r-desc" placeholder="Describe el problema..."></textarea></div>
         </div>
         <div class="card rec-c-foto">
-          <div class="rec-ct"><span class="ico">📸</span><div>Fotos de ingreso<small>Así llegó el vehículo al taller</small></div></div>
+          <div class="rec-ct"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rec-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><div>Fotos de ingreso<small>Así llegó el vehículo al taller</small></div></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
             <button onclick="document.getElementById('f-ingreso-camara').click()" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:1.5px solid rgba(99,102,241,0.3);border-radius:12px;padding:16px 10px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;color:#4f46e5;transition:all .18s;" onmouseover="this.style.background='linear-gradient(135deg,#e0e7ff,#c7d2fe)'" onmouseout="this.style.background='linear-gradient(135deg,#eef2ff,#e0e7ff)'">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8"><rect x="2" y="6" width="20" height="15" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-3h5L16 6"/></svg>
-              📷 Tomar foto
+              Tomar foto
             </button>
             <button onclick="document.getElementById('f-ingreso-archivo').click()" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid rgba(22,163,74,0.3);border-radius:12px;padding:16px 10px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;color:#16a34a;transition:all .18s;" onmouseover="this.style.background='linear-gradient(135deg,#dcfce7,#bbf7d0)'" onmouseout="this.style.background='linear-gradient(135deg,#f0fdf4,#dcfce7)'">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              📎 Adjuntar foto
+              Adjuntar foto
             </button>
           </div>
           <input type="file" id="f-ingreso-camara" accept="image/*" capture="environment" multiple style="display:none" onchange="previewFotos(this,'pg-ingreso')">
           <input type="file" id="f-ingreso-archivo" accept="image/*" multiple style="display:none" onchange="previewFotos(this,'pg-ingreso')">
+          <div class="rec-fotos-cnt" id="rec-fotos-cnt">Aún no hay fotos. Toma por lo menos una de cada lado.</div>
           <div class="photo-grid" id="pg-ingreso"></div>
           <div class="upload-progress" id="prog-ingreso" style="display:none"><div class="upload-progress-bar" id="prog-bar-ingreso" style="width:0%"></div></div>
         </div>
+        </div>
+       </div>
+        <div class="rec-foot">
         <div class="rec-falta no" id="rec-falta">⚠️ Falta: nombre, teléfono y servicio</div>
         <button class="btn btn-primary" onclick="recepcionP2()">Continuar →</button>
+        </div>
       </div>
       <div id="rec-p2" style="display:none">
         <div class="card">
@@ -1858,21 +1882,39 @@ function resetRecepcion() {
 }
 // ===== Nueva orden: botones de servicio, colores y aviso de datos faltantes (solo visual) =====
 const REC_SERV_EMOJI = {'Mantenimiento Full':'🛠️','Mantenimiento Básico':'🔧','Despinche':'🛞','Revisión eléctrica':'⚡','Lavada':'🫧','Revisión de frenos':'🛑','Reparación de tapas':'🧩','Revisión general':'🔍','Cambio de batería':'🔋','Cambio de motor':'⚙️','Frenos y mecánica':'🔩','Pantalla / controlador':'📟','Diagnóstico completo':'🩺','Otro':'✏️'};
+function contarFotosRec() {
+  const g = document.getElementById('pg-ingreso'), c = document.getElementById('rec-fotos-cnt');
+  if(!g || !c) return;
+  const n = g.querySelectorAll('img').length;
+  c.textContent = n ? (n === 1 ? '✓ 1 foto agregada' : '✓ ' + n + ' fotos agregadas') : 'Aún no hay fotos. Toma por lo menos una de cada lado.';
+  c.classList.toggle('ok', n > 0);
+}
+(function(){ const ini = () => { const g = document.getElementById('pg-ingreso'); if(g) new MutationObserver(contarFotosRec).observe(g, {childList:true, subtree:true}); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ini); else ini(); })();
+// Los servicios más usados (órdenes de los últimos 4 meses) salen primero; el resto con "Ver más".
+const REC_SERV_TOP = ['Despinche','Mantenimiento Full','Lavada','Mantenimiento Básico','Revisión eléctrica','Otro'];
 function pintarChipsServicio() {
   const cont = document.getElementById('rec-chips'), sel = document.getElementById('r-servicio');
   if(!cont || !sel) return;
   if(!cont.children.length) {
-    Array.from(sel.options).forEach(o => {
-      if(!o.value) return;
+    const ops = Array.from(sel.options).filter(o => o.value);
+    ops.sort((a,b) => { const ia = REC_SERV_TOP.indexOf(a.value), ib = REC_SERV_TOP.indexOf(b.value); return (ia<0?99:ia) - (ib<0?99:ib); });
+    ops.forEach(o => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'rec-chip'; b.dataset.v = o.value;
+      b.type = 'button'; b.className = 'rec-chip' + (REC_SERV_TOP.includes(o.value) ? '' : ' extra'); b.dataset.v = o.value;
       b.innerHTML = '<span class="e">'+(REC_SERV_EMOJI[o.value]||'🔧')+'</span><span></span>';
       b.lastChild.textContent = o.value;
       b.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); };
       cont.appendChild(b);
     });
+    const mas = document.createElement('button');
+    mas.type = 'button'; mas.className = 'rec-mas'; mas.textContent = 'Ver más servicios ▾';
+    mas.onclick = () => { const t = cont.classList.toggle('todos'); mas.textContent = t ? 'Ver menos ▴' : 'Ver más servicios ▾'; };
+    cont.appendChild(mas);
   }
   cont.querySelectorAll('.rec-chip').forEach(b => b.classList.toggle('sel', b.dataset.v === sel.value));
+  const elegido = cont.querySelector('.rec-chip.extra.sel');
+  if(elegido && !cont.classList.contains('todos')) { cont.classList.add('todos'); const m = cont.querySelector('.rec-mas'); if(m) m.textContent = 'Ver menos ▴'; }
 }
 const REC_COLORES = [['Negro','#111827'],['Blanco','#ffffff'],['Gris','#9ca3af'],['Rojo','#dc2626'],['Azul','#2563eb'],['Verde','#16a34a'],['Amarillo','#facc15'],['Naranja','#f97316'],['Rosado','#ec4899'],['Morado','#7c3aed'],['Lila','#c4b5fd'],['Vinotinto','#7f1d1d'],['Café','#78350f'],['Beige','#e7d8b8'],['Plateado','#d1d5db'],['Dorado','#ca8a04'],['Azul oscuro','#1e3a8a'],['Azul claro','#7dd3fc'],['Turquesa','#14b8a6'],['Verde militar','#4d5d2b']];
 function pintarColoresRec() {
