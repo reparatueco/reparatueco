@@ -594,6 +594,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
  .ad-th{display:none}.ad-tr{grid-template-columns:56px 1fr auto 24px;grid-template-areas:"f c v x" "f k k k" "f m m m";gap:2px 8px}
  .ad-tr>.ad-f{grid-area:f}.ad-tr>.ad-c{grid-area:c}.ad-tr>.ad-k{grid-area:k}.ad-tr>.ad-m{grid-area:m}.ad-tr>.v{grid-area:v}.ad-tr>div:last-child:not(.v){grid-area:x}
  .ad-tr4{grid-template-columns:56px 1fr auto;grid-template-areas:"f c v" "f m m"}}
+.vt-rapido{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;background:#0b1222!important;border:1px dashed rgba(251,191,36,.55);border-radius:12px;color:#fbbf24!important;font-family:var(--sans);font-size:14px;font-weight:800;padding:11px 14px;cursor:pointer;text-align:left}
+.vt-rapido small{font-weight:600;font-size:12px;color:#94a3b8!important;margin-left:auto}
+.vt-rapido:hover{border-style:solid}
 /* ===== Inventario ===== */
 .iv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .iv-stat{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer}
@@ -5486,6 +5489,8 @@ async function renderVentas(el) {
     <div id="venta-resultados" style="position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(99,102,241,0.15);"></div>
   </div>
 
+  <button class="vt-rapido" onclick="servicioRapido()"><span>⚡</span> Servicio rápido sin orden <small>calibración, ajuste, revisión…</small></button>
+
   <!-- Tabla productos -->
   <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;margin-top:10px;">
     <div style="display:grid;grid-template-columns:1fr auto auto auto auto;background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 14px;gap:8px;">
@@ -5608,6 +5613,29 @@ function abrirPago() {
   const subtotal=carritoVenta.reduce((s,i)=>s+(i.precio_unitario*i.cantidad),0);
   const pagoEl=document.getElementById('venta-pago');
   if(pagoEl) { pagoEl.style.display=''; renderFormPago(subtotal); pagoEl.scrollIntoView({behavior:'smooth'}); }
+}
+
+// ===== Servicio rápido (sin orden, precio libre) =====
+const SERV_RAPIDOS = ['Calibración de llantas','Ajuste de frenos','Ajuste general','Revisión sencilla','Apretar tornillos','Despinche'];
+function servicioRapido() {
+  let h = _invCab('⚡ Servicio rápido');
+  h += '<div class="iv-nota" style="margin-top:0">Para trabajos cortos que se cobran sin crear orden.</div>';
+  h += '<div class="iv-chips">'+SERV_RAPIDOS.map(x=>'<button class="iv-chip" onclick="document.getElementById(\'sr-que\').value=this.textContent;document.getElementById(\'sr-valor\').focus()">'+x+'</button>').join('')+'</div>';
+  h += '<div class="iv-form"><label class="iv-full">¿Qué se hizo?<input id="sr-que" class="iv-in" maxlength="80" placeholder="Ej: Calibración de llantas y ajuste de freno trasero"></label>';
+  h += '<label class="iv-full">¿Cuánto se cobra?<input id="sr-valor" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="0" onkeydown="if(event.key===\'Enter\')agregarServicioRapido()"></label></div>';
+  h += '<div class="iv-pie"><button class="ad-btn" onclick="agregarServicioRapido()">Agregar a la venta</button></div>';
+  invModal(h, '', 'sr-ov');
+  setTimeout(() => document.getElementById('sr-que')?.focus(), 60);
+}
+function agregarServicioRapido() {
+  const que = (document.getElementById('sr-que')?.value||'').trim();
+  const valor = Math.round(Number(document.getElementById('sr-valor')?.value||0));
+  if(!que) { showToast('⚠ Escribe qué se hizo'); return; }
+  if(!(valor > 0)) { showToast('⚠ Escribe cuánto se cobra'); return; }
+  carritoVenta.push({id:'rapido_'+Date.now(), nombre:'Servicio rápido: '+que, tipo:'servicio', codigo_barras:'', cantidad:1, precio_venta:valor, precio_unitario:valor});
+  document.getElementById('sr-ov')?.remove();
+  renderTablaPos();
+  showToast('✓ Agregado: '+que);
 }
 
 function cambiarCantidad(idx,delta) { carritoVenta[idx].cantidad=Math.max(1,carritoVenta[idx].cantidad+delta); renderTablaPos(); }
