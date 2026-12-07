@@ -871,6 +871,13 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .mp-tag.tarjeta{background:rgba(251,191,36,.15)!important;color:#fcd34d!important}
 .mp-tag.mixto{background:rgba(103,232,249,.15)!important;color:#67e8f9!important}
 .mp-split{font-size:11px;color:#94a3b8!important}
+.pg-det{margin-top:8px;max-width:420px;background:rgba(124,58,237,.06);border:1px dashed rgba(124,58,237,.3);border-radius:8px;padding:6px 8px;font-size:11.5px}
+.pg-tit{font-weight:700;font-size:11px;color:#7c3aed;margin-bottom:3px}
+.pg-fila{display:flex;align-items:center;gap:6px;padding:2px 0}
+.pg-fila .pg-t{flex:1;color:var(--text2);white-space:nowrap}
+.pg-fila b{font-family:var(--mono);font-size:12px}
+.pg-fila .mp-tag{font-size:10px}
+.pg-cargando{color:var(--text2);font-size:11px}
 .mp-oculto{display:none!important}
 @media(max-width:760px){
  .hc-kpis{grid-template-columns:repeat(2,1fr)}.hc-kpi.efe{grid-column:1/-1}.hc-kpis-mes .hc-kpi:last-child{grid-column:1/-1}
@@ -7399,9 +7406,10 @@ async function cargarVentasHoy() {
       html += '<button data-vid="'+v.id+'" onclick="event.stopPropagation();imprimirVenta(this.dataset.vid)" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;padding:4px 8px;cursor:pointer;">🖨️</button>';
       html += '<button data-vid="'+v.id+'" onclick="event.stopPropagation();abrirAnulacion(this.dataset.vid)" style="background:rgba(255,23,68,0.12);color:var(--red);border:1px solid rgba(255,23,68,0.3);border-radius:6px;font-size:11px;padding:4px 8px;cursor:pointer;font-weight:600;">Anular</button>';
     }
-    html += '</div></div></div>';
+    html += '</div></div>'+(anulada ? '' : htmlPgDetHueco(v))+'</div>';
   });
   el.innerHTML = html;
+  llenarDetallesPago(el, ventas.filter(v=>v.tipo!=='anulada'));
 }
 
 async function imprimirVenta(id) {
@@ -9182,6 +9190,33 @@ function lineasAbonosVenta(v, lista) {
   return out;
 }
 
+// ===== Caja: cómo se pagó una venta que tenía abonos (cada abono con su medio y fecha + el pago final) =====
+// Solo pantalla: no cambia ningún total. Las filas llevan <div class="pg-det" data-vk="..."> y se llenan después.
+function htmlPgDetHueco(v) { return abonoAplicadoVenta(v) > 0 ? '<div class="pg-det" data-vk="'+_escH(v.id||v.orden_id||'')+'"><span class="pg-cargando">Buscando cómo pagó…</span></div>' : ''; }
+function htmlDetallePagoVenta(v, lista) {
+  const fila = (t, met, val) => '<div class="pg-fila"><span class="pg-t">'+_escH(t)+'</span>'+(met?'<span class="mp-tag '+_escH(met)+'">'+_escH(nombreMetodo(met))+'</span>':'')+'<b>'+_pesos(val)+'</b></div>';
+  const aplicado = abonoAplicadoVenta(v);
+  let h = '<div class="pg-tit">Cómo pagó el total '+_pesos(v.total)+'</div>';
+  (lista||[]).forEach((a,i) => { h += fila(ordinalAbono(i+1)+' abono · '+a.f, a.m, a.v); });
+  const suma = (lista||[]).reduce((s,a)=>s+a.v,0);
+  if(aplicado - suma > 0) h += fila((lista||[]).length ? 'Otros abonos' : 'Abonos anteriores', '', aplicado - suma);
+  const fin = 'Pago final · '+fechaCortaCO(v.fecha);
+  const partes = partesPagoVenta(v);
+  if(partes.length) partes.forEach(x => { h += fila(fin, x[0], x[1]); });
+  else if(cobradoVenta(v) > 0) h += fila(fin, metodoClaveVenta(v), cobradoVenta(v));
+  return h;
+}
+async function llenarDetallesPago(cont, ventas) {
+  if(!cont) return;
+  const con = (ventas||[]).filter(v => abonoAplicadoVenta(v) > 0);
+  if(!con.length) return;
+  const mapa = await abonosPreviosDeVentas(con).catch(() => ({}));
+  con.forEach(v => {
+    const k = String(v.id||v.orden_id||'');
+    cont.querySelectorAll('.pg-det').forEach(d => { if(d.dataset.vk === k) d.innerHTML = htmlDetallePagoVenta(v, mapa[v.id || v.orden_id] || []); });
+  });
+}
+
 // ===== Medio de pago: quién pagó en efectivo, con otro medio o mixto =====
 const MET_PAGO_N = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta',consignacion:'Consignación',mixto:'Mixto',abonos:'Con abonos'};
 const MET_PAGO_ORDEN = ['efectivo','nequi','daviplata','transferencia','tarjeta','consignacion','mixto','abonos'];
@@ -9260,7 +9295,9 @@ async function verMovimientosCierre(tid, btn) {
       fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago&tipo=in.(ingreso,gasto,abono,abono_orden,apertura)&'+rango+'&order=fecha.asc', {headers:H})
     ]);
     if(!rv.ok || !rc.ok) throw new Error('No se pudieron leer los movimientos');
-    cont.innerHTML = htmlMovimientosCierre(await rv.json(), await rc.json());
+    const _vs = await rv.json();
+    cont.innerHTML = htmlMovimientosCierre(_vs, await rc.json());
+    llenarDetallesPago(cont, _vs.filter(v=>v.tipo!=='anulada'));
     cont.dataset.cargado = '1';
   } catch(e) {
     cont.innerHTML = '<div style="color:var(--red);font-size:12px;padding:6px 0;">❌ '+e.message+'</div>';
@@ -9283,7 +9320,7 @@ function htmlMovimientosCierre(ventas, caja) {
     movs.push({fecha:v.fecha, clase: anulada?'anul':(acc?'acc':'venta'), met: anulada ? 'x' : metodoClaveVenta(v),
       tipo: anulada ? 'Venta anulada' : acc ? 'Accesorios (aparte)' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
       desc: (v.cliente_nombre||'Cliente general') + (items?' · '+items:'') + (aplicado>0?' · ya tenía abonos por '+_pesos(aplicado):'') + (anulada&&v.motivo_anulacion?' · '+v.motivo_anulacion:''),
-      metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+', oid: v.orden_id || ''});
+      metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+', oid: v.orden_id || '', pg: anulada ? '' : htmlPgDetHueco(v)});
   });
   caja.forEach(m => {
     const val = Number(m.valor||0);
@@ -9306,7 +9343,7 @@ function htmlMovimientosCierre(ventas, caja) {
   movs.forEach(m => {
     const hora = new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
     const oa = m.oid ? ' cj-orden" data-oid="'+_escH(m.oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden' : '';
-    h += '<div data-met="'+_escH(m.met)+'" class="cm-fila cm-'+m.clase+oa+'"><div class="cm-hora">'+hora+'</div><div class="cm-tipo"><span class="cm-pill">'+esc(m.tipo)+'</span></div><div class="cm-desc">'+esc(m.desc)+(m.oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</div><div class="cm-met">'+(m.met==='x' ? esc(m.metodo||'—') : htmlTagMetodo(m.met)+(m.met==='mixto'?'<div class="mp-split">'+esc(m.metodo)+'</div>':''))+'</div><div class="cm-val">'+m.signo+_pesos(m.valor)+'</div></div>';
+    h += '<div data-met="'+_escH(m.met)+'" class="cm-fila cm-'+m.clase+oa+'"><div class="cm-hora">'+hora+'</div><div class="cm-tipo"><span class="cm-pill">'+esc(m.tipo)+'</span></div><div class="cm-desc">'+esc(m.desc)+(m.oid?' <span class="cj-ver">Ver orden ›</span>':'')+(m.pg||'')+'</div><div class="cm-met">'+(m.met==='x' ? esc(m.metodo||'—') : htmlTagMetodo(m.met)+(m.met==='mixto'?'<div class="mp-split">'+esc(m.metodo)+'</div>':''))+'</div><div class="cm-val">'+m.signo+_pesos(m.valor)+'</div></div>';
   });
   return h + '</div>';
 }
