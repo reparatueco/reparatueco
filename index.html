@@ -632,6 +632,28 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .ad-f,.ad-m,.ad-k{color:#94a3b8!important;font-size:12px}.ad-c{color:#e2e8f0!important;min-width:0;word-break:break-word}
 .ad-tr .v{text-align:right;font-family:var(--mono);font-weight:700;color:#4ade80!important;white-space:nowrap}.ad-tr .v.neg{color:#f87171!important}
 .ad-x{background:none!important;border:none;color:#64748b!important;cursor:pointer;font-size:13px}.ad-x:hover{color:#f87171!important}
+.om-calif:empty{display:none}.om-calif{margin-top:8px}
+.cal-om{border-radius:12px;padding:12px 14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);font-size:13px;color:#e2e8f0}
+.cal-om.baja{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35)}
+.cal-om.vacia{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.2);color:#94a3b8;text-align:center}
+.cal-om-t{font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cal-om-c{margin-top:6px;font-style:italic;color:#cbd5e1}.cal-om-f{margin-top:4px;font-size:11px;color:#94a3b8}
+.cal-st{color:#fbbf24!important;letter-spacing:1px;font-size:15px;white-space:nowrap}.cal-st i{font-style:normal;color:#334155!important}
+.cal-resumen{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cal-prom{display:flex;flex-direction:column;align-items:center;min-width:120px}.cal-prom b{font-size:40px;line-height:1;color:#fbbf24!important;font-family:var(--mono)}.cal-prom .cal-st{font-size:20px;margin:4px 0}.cal-prom>span:last-child{font-size:12px;color:#94a3b8!important}
+.cal-barras{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+.cal-bar{display:grid;grid-template-columns:34px 1fr 28px;gap:8px;align-items:center;font-size:12px;color:#94a3b8!important}.cal-bar div{height:9px;border-radius:9px;background:#0b1222!important;overflow:hidden}.cal-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)!important;border-radius:9px}.cal-bar b{color:#e2e8f0!important;text-align:right}
+.cal-filtros{display:flex;gap:6px;flex-wrap:wrap}.cal-filtros .ad-btn2{padding:6px 12px;font-size:12px}.cal-filtros .ad-btn2.on{background:rgba(103,232,249,.15)!important}
+.cal-lista{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cal-item{background:#0b1222!important;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+.cal-item.baja{border-color:rgba(248,113,113,.5);background:rgba(127,29,29,.18)!important}
+.cal-item-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.cal-orden{background:none!important;border:1px solid rgba(103,232,249,.35);border-radius:8px;color:#67e8f9!important;font-family:var(--mono);font-size:12px;font-weight:700;padding:2px 8px;cursor:pointer}
+.cal-quien{color:#cbd5e1!important;flex:1;min-width:120px}.cal-fecha{color:#94a3b8!important}
+.cal-com{margin-top:6px;font-size:14px;color:#e2e8f0!important;font-style:italic}.cal-com.sin{font-style:normal;color:#64748b!important;font-size:12px}
+.cal-rev{margin-top:8px;background:rgba(248,113,113,.12)!important;border:1px solid rgba(248,113,113,.4);border-radius:8px;color:#fca5a5!important;font-family:var(--sans);font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer}
+.cal-rev.ok{background:none!important;border:none;color:#4ade80!important;padding:0}
+#cal-mes{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#e2e8f0!important;font-family:var(--sans);font-size:14px;padding:7px 10px}
+#cal-badge{background:#dc2626!important;color:#fff!important;border-color:#dc2626}
 .ad-vacio{font-size:13px;color:#94a3b8!important;padding:10px 0}
 .rd-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
 .rd-col,.rd-res{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px}
@@ -969,6 +991,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       </button>
       <button class="sidebar-nav-item solo-admin" id="nav-misgastos" onclick="irAdmin('gastos',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Mis gastos
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-calificaciones" onclick="irAdmin('calificaciones',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>Calificaciones <span class="sb-pronto" id="cal-badge" style="display:none"></span>
       </button>
       <button class="sidebar-nav-item solo-admin" id="nav-cierres" onclick="irCaja('cierres',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Cierres de caja
@@ -1900,12 +1925,14 @@ const _hoyCO = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0,10);
 const _escA = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function irAdmin(vista, el) {
   if(esRecepcionActual()) { showToast('🔒 Solo el administrador puede entrar aquí'); return; }
-  _adminVista = vista; goScreen('admin', el || document.getElementById(vista==='gastos'?'nav-misgastos':'nav-resumen'));
+  _adminVista = vista; goScreen('admin', el || document.getElementById(({gastos:'nav-misgastos', calificaciones:'nav-calificaciones'})[vista] || 'nav-resumen'));
 }
 function renderAdmin() {
   const t = document.getElementById('admin-titulo');
-  if(t) t.textContent = _adminVista === 'gastos' ? 'Mis gastos' : 'Resumen del día';
-  if(_adminVista === 'gastos') renderMisGastos(); else renderResumenDia();
+  if(t) t.textContent = ({gastos:'Mis gastos', calificaciones:'Calificaciones de clientes'})[_adminVista] || 'Resumen del día';
+  if(_adminVista === 'gastos') renderMisGastos();
+  else if(_adminVista === 'calificaciones') renderCalificaciones();
+  else renderResumenDia();
 }
 function _leerGasto(m) { let c = {}; try { c = JSON.parse(m.concepto||'{}') || {}; } catch(e) { c = {concepto:m.concepto}; } return {id:m.id, fecha:m.fecha, valor:Number(m.valor||0), metodo:m.metodo_pago, concepto:c.concepto||'', categoria:c.categoria||'Otros'}; }
 const _metNom = k => (METODO_GASTO.find(x=>x[0]===k)||[k,({efectivo:'Efectivo de caja'})[k]||k||''])[1];
@@ -2379,6 +2406,15 @@ function msgOrdenLista(nombre, taller, id) {
     + 'Puedes pasar dentro de nuestro horario de atención o escribirnos para coordinar la entrega. 🛵⚡\n\n'
     + '¡Te esperamos! 😊\n\n'
     + '📲 *Ver tu orden:*\n' + linkOrden(id);
+}
+
+function msgPedirCalificacion(nombre, taller, id) {
+  return '¡Hola ' + (nombre || '') + '! 👋\n\n'
+    + 'Gracias por confiar en *' + taller + '* ⚡\n\n'
+    + '⭐ *¿Qué tal te pareció el servicio?*\n'
+    + 'Califícanos de 1 a 5 estrellas aquí, te toma menos de un minuto:\n'
+    + linkOrden(id) + '\n\n'
+    + 'Tu opinión nos ayuda a mejorar. 🙌';
 }
 
 // ===== RECEPCIÓN =====
@@ -3536,10 +3572,12 @@ async function abrirModalTecnico(id) {
     else html += '<div class="om-info om-info-verde">Lista. La administradora avisará al cliente</div>';
   } else if(o.estado === 'entregada') {
     html += '<div class="om-info">Esta orden ya fue entregada al cliente</div>';
+    if(esAdmin) html += '<div id="om-calif-'+id+'" class="om-calif"></div>';
   }
   if(puedeCobrar && telDig) {
     html += '<div class="om-wa2">';
     if((o.estado === 'listo' && !o.aviso_admin_listo) || o.estado === 'pendiente_admin') html += '<button class="om-btn2 om-wa" onclick="reenviarWAListo(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\')">'+ico(IC.send,14)+'Avisar que está lista</button>';
+    if(o.estado === 'entregada') html += '<button class="om-btn2 om-wa" onclick="pedirCalificacionWA(\''+id+'\',\''+nomEsc+'\',\''+o.tel+'\')">'+ico(IC.send,14)+'Pedir calificación</button>';
     html += '<button class="om-btn2" onclick="reenviarWARecepcion(\''+id+'\')">'+ico(IC.send,14)+'Reenviar registro</button>';
     html += '</div>';
   }
@@ -3659,6 +3697,7 @@ async function abrirModalTecnico(id) {
   const mb = document.getElementById('modal-body');
   mb.innerHTML = html;
   _omPreciosAlAbrir = {id, estado: o.estado, txt: omResumenPrecios(repsArr)};
+  if(esAdmin && o.estado === 'entregada') cargarCalifOrden(id);
   // Guardado automático del diagnóstico y los repuestos mientras se escribe
   mb.oninput = function(ev){
     const t = ev.target;
@@ -4087,6 +4126,89 @@ function reenviarWAListo(ordenId, nombre, tel) {
   let t = tel.replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
+}
+
+function pedirCalificacionWA(ordenId, nombre, tel) {
+  const msg = msgPedirCalificacion(nombre, cfg.nombre || 'ReparaTuEco', ordenId);
+  let t = String(tel||'').replace(/\D/g,'');
+  if(!t.startsWith('57')) t='57'+t;
+  window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
+}
+
+// ===== CALIFICACIONES DE CLIENTES (solo administrador) =====
+const CAL_ESTR = n => '<span class="cal-st">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>';
+let _calMes = '', _calFiltro = 'todas';
+async function cargarCalifOrden(id) {
+  const el = document.getElementById('om-calif-'+id); if(!el) return;
+  try {
+    const { data, error } = await db.from('calificaciones').select('*').eq('orden_id', id).limit(1);
+    if(error) return; // la tabla aún no existe
+    const k = (data||[])[0];
+    el.innerHTML = k
+      ? '<div class="cal-om'+(k.estrellas<=3?' baja':'')+'"><div class="cal-om-t">Calificación del cliente '+CAL_ESTR(k.estrellas)+'</div>'
+        + (k.comentario ? '<div class="cal-om-c">“'+_escA(k.comentario)+'”</div>' : '')
+        + '<div class="cal-om-f">'+new Date(k.creada).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div></div>'
+      : '<div class="cal-om vacia">El cliente todavía no ha calificado. Puedes pedírselo con el botón <b>Pedir calificación</b>.</div>';
+  } catch(e) {}
+}
+async function renderCalificaciones() {
+  const el = document.getElementById('admin-contenido'); if(!el) return;
+  if(!_calMes) _calMes = _hoyCO().slice(0,7);
+  el.innerHTML = '<div class="ad-card"><div class="ad-fila-t"><div class="ad-card-t">Cómo nos califican los clientes</div><input type="month" id="cal-mes" value="'+_calMes+'" max="'+_hoyCO().slice(0,7)+'" onchange="_calMes=this.value;renderCalificaciones()"></div><div id="cal-cont"><div class="ad-vacio">Cargando…</div></div></div>';
+  const cont = document.getElementById('cal-cont');
+  try {
+    const [y,m] = _calMes.split('-').map(Number);
+    const desde = new Date(Date.UTC(y,m-1,1,5)).toISOString(), hasta = new Date(Date.UTC(y,m,1,5)).toISOString();
+    const { data, error } = await db.from('calificaciones').select('*').gte('creada', desde).lt('creada', hasta).order('creada', {ascending:false}).limit(1000);
+    if(error) { cont.innerHTML = '<div class="ad-vacio">Todavía no está activado. Falta pegar el archivo <b>10_calificaciones.sql</b> en Supabase.</div>'; return; }
+    const lista = data || [];
+    if(!lista.length) { cont.innerHTML = '<div class="ad-vacio">Ningún cliente ha calificado en este mes todavía.</div>'; return; }
+    const prom = arr => arr.reduce((t,k)=>t+k.estrellas,0) / arr.length;
+    const bajas = lista.filter(k => k.estrellas <= 3), sinRevisar = bajas.filter(k => !k.revisada);
+    const cuenta = [5,4,3,2,1].map(n => [n, lista.filter(k=>k.estrellas===n).length]);
+    let h = '<div class="cal-resumen"><div class="cal-prom"><b>'+prom(lista).toFixed(1).replace('.',',')+'</b>'+CAL_ESTR(Math.round(prom(lista)))+'<span>'+lista.length+' calificaci'+(lista.length===1?'ón':'ones')+'</span></div><div class="cal-barras">';
+    cuenta.forEach(([n,c]) => { h += '<div class="cal-bar"><span>'+n+' ★</span><div><i style="width:'+Math.round(c/lista.length*100)+'%"></i></div><b>'+c+'</b></div>'; });
+    h += '</div></div>';
+    // Por técnico
+    const porTec = {}; lista.forEach(k => { const t = k.tecnico || 'Sin técnico'; (porTec[t] = porTec[t] || []).push(k); });
+    h += '<div class="ad-card-t" style="margin-top:14px">Por técnico</div><div class="ad-chips">'
+      + Object.entries(porTec).sort((a,b)=>prom(b[1])-prom(a[1])).map(([t,arr]) => '<span class="hc-chip">'+_escA(t)+' <b>'+prom(arr).toFixed(1).replace('.',',')+' ★</b> ('+arr.length+')</span>').join('') + '</div>';
+    // Lista: primero las bajas sin revisar
+    h += '<div class="ad-fila-t" style="margin-top:14px"><div class="ad-card-t">Comentarios</div><div class="cal-filtros">'
+      + [['todas','Todas'],['bajas','3 o menos'+(sinRevisar.length?' ('+sinRevisar.length+' sin revisar)':'')]].map(f => '<button class="ad-btn2'+(_calFiltro===f[0]?' on':'')+'" onclick="_calFiltro=\''+f[0]+'\';renderCalificaciones()">'+f[1]+'</button>').join('') + '</div></div>';
+    const vista = (_calFiltro === 'bajas' ? bajas : lista).slice().sort((a,b) => {
+      const pa = (a.estrellas<=3 && !a.revisada) ? 0 : 1, pb = (b.estrellas<=3 && !b.revisada) ? 0 : 1;
+      return pa - pb || new Date(b.creada) - new Date(a.creada);
+    });
+    h += '<div class="cal-lista">';
+    vista.forEach(k => {
+      const baja = k.estrellas <= 3;
+      h += '<div class="cal-item'+(baja&&!k.revisada?' baja':'')+'"><div class="cal-item-top">'+CAL_ESTR(k.estrellas)
+        + '<button class="cal-orden" onclick="abrirModalTecnico(\''+_escA(k.orden_id)+'\')">'+_escA(k.orden_id)+'</button>'
+        + '<span class="cal-quien">'+_escA(k.cliente||'')+(k.tecnico?' · Técnico: '+_escA(k.tecnico):'')+'</span>'
+        + '<span class="cal-fecha">'+new Date(k.creada).toLocaleDateString('es-CO',{day:'numeric',month:'short'})+'</span></div>'
+        + (k.comentario ? '<div class="cal-com">“'+_escA(k.comentario)+'”</div>' : '<div class="cal-com sin">Sin comentario</div>')
+        + (baja ? (k.revisada ? '<div class="cal-rev ok">✓ Ya lo atendiste</div>' : '<button class="cal-rev" onclick="marcarCalifRevisada(\''+_escA(k.orden_id)+'\',this)">Marcar como atendida</button>') : '')
+        + '</div>';
+    });
+    h += '</div>';
+    cont.innerHTML = h;
+  } catch(e) { cont.innerHTML = '<div class="ad-vacio">No se pudieron leer las calificaciones. Revisa el internet.</div>'; }
+}
+async function marcarCalifRevisada(id, btn) {
+  if(btn) btn.disabled = true;
+  const { error } = await db.from('calificaciones').update({revisada:true}).eq('orden_id', id);
+  if(error) { showToast('❌ No se pudo guardar'); if(btn) btn.disabled = false; return; }
+  showToast('✓ Marcada como atendida'); renderCalificaciones(); actualizarBadgeCalif();
+}
+// Aviso en el menú: calificaciones bajas que aún no has atendido
+async function actualizarBadgeCalif() {
+  const b = document.getElementById('cal-badge'); if(!b || !esAdminActual()) return;
+  try {
+    const { data, error } = await db.from('calificaciones').select('orden_id').lte('estrellas', 3).eq('revisada', false).limit(50);
+    const n = error ? 0 : (data||[]).length;
+    b.textContent = n; b.style.display = n ? '' : 'none';
+  } catch(e) {}
 }
 
 // ===== ELIMINAR ORDEN =====
@@ -8371,6 +8493,7 @@ async function procesarCodigoBarras(codigo) {
 
 // ===== HOME SCREEN =====
 async function renderHome() {
+  actualizarBadgeCalif();
   // Saludo por hora
   const h = new Date().getHours();
   const saludo = h < 12 ? 'Buenos días' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
