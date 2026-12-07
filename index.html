@@ -9166,16 +9166,17 @@ async function abonosPreviosDeVentas(ventas) {
   const res = {};
   const conAb = (ventas||[]).filter(v => abonoAplicadoVenta(v) > 0);
   if(!conAb.length) return res;
-  const filtros = [];
+  // Una consulta por orden/encargo con ilike (igual que la ventana de la orden), sin filtros or() con comillas.
+  const pats = [];
   conAb.forEach(v => {
-    if(v.orden_id) filtros.push('concepto.ilike.*"orden_id":"'+String(v.orden_id).replace(/[",()*]/g,'')+'"*');
-    else { const e = encargoDeVenta(v); if(e) filtros.push('concepto.ilike.*"encargo":"'+e+'"*'); }
+    if(v.orden_id) pats.push('%"orden_id":"'+String(v.orden_id).replace(/[%_"]/g,'')+'"%');
+    else { const e = encargoDeVenta(v); if(e) pats.push('%"encargo":"'+e+'"%'); }
   });
-  if(!filtros.length) return res;
+  if(!pats.length) return res;
   let filas = [];
   try {
-    const { data } = await db.from('caja').select('id,valor,concepto,metodo_pago,fecha,tipo').in('tipo',['abono','abono_orden']).or(filtros.join(',')).order('fecha',{ascending:true});
-    filas = data || [];
+    const resps = await Promise.all([...new Set(pats)].map(pt => db.from('caja').select('id,valor,concepto,metodo_pago,fecha,tipo').in('tipo',['abono','abono_orden']).ilike('concepto', pt).order('fecha',{ascending:true})));
+    resps.forEach(r => { if(r && r.data) filas = filas.concat(r.data); });
   } catch(e) { return res; }
   conAb.forEach(v => {
     const enc = v.orden_id ? '' : encargoDeVenta(v);
