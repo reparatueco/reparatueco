@@ -363,9 +363,26 @@ async function cargarOrden(ordenIdParam, silencioso) {
   document.body.classList.toggle('quieto', !!silencioso);
   if(!silencioso) $('contenido').innerHTML = `<div class="card centro"><div class="spinner"></div><h2>Buscando tu orden…</h2><p>Un momento por favor</p></div>`;
   try {
-    const resp = await fetch(SUPA_URL + '/rest/v1/ordenes?id=eq.' + encodeURIComponent(idLimpio) + '&select=id,nombre,servicio,estado,fecha,fechas_estado,fecha_entrega,marca,referencia,color_vehiculo,tecnico,fotos_proceso,fotos_ingreso,diagnostico,repuestos,presupuesto', { headers: H });
-    if(!resp.ok) throw new Error('Error del servidor: ' + resp.status);
-    const o = (await resp.json())[0];
+    // Se pide solo lo que esta página necesita de UNA orden (función segura del servidor)
+    let o = null, abonos = [], listo = false;
+    const rr = await fetch(SUPA_URL + '/rest/v1/rpc/estado_orden', {
+      method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, H),
+      body: JSON.stringify({p_id: idLimpio})
+    });
+    if(rr.ok) {
+      const j = await rr.json();
+      o = j && j.orden ? j.orden : null;
+      abonos = (j && j.abonos) || [];
+      listo = true;
+    } else if(rr.status !== 404) {
+      throw new Error('Error del servidor: ' + rr.status);
+    }
+    if(!listo) {
+      // Respaldo (por si la función aún no existe en el servidor)
+      const resp = await fetch(SUPA_URL + '/rest/v1/ordenes?id=eq.' + encodeURIComponent(idLimpio) + '&select=id,nombre,servicio,estado,fecha,fechas_estado,fecha_entrega,marca,referencia,color_vehiculo,tecnico,fotos_proceso,fotos_ingreso,diagnostico,repuestos,presupuesto', { headers: H });
+      if(!resp.ok) throw new Error('Error del servidor: ' + resp.status);
+      o = (await resp.json())[0];
+    }
     if(!o) {
       $('contenido').innerHTML = `
         <div class="card centro">
@@ -377,13 +394,13 @@ async function cargarOrden(ordenIdParam, silencioso) {
       return;
     }
     // Abonos que el cliente ya hizo a esta orden (solo se usan para mostrar el saldo)
-    let abonos = [];
-    if(o.estado === 'listo' || o.estado === 'pendiente_admin' || o.estado === 'en_proceso' || o.estado === 'pendiente') {
+    if(!listo && (o.estado === 'listo' || o.estado === 'pendiente_admin' || o.estado === 'en_proceso' || o.estado === 'pendiente')) {
       try {
         const ra = await fetch(SUPA_URL + '/rest/v1/caja?tipo=eq.abono_orden&concepto=ilike.' + encodeURIComponent('*"orden_id":"' + o.id + '"*') + '&select=valor,fecha&order=fecha.asc', { headers: H });
         if(ra.ok) abonos = await ra.json();
       } catch(e) {}
     }
+    if(listo && !['listo','pendiente_admin','en_proceso','pendiente'].includes(o.estado)) abonos = [];
     pintarOrden(o, abonos);
   } catch(e) {
     if(silencioso) return;
