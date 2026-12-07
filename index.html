@@ -878,6 +878,11 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .pg-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;font-weight:700;color:#a78bfa!important;background:rgba(124,58,237,.1)!important;border:1px solid rgba(124,58,237,.35);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit}
 .pg-btn.on .pg-fl{display:inline-block;transform:rotate(180deg)}
 .pg-cerrado{display:none!important}
+.pg-link{cursor:pointer;border-radius:6px;margin:0 -4px;padding:3px 4px!important}
+.pg-link:hover,.pg-link:active{background:rgba(124,58,237,.14)!important}
+.pg-ir{color:#a78bfa;font-weight:800;margin-left:2px}
+.pg-nota{font-size:10.5px;color:var(--text3);margin-top:4px}
+.ab-resaltado{background:rgba(250,204,21,.22)!important;outline:2px solid #facc15;border-radius:6px;transition:background .3s}
 .pg-det{margin-top:8px;max-width:420px;background:rgba(124,58,237,.06);border:1px dashed rgba(124,58,237,.3);border-radius:8px;padding:6px 8px;font-size:11.5px}
 .pg-tit{font-weight:700;font-size:11px;color:#7c3aed;margin-bottom:3px}
 .pg-fila{display:flex;align-items:center;gap:6px;padding:2px 0}
@@ -3666,7 +3671,7 @@ async function abrirModalTecnico(id) {
         const fechaTxt = fAb ? fAb.toLocaleDateString('es-CO',{day:'2-digit',month:'short',timeZone:'America/Bogota'})+' · '+fAb.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}) : '';
         let detalleAb = '';
         try { detalleAb = JSON.parse(a.concepto||'{}').detalle || ''; } catch(e) {}
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">';
+        html += '<div data-abid="'+_escH(a.id)+'" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">';
         html += '<div>'+(detalleAb?'<div style="color:var(--text);margin-bottom:1px;">'+detalleAb+'</div>':'')+'<span style="color:var(--text2);">'+fechaTxt+'</span>'+(a.metodo_pago?' · <span style="color:var(--text3);text-transform:capitalize;">'+a.metodo_pago+'</span>':'')+'</div>';
         html += '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-weight:600;color:var(--green);">$'+Number(a.valor||0).toLocaleString('es-CO')+'</span>';
         if(puedeAbonar && esAdmin) html += '<button onclick="borrarAbonoOrden(\''+a.id+'\',\''+id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;" title="Borrar abono">×</button>';
@@ -9165,16 +9170,17 @@ async function abonosPreviosDeVentas(ventas) {
   const res = {};
   const conAb = (ventas||[]).filter(v => abonoAplicadoVenta(v) > 0);
   if(!conAb.length) return res;
-  const filtros = [];
+  // Una consulta por orden/encargo con ilike (igual que la ventana de la orden), sin filtros or() con comillas.
+  const pats = [];
   conAb.forEach(v => {
-    if(v.orden_id) filtros.push('concepto.ilike.*"orden_id":"'+String(v.orden_id).replace(/[",()*]/g,'')+'"*');
-    else { const e = encargoDeVenta(v); if(e) filtros.push('concepto.ilike.*"encargo":"'+e+'"*'); }
+    if(v.orden_id) pats.push('%"orden_id":"'+String(v.orden_id).replace(/[%_"]/g,'')+'"%');
+    else { const e = encargoDeVenta(v); if(e) pats.push('%"encargo":"'+e+'"%'); }
   });
-  if(!filtros.length) return res;
+  if(!pats.length) return res;
   let filas = [];
   try {
-    const { data } = await db.from('caja').select('valor,concepto,metodo_pago,fecha,tipo').in('tipo',['abono','abono_orden']).or(filtros.join(',')).order('fecha',{ascending:true});
-    filas = data || [];
+    const resps = await Promise.all([...new Set(pats)].map(pt => db.from('caja').select('id,valor,concepto,metodo_pago,fecha,tipo').in('tipo',['abono','abono_orden']).ilike('concepto', pt).order('fecha',{ascending:true})));
+    resps.forEach(r => { if(r && r.data) filas = filas.concat(r.data); });
   } catch(e) { return res; }
   conAb.forEach(v => {
     const enc = v.orden_id ? '' : encargoDeVenta(v);
@@ -9183,7 +9189,7 @@ async function abonosPreviosDeVentas(ventas) {
       const d = _jsonSeguro(a.concepto);
       const ok = v.orden_id ? (a.tipo==='abono_orden' && String(d.orden_id)===String(v.orden_id)) : (enc && a.tipo==='abono' && d.encargo===enc);
       return ok && (!a.fecha || Date.parse(a.fecha) <= hasta);
-    }).map(a => ({f: fechaCortaCO(a.fecha), m: a.metodo_pago||'efectivo', v: Number(a.valor||0)}));
+    }).map(a => ({f: fechaCortaCO(a.fecha), m: a.metodo_pago||'efectivo', v: Number(a.valor||0), id: a.id}));
     res[v.id || v.orden_id || enc] = lista;
   });
   return res;
@@ -9212,17 +9218,31 @@ function verComoPago(btn) {
   btn.firstChild.textContent = abrir ? '💳 Ocultar cómo pagó ' : '💳 Ver cómo pagó (tenía abonos) ';
 }
 function htmlDetallePagoVenta(v, lista) {
-  const fila = (t, met, val) => '<div class="pg-fila"><span class="pg-t">'+_escH(t)+'</span>'+(met?'<span class="mp-tag '+_escH(met)+'">'+_escH(nombreMetodo(met))+'</span>':'')+'<b>'+_pesos(val)+'</b></div>';
+  const fila = (t, met, val, abId) => {
+    const link = (abId != null && v.orden_id) ? ' pg-link" data-oid="'+_escH(v.orden_id)+'" data-abid="'+_escH(abId)+'" onclick="event.stopPropagation();abrirAbonoEnOrden(this.dataset.oid,this.dataset.abid)" title="Ver este abono en la orden' : '';
+    return '<div class="pg-fila'+link+'"><span class="pg-t">'+_escH(t)+'</span>'+(met?'<span class="mp-tag '+_escH(met)+'">'+_escH(nombreMetodo(met))+'</span>':'')+'<b>'+_pesos(val)+'</b>'+(link?'<span class="pg-ir">›</span>':'')+'</div>';
+  };
   const aplicado = abonoAplicadoVenta(v);
   let h = '<div class="pg-tit">Cómo pagó el total '+_pesos(v.total)+'</div>';
-  (lista||[]).forEach((a,i) => { h += fila(ordinalAbono(i+1)+' abono · '+a.f, a.m, a.v); });
+  (lista||[]).forEach((a,i) => { h += fila(ordinalAbono(i+1)+' abono · '+a.f, a.m, a.v, a.id); });
   const suma = (lista||[]).reduce((s,a)=>s+a.v,0);
   if(aplicado - suma > 0) h += fila((lista||[]).length ? 'Otros abonos' : 'Abonos anteriores', '', aplicado - suma);
   const fin = 'Pago final · '+fechaCortaCO(v.fecha);
   const partes = partesPagoVenta(v);
   if(partes.length) partes.forEach(x => { h += fila(fin, x[0], x[1]); });
   else if(cobradoVenta(v) > 0) h += fila(fin, metodoClaveVenta(v), cobradoVenta(v));
+  if(v.orden_id && (lista||[]).length) h += '<div class="pg-nota">Toca un abono para ver dónde se registró en la orden</div>';
   return h;
+}
+// Abre la orden, despliega Cobro y resalta ese abono.
+async function abrirAbonoEnOrden(oid, abId) {
+  await abrirModalTecnico(String(oid));
+  const fila = document.querySelector('#modal-body [data-abid="'+String(abId).replace(/"/g,'')+'"]');
+  if(!fila) return;
+  const det = fila.closest('details'); if(det) det.open = true;
+  fila.classList.add('ab-resaltado');
+  setTimeout(() => fila.scrollIntoView({behavior:'smooth', block:'center'}), 80);
+  setTimeout(() => fila.classList.remove('ab-resaltado'), 4000);
 }
 async function llenarDetallesPago(cont, ventas) {
   if(!cont) return;
