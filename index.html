@@ -871,6 +871,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .mp-tag.tarjeta{background:rgba(251,191,36,.15)!important;color:#fcd34d!important}
 .mp-tag.mixto{background:rgba(103,232,249,.15)!important;color:#67e8f9!important}
 .mp-split{font-size:11px;color:#94a3b8!important}
+.pg-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;font-weight:700;color:#a78bfa!important;background:rgba(124,58,237,.1)!important;border:1px solid rgba(124,58,237,.35);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit}
+.pg-btn.on .pg-fl{display:inline-block;transform:rotate(180deg)}
+.pg-cerrado{display:none!important}
 .pg-det{margin-top:8px;max-width:420px;background:rgba(124,58,237,.06);border:1px dashed rgba(124,58,237,.3);border-radius:8px;padding:6px 8px;font-size:11.5px}
 .pg-tit{font-weight:700;font-size:11px;color:#7c3aed;margin-bottom:3px}
 .pg-fila{display:flex;align-items:center;gap:6px;padding:2px 0}
@@ -9192,7 +9195,18 @@ function lineasAbonosVenta(v, lista) {
 
 // ===== Caja: cómo se pagó una venta que tenía abonos (cada abono con su medio y fecha + el pago final) =====
 // Solo pantalla: no cambia ningún total. Las filas llevan <div class="pg-det" data-vk="..."> y se llenan después.
-function htmlPgDetHueco(v) { return abonoAplicadoVenta(v) > 0 ? '<div class="pg-det" data-vk="'+_escH(v.id||v.orden_id||'')+'"><span class="pg-cargando">Buscando cómo pagó…</span></div>' : ''; }
+function htmlPgDetHueco(v) {
+  if(!(abonoAplicadoVenta(v) > 0)) return '';
+  return '<button type="button" class="pg-btn" onclick="event.stopPropagation();verComoPago(this)">💳 Ver cómo pagó (tenía abonos) <span class="pg-fl">▾</span></button>'
+    + '<div class="pg-det pg-cerrado" data-vk="'+_escH(v.id||v.orden_id||'')+'" onclick="event.stopPropagation()"><span class="pg-cargando">Buscando cómo pagó…</span></div>';
+}
+function verComoPago(btn) {
+  const d = btn.nextElementSibling; if(!d) return;
+  const abrir = d.classList.contains('pg-cerrado');
+  d.classList.toggle('pg-cerrado', !abrir);
+  btn.classList.toggle('on', abrir);
+  btn.firstChild.textContent = abrir ? '💳 Ocultar cómo pagó ' : '💳 Ver cómo pagó (tenía abonos) ';
+}
 function htmlDetallePagoVenta(v, lista) {
   const fila = (t, met, val) => '<div class="pg-fila"><span class="pg-t">'+_escH(t)+'</span>'+(met?'<span class="mp-tag '+_escH(met)+'">'+_escH(nombreMetodo(met))+'</span>':'')+'<b>'+_pesos(val)+'</b></div>';
   const aplicado = abonoAplicadoVenta(v);
