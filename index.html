@@ -7155,7 +7155,17 @@ async function _procesarVentaInterno(total) {
   cargarVentasHoy();
 }
 
-function imprimirReciboCaja(venta) {
+async function imprimirReciboCaja(venta) {
+  // La ventana se abre de una vez (para que el navegador no la bloquee) y luego se llena.
+  const w = window.open('','_blank','width=400,height=600');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
+  w.document.write('<p style="font-family:monospace;padding:16px;">Preparando recibo...</p>');
+  const aplicado = abonoAplicadoVenta(venta);
+  let lineasAb = [];
+  if(aplicado > 0) {
+    const mapa = await abonosPreviosDeVentas([venta]).catch(() => ({}));
+    lineasAb = lineasAbonosVenta(venta, mapa[venta.id || venta.orden_id || encargoDeVenta(venta)]);
+  }
   const items = venta.items||[];
   const fecha = new Date(venta.fecha||Date.now());
   const fechaStr = fecha.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
@@ -7167,7 +7177,7 @@ function imprimirReciboCaja(venta) {
   if(venta.pago_transferencia>0) metodosStr.push('Transferencia: $'+Number(venta.pago_transferencia).toLocaleString('es-CO'));
   if(venta.pago_tarjeta>0) metodosStr.push('Tarjeta: $'+Number(venta.pago_tarjeta).toLocaleString('es-CO'));
 
-  const w = window.open('','_blank','width=400,height=600');
+  w.document.open();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
   <style>
     body{font-family:'Courier New',monospace;font-size:12px;margin:0;padding:16px;color:#000;max-width:300px;margin:0 auto;}
@@ -7196,8 +7206,10 @@ function imprimirReciboCaja(venta) {
   ${(()=>{const t=[...new Set(items.map(i=>i.tecnico).filter(Boolean))];return t.length?`<div class="row"><span>Técnico:</span><span>${t.join(', ')}</span></div>`:'';})()}
   <div class="line"></div>
   <div class="row total"><span>TOTAL</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
-  ${abonoAplicadoVenta(venta)>0?`<div class="row"><span>Abonos anteriores</span><span>-$${abonoAplicadoVenta(venta).toLocaleString('es-CO')}</span></div>
-  <div class="row bold"><span>PAGADO HOY</span><span>$${pagadoVenta(venta).toLocaleString('es-CO')}</span></div>`:''}
+  ${aplicado>0?`<div class="bold" style="margin-top:6px;">ABONOS ANTERIORES</div>
+  ${lineasAb.map(a=>`<div class="row"><span>${a.t}</span><span>-$${Number(a.v).toLocaleString('es-CO')}</span></div>`).join('')}
+  <div class="row bold"><span>PAGADO HOY</span><span>$${pagadoVenta(venta).toLocaleString('es-CO')}</span></div>
+  <div class="center bold" style="margin-top:6px;border:1px solid #000;padding:3px;">PAGADO COMPLETO ✓</div>`:''}
   <div class="line"></div>
   <div class="bold" style="margin-bottom:4px;">FORMA DE PAGO</div>
   ${metodosStr.map(m=>`<div>${m}</div>`).join('')}
@@ -8719,7 +8731,10 @@ async function cierreCajaTurno() {
 
   // Nombre del cliente de cada orden con abono, para el recibo
   const nomOrden = {}, servOrden = {};
-  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).filter(Boolean))];
+  // Ventas del turno que terminaron de pagar con abonos guardados (orden o encargo): detalle de cada abono
+  const ventasConAb = ventas.filter(v => abonoAplicadoVenta(v) > 0);
+  const abPrevios = ventasConAb.length ? await abonosPreviosDeVentas(ventasConAb).catch(() => ({})) : {};
+  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).concat(ventasConAb.map(v => v.orden_id)).filter(Boolean))];
   if(idsAbOrd.length) {
     try {
       const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
@@ -8744,6 +8759,12 @@ async function cierreCajaTurno() {
     acc_det: accTurno.det.map(d => ({n: d.n, c: d.c, v: d.v})),
     cerrado_por: usuarioActual?.nombre || '',
     gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
+    pagados_det: ventasConAb.map(v => {
+      const enc = v.orden_id ? '' : encargoDeVenta(v);
+      const prod = v.orden_id ? (servOrden[v.orden_id]||'') : String(((v.items||[])[0]||{}).nombre||'').replace(/\s*\(encargo [^)]*\)/,'');
+      return {o: v.orden_id || (enc ? 'Encargo '+enc : 'Encargo'), c: v.cliente_nombre || nomOrden[v.orden_id] || '', p: prod.slice(0,60),
+        ab: lineasAbonosVenta(v, abPrevios[v.id || v.orden_id || enc]), h: pagadoVenta(v), hm: partesPagoVenta(v).map(x => MET_PAGO_N[x[0]]||x[0]).join(' + '), t: Number(v.total||0)};
+    }),
     abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), p: d.producto ? (d.encargo ? 'Encargo '+d.encargo+': ' : 'Encargo: ')+d.producto : (d.orden_id ? [servOrden[d.orden_id], d.detalle].filter(Boolean).join(' – ') : (d.detalle || d.concepto || '')), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
   };
   const cierreData = {
@@ -8839,7 +8860,23 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
       });
       h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
     }
-    if(totAplic>0) h += fila('Abonos usados hoy', $(totAplic));
+    if(totAplic>0) {
+      const pagD = r.pagados_det || [];
+      if(!pagD.length) h += fila('Abonos usados hoy', $(totAplic));
+      else {
+        if(totAbonos>0) h += '<div class="dash"></div>';
+        h += fila('TERMINARON DE PAGAR'+cant(pagD.length), '', 'b');
+        h += '<div class="nota">Abonos usados hoy: '+$(totAplic)+' (no suman a lo vendido hoy)</div>';
+        pagD.forEach(x => {
+          h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
+          if(x.p) h += '<div class="nota">'+x.p+'</div>';
+          (x.ab||[]).forEach(a => { h += fila('<span class="sub">'+a.t+'</span>', $(a.v)); });
+          if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
+          h += fila('<span class="sub b">Total</span>', '<b>'+$(x.t)+'</b>');
+          h += '<div class="sub b">PAGADO COMPLETO ✓</div>';
+        });
+      }
+    }
   }
   if(Number(r.tot_accesorios||0) > 0) {
     h += '<div class="dash"></div>';
@@ -8971,6 +9008,56 @@ function abonoAplicadoVenta(v) {
   return Math.max(0, Number(v.total||0) - pagadoVenta(v));
 }
 function cobradoVenta(v) { const t = Number(v.total||0); return t > 0 ? t - abonoAplicadoVenta(v) : pagadoVenta(v); }
+
+// ===== Detalle de abonos de una venta que terminó de pagar (para recibos) =====
+// Busca cada abono que el cliente dejó antes (orden: caja 'abono_orden' con concepto.orden_id;
+// encargo: caja 'abono' con concepto.encargo). Solo sirve para MOSTRAR; no cambia ningún total.
+const _MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fechaCortaCO(f) {
+  if(!f) return '';
+  const p = new Date(f).toLocaleDateString('en-CA',{timeZone:'America/Bogota'}).split('-');
+  return p.length===3 ? p[2]+'-'+_MES_CORTO[Number(p[1])-1] : '';
+}
+function ordinalAbono(n) { return (n===1||n===3) ? n+'er' : n+'º'; }
+function encargoDeVenta(v) {
+  const m = String(((v && v.items)||[]).map(i=>i.nombre||'').join(' ')).match(/\(encargo (E-\d+)\)/);
+  return m ? m[1] : '';
+}
+async function abonosPreviosDeVentas(ventas) {
+  const res = {};
+  const conAb = (ventas||[]).filter(v => abonoAplicadoVenta(v) > 0);
+  if(!conAb.length) return res;
+  const filtros = [];
+  conAb.forEach(v => {
+    if(v.orden_id) filtros.push('concepto.ilike.*"orden_id":"'+String(v.orden_id).replace(/[",()*]/g,'')+'"*');
+    else { const e = encargoDeVenta(v); if(e) filtros.push('concepto.ilike.*"encargo":"'+e+'"*'); }
+  });
+  if(!filtros.length) return res;
+  let filas = [];
+  try {
+    const { data } = await db.from('caja').select('valor,concepto,metodo_pago,fecha,tipo').in('tipo',['abono','abono_orden']).or(filtros.join(',')).order('fecha',{ascending:true});
+    filas = data || [];
+  } catch(e) { return res; }
+  conAb.forEach(v => {
+    const enc = v.orden_id ? '' : encargoDeVenta(v);
+    const hasta = v.fecha ? Date.parse(v.fecha) : Infinity;
+    const lista = filas.filter(a => {
+      const d = _jsonSeguro(a.concepto);
+      const ok = v.orden_id ? (a.tipo==='abono_orden' && String(d.orden_id)===String(v.orden_id)) : (enc && a.tipo==='abono' && d.encargo===enc);
+      return ok && (!a.fecha || Date.parse(a.fecha) <= hasta);
+    }).map(a => ({f: fechaCortaCO(a.fecha), m: a.metodo_pago||'efectivo', v: Number(a.valor||0)}));
+    res[v.id || v.orden_id || enc] = lista;
+  });
+  return res;
+}
+// Arma las líneas del detalle: abonos anteriores numerados y, si no cuadran con lo aplicado, una línea "Otros abonos".
+function lineasAbonosVenta(v, lista) {
+  const aplicado = abonoAplicadoVenta(v);
+  const out = (lista||[]).map((a,i) => ({t: ordinalAbono(i+1)+' abono '+a.f+' · '+(MET_PAGO_N[a.m]||a.m), v: a.v}));
+  const suma = out.reduce((s,x)=>s+x.v,0);
+  if(aplicado - suma > 0) out.push({t: out.length ? 'Otros abonos' : 'Abonos anteriores', v: aplicado - suma});
+  return out;
+}
 
 // ===== Medio de pago: quién pagó en efectivo, con otro medio o mixto =====
 const MET_PAGO_N = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta',consignacion:'Consignación',mixto:'Mixto',abonos:'Con abonos'};
