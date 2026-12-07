@@ -827,6 +827,20 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cj-ver{display:inline-block;font-size:11px;font-weight:700;color:#0891b2!important;background:rgba(103,232,249,.14)!important;border:1px solid rgba(103,232,249,.35);border-radius:6px;padding:1px 7px;margin-top:3px;white-space:nowrap}
 .cj-ab{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 6px;border-top:1px dashed rgba(217,119,6,.25);margin-top:6px;border-radius:6px}
 .cj-ab b{font-family:var(--mono);white-space:nowrap}
+.mp-filtro{margin:0 0 10px}.mp-filtro-t{font-size:11.5px;font-weight:700;color:#94a3b8!important;margin-bottom:6px}
+.mp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mp-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12.5px;font-weight:700;color:#cbd5e1!important;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.12);border-radius:20px;padding:5px 11px;cursor:pointer;transition:border-color .15s,background .15s}
+.mp-chip small{font-size:11px;font-weight:600;color:#94a3b8!important}.mp-chip b{font-family:var(--mono);color:#e2e8f0!important}
+.mp-chip:focus{outline:none}.mp-chip.on{border-color:#67e8f9;background:rgba(103,232,249,.14)!important;color:#67e8f9!important}.mp-chip.on b,.mp-chip.on small{color:#67e8f9!important}
+.mp-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:4px;white-space:nowrap;background:rgba(148,163,184,.15)!important;color:#cbd5e1!important}
+.mp-tag.efectivo{background:rgba(74,222,128,.15)!important;color:#4ade80!important}
+.mp-tag.nequi{background:rgba(192,132,252,.16)!important;color:#d8b4fe!important}
+.mp-tag.daviplata{background:rgba(248,113,113,.15)!important;color:#fca5a5!important}
+.mp-tag.transferencia,.mp-tag.consignacion{background:rgba(56,189,248,.15)!important;color:#7dd3fc!important}
+.mp-tag.tarjeta{background:rgba(251,191,36,.15)!important;color:#fcd34d!important}
+.mp-tag.mixto{background:rgba(103,232,249,.15)!important;color:#67e8f9!important}
+.mp-split{font-size:11px;color:#94a3b8!important}
+.mp-oculto{display:none!important}
 @media(max-width:760px){
  .hc-kpis{grid-template-columns:repeat(2,1fr)}.hc-kpi.efe{grid-column:1/-1}.hc-kpis-mes .hc-kpi:last-child{grid-column:1/-1}
  .cm-head{display:none}
@@ -7207,13 +7221,16 @@ async function cargarVentasHoy() {
   html += '<span style="font-size:13px;color:var(--green);">'+activas.length+' venta'+(activas.length!==1?'s':'')+' hoy</span>';
   html += '<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green);">$'+totalHoy.toLocaleString('es-CO')+'</span></div>';
   if(accHoy.length) html += '<div class="acc-caja" style="padding:10px 14px;margin-bottom:10px;"><div class="acc-caja-t" style="margin:0"><span>🏷️ '+accHoy.length+' venta'+(accHoy.length!==1?'s':'')+' de accesorios (aparte)</span><b>'+_pesos(accHoy.reduce((s,v)=>s+Number(v.total||0),0))+'</b></div></div>';
+  // Filtro: quién pagó en efectivo, con otro medio o mixto (no cuenta las anuladas)
+  html += htmlFiltroMetodo('venta-historial-hoy', ventas.filter(v=>v.tipo!=='anulada').map(v=>({met:metodoClaveVenta(v), valor:cobradoVenta(v)})));
 
   ventas.forEach(function(v) {
     const anulada = v.tipo === 'anulada';
     const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}) : '';
     const items = v.items || [];
     const oid = v.orden_id ? String(v.orden_id) : '';
-    html += '<div'+(oid?' class="cj-orden" data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+' style="background:var(--bg2);border:1px solid '+(anulada?'rgba(255,23,68,0.3)':'var(--border)')+';border-radius:12px;padding:10px 12px;margin-bottom:8px;'+(anulada?'opacity:0.7;':'')+'">'; 
+    const metV = anulada ? 'x' : metodoClaveVenta(v);
+    html += '<div data-met="'+_escH(metV)+'"'+(oid?' class="cj-orden" data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+' style="background:var(--bg2);border:1px solid '+(anulada?'rgba(255,23,68,0.3)':'var(--border)')+';border-radius:12px;padding:10px 12px;margin-bottom:8px;'+(anulada?'opacity:0.7;':'')+'">'; 
     html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;">';
     html += '<div style="flex:1;">';
     html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">';
@@ -7221,7 +7238,8 @@ async function cargarVentasHoy() {
     if(anulada) html += '<span style="background:var(--red-dim);color:var(--red);font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">ANULADA</span>';
     if(esAccesorio(v)) html += '<span class="vt-tag-acc">ACCESORIOS</span>';
     html += '</div>';
-    html += '<div style="font-size:11px;color:var(--text2);">'+(esAccesorio(v) ? _escA(items.map(i=>i.cantidad+' '+i.nombre).join(', ')) : items.length+' item'+(items.length!==1?'s':''))+' · '+(v.metodo_pago||'')+(hora?' · '+hora:'')+'</div>';
+    html += '<div style="font-size:11px;color:var(--text2);">'+(esAccesorio(v) ? _escA(items.map(i=>i.cantidad+' '+i.nombre).join(', ')) : items.length+' item'+(items.length!==1?'s':''))+(hora?' · '+hora:'')+'</div>';
+    if(!anulada) html += '<div style="margin-top:3px;">'+htmlTagMetodo(metV, v)+'</div>';
     if(oid) html += '<span class="cj-ver">'+_escH(oid)+' · Ver orden ›</span>';
     if(anulada && (v.motivo_anulacion || v.anulada_por)) html += '<div style="font-size:11px;color:var(--red);margin-top:2px;">'+(v.anulada_por?'Anuló: <b>'+_escA(v.anulada_por)+'</b>'+(v.motivo_anulacion?' · ':''):'')+(v.motivo_anulacion?'Motivo: '+_escA(v.motivo_anulacion):'')+'</div>';
     html += '</div>';
@@ -7410,13 +7428,15 @@ async function renderCajaDelDia(el) {
       const totAbEf = abonosTurno.filter(m=>!m.metodo_pago||m.metodo_pago==='efectivo').reduce((s,m)=>s+Number(m.valor||0),0);
       html += '<div style="background:#fffbeb;border:1px solid rgba(217,119,6,0.3);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px;">';
       html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>📋 Abonos del turno ('+abonosTurno.length+')</span><span style="font-family:var(--mono);">$'+totAb.toLocaleString('es-CO')+'</span></div>';
-      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;">En efectivo: $'+totAbEf.toLocaleString('es-CO')+' — se guardan aparte, no están en el total del turno.</div>';
+      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;margin-bottom:8px;">En efectivo: $'+totAbEf.toLocaleString('es-CO')+' — se guardan aparte, no están en el total del turno.</div>';
+      html += '<div id="cj-abonos-turno">';
+      if(abonosTurno.length > 1) html += htmlFiltroMetodo('cj-abonos-turno', abonosTurno.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?');
       abonosTurno.forEach(m => {
         const d = _jsonSeguro(m.concepto), oid = m.tipo==='abono_orden' && d.orden_id ? String(d.orden_id) : '';
         const nom = [oid, d.nombre, d.producto ? 'Encargo: '+d.producto : (d.detalle||'')].filter(Boolean).join(' · ') || (typeof m.concepto==='string' && !m.concepto.startsWith('{') ? m.concepto : 'Abono');
-        html += '<div class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+_escH(nom)+(m.metodo_pago&&m.metodo_pago!=='efectivo'?' <small>('+_escH(m.metodo_pago)+')</small>':'')+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
+        html += '<div data-met="'+_escH(metodoClaveMov(m))+'" class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+htmlTagMetodo(metodoClaveMov(m))+_escH(nom)+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
       });
-      html += '</div>';
+      html += '</div></div>';
     }
     if(totAplicados > 0) {
       html += '<div style="background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.3);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;">';
@@ -7467,7 +7487,7 @@ async function renderCajaDelDia(el) {
         const color = m.tipo==='ingreso' ? 'var(--green)' : 'var(--red)';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">';
         html += '<div style="flex:1;"><span style="color:'+color+';">'+(m.tipo==='ingreso'?'+':'-')+'</span><span style="margin-left:6px;">'+m.concepto+'</span>';
-        if(m.metodo_pago) html += '<div style="font-size:10px;color:var(--text3);">'+m.metodo_pago+'</div>';
+        html += '<div style="margin-top:2px;">'+htmlTagMetodo(metodoClaveMov(m))+'</div>';
         html += '</div>';
         html += '<div style="display:flex;align-items:center;gap:10px;">';
         html += '<span style="font-family:var(--mono);font-weight:600;color:'+color+';">$'+Number(m.valor).toLocaleString('es-CO')+'</span>';
@@ -8936,6 +8956,57 @@ function abonoAplicadoVenta(v) {
 }
 function cobradoVenta(v) { const t = Number(v.total||0); return t > 0 ? t - abonoAplicadoVenta(v) : pagadoVenta(v); }
 
+// ===== Medio de pago: quién pagó en efectivo, con otro medio o mixto =====
+const MET_PAGO_N = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta',consignacion:'Consignación',mixto:'Mixto',abonos:'Con abonos'};
+const MET_PAGO_ORDEN = ['efectivo','nequi','daviplata','transferencia','tarjeta','consignacion','mixto','abonos'];
+function partesPagoVenta(v) {
+  return [['efectivo',v.pago_efectivo],['nequi',v.pago_nequi],['daviplata',v.pago_daviplata],['transferencia',v.pago_transferencia],['tarjeta',v.pago_tarjeta]].filter(x=>Number(x[1])>0).map(x=>[x[0],Number(x[1])]);
+}
+// Clave del medio de una venta: mixto si pagó con 2 o más; 'abonos' si todo estaba abonado antes.
+function metodoClaveVenta(v) {
+  const p = partesPagoVenta(v);
+  if(p.length > 1) return 'mixto';
+  if(p.length === 1) return p[0][0];
+  const m = String(v.metodo_pago||'').toLowerCase();
+  if(m === 'abonos' || (Number(v.total||0) > 0 && abonoAplicadoVenta(v) >= Number(v.total||0))) return 'abonos';
+  return MET_PAGO_N[m] ? m : (m || 'efectivo');
+}
+function metodoClaveMov(m) { const k = String(m.metodo_pago||'efectivo').toLowerCase(); return k || 'efectivo'; }
+function nombreMetodo(k) { return MET_PAGO_N[k] || (k ? k.charAt(0).toUpperCase()+k.slice(1) : ''); }
+// Etiqueta de color con el medio; si es mixto, muestra cuánto con cada uno.
+function htmlTagMetodo(clave, v) {
+  let h = '<span class="mp-tag '+_escH(clave)+'">'+_escH(nombreMetodo(clave))+'</span>';
+  if(clave === 'mixto' && v) h += '<span class="mp-split">'+partesPagoVenta(v).map(x=>_escH(nombreMetodo(x[0]))+' '+_pesos(x[1])).join(' + ')+'</span>';
+  return h;
+}
+// Botones para filtrar por medio. lista = [{met, valor}]. Las filas a filtrar llevan data-met dentro del contenedor contId.
+function htmlFiltroMetodo(contId, lista, titulo) {
+  const grupos = {};
+  lista.forEach(x => { const g = grupos[x.met] = grupos[x.met] || {n:0, t:0}; g.n++; g.t += Number(x.valor||0); });
+  const claves = Object.keys(grupos).sort((a,b) => { const ia = MET_PAGO_ORDEN.indexOf(a), ib = MET_PAGO_ORDEN.indexOf(b); return (ia<0?99:ia) - (ib<0?99:ib); });
+  if(!lista.length) return '';
+  const tot = lista.reduce((s,x)=>s+Number(x.valor||0),0);
+  const chip = (k, txt, n, t, on) => '<button type="button" class="mp-chip'+(on?' on':'')+'" data-cont="'+_escH(contId)+'" data-met="'+_escH(k)+'" onclick="filtrarPorMetodo(this)">'+_escH(txt)+' <small>('+n+')</small> <b>'+_pesos(t)+'</b></button>';
+  let h = '<div class="mp-filtro"><div class="mp-filtro-t">'+_escH(titulo||'¿Cómo pagaron? Toca uno para ver solo esos')+'</div><div class="mp-chips">';
+  h += chip('todos', 'Todos', lista.length, tot, true);
+  claves.forEach(k => { h += chip(k, nombreMetodo(k), grupos[k].n, grupos[k].t, false); });
+  if(grupos.efectivo && claves.length > 2) {
+    const otros = lista.filter(x=>x.met!=='efectivo');
+    h += chip('no_efectivo', 'Todo menos efectivo', otros.length, otros.reduce((s,x)=>s+Number(x.valor||0),0), false);
+  }
+  return h + '</div></div>';
+}
+function filtrarPorMetodo(btn) {
+  const cont = document.getElementById(btn.dataset.cont); if(!cont) return;
+  const met = btn.dataset.met;
+  btn.parentNode.querySelectorAll('.mp-chip').forEach(b => b.classList.toggle('on', b === btn));
+  cont.querySelectorAll('[data-met]:not(.mp-chip)').forEach(f => {
+    const m = f.dataset.met;
+    const ver = met === 'todos' || (met === 'no_efectivo' ? (m !== 'efectivo' && m !== 'x') : m === met);
+    f.classList.toggle('mp-oculto', !ver);
+  });
+}
+
 // ===== ABONOS GUARDADOS Y ENCARGOS =====
 // Los abonos NO son ingreso del día: quedan "guardados" hasta que se entrega el encargo o la orden.
 // Ese día se registra UNA venta por el valor completo; lo que ya estaba abonado pasa a ser ingreso.
@@ -8983,7 +9054,7 @@ function htmlMovimientosCierre(ventas, caja) {
     const cobrado = anulada ? (v.items||[]).reduce((t,it)=>t+Number(it.precio_unitario||it.precio||0)*Number(it.cantidad||1),0) : cobradoVenta(v);
     const items = (v.items||[]).map(it => (it.nombre||'Producto')+((it.cantidad||1)>1?' x'+it.cantidad:'')).join(', ');
     const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
-    movs.push({fecha:v.fecha, clase: anulada?'anul':(acc?'acc':'venta'),
+    movs.push({fecha:v.fecha, clase: anulada?'anul':(acc?'acc':'venta'), met: anulada ? 'x' : metodoClaveVenta(v),
       tipo: anulada ? 'Venta anulada' : acc ? 'Accesorios (aparte)' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
       desc: (v.cliente_nombre||'Cliente general') + (items?' · '+items:'') + (aplicado>0?' · ya tenía abonos por '+_pesos(aplicado):'') + (anulada&&v.motivo_anulacion?' · '+v.motivo_anulacion:''),
       metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+', oid: v.orden_id || ''});
@@ -8996,20 +9067,22 @@ function htmlMovimientosCierre(ventas, caja) {
     if(c && typeof c === 'object') txt = [c.orden_id, c.encargo ? 'Encargo '+(c.num||c.encargo) : '', c.nombre, c.detalle, c.concepto].filter(Boolean).join(' · ');
     const tipos = {ingreso:['Ingreso','ing','+'], gasto:['Gasto','gasto','−'], abono:['Abono encargo (aparte)','abono','+'], abono_orden:['Abono orden (aparte)','abono','+'], apertura:['Apertura','ing','']};
     const t = tipos[m.tipo] || [m.tipo,'ing',''];
-    movs.push({fecha:m.fecha, clase:t[1], tipo:t[0], desc:txt, metodo: metN[m.metodo_pago]||m.metodo_pago||'', valor:val, signo:t[2], oid: m.tipo==='abono_orden' && c && c.orden_id ? c.orden_id : ''});
+    movs.push({fecha:m.fecha, clase:t[1], met: (m.tipo==='gasto'||m.tipo==='apertura') ? 'x' : metodoClaveMov(m), tipo:t[0], desc:txt, metodo: metN[m.metodo_pago]||m.metodo_pago||'', valor:val, signo:t[2], oid: m.tipo==='abono_orden' && c && c.orden_id ? c.orden_id : ''});
   });
   if(!movs.length) return '<div class="cm-vacio">No hay movimientos en este cierre.</div>';
   movs.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
   const suma = cl => movs.filter(m=>m.clase===cl).reduce((s,m)=>s+m.valor,0);
-  let h = '<div class="cm-tit">Movimientos del turno ('+movs.length+')</div>';
+  const cmId = 'cm-'+Math.random().toString(36).slice(2,9);
+  let h = '<div id="'+cmId+'"><div class="cm-tit">Movimientos del turno ('+movs.length+')</div>';
   h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos (aparte) <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('acc')?'<span>Accesorios (aparte) <b>'+_pesos(suma('acc'))+'</b></span>':'')+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
+  h += htmlFiltroMetodo(cmId, movs.filter(m=>m.met!=='x'), '¿Cómo pagaron? (ventas, abonos e ingresos). Toca uno para ver solo esos');
   h += '<div class="cm-fila cm-head"><div class="cm-hora">Hora</div><div class="cm-tipo">Tipo</div><div class="cm-desc">Detalle</div><div class="cm-met">Método</div><div class="cm-val">Valor</div></div>';
   movs.forEach(m => {
     const hora = new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
     const oa = m.oid ? ' cj-orden" data-oid="'+_escH(m.oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden' : '';
-    h += '<div class="cm-fila cm-'+m.clase+oa+'"><div class="cm-hora">'+hora+'</div><div class="cm-tipo"><span class="cm-pill">'+esc(m.tipo)+'</span></div><div class="cm-desc">'+esc(m.desc)+(m.oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</div><div class="cm-met">'+esc(m.metodo||'—')+'</div><div class="cm-val">'+m.signo+_pesos(m.valor)+'</div></div>';
+    h += '<div data-met="'+_escH(m.met)+'" class="cm-fila cm-'+m.clase+oa+'"><div class="cm-hora">'+hora+'</div><div class="cm-tipo"><span class="cm-pill">'+esc(m.tipo)+'</span></div><div class="cm-desc">'+esc(m.desc)+(m.oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</div><div class="cm-met">'+(m.met==='x' ? esc(m.metodo||'—') : htmlTagMetodo(m.met)+(m.met==='mixto'?'<div class="mp-split">'+esc(m.metodo)+'</div>':''))+'</div><div class="cm-val">'+m.signo+_pesos(m.valor)+'</div></div>';
   });
-  return h;
+  return h + '</div>';
 }
 function _pesos(n){ return '$'+Number(n||0).toLocaleString('es-CO'); }
 // Desde Caja (ventas, abonos, movimientos de un cierre): tocar una línea de una orden abre la ventana de esa orden.
