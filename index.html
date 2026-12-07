@@ -3018,7 +3018,7 @@ async function renderTecnico(estado, intento) {
   try {
     // Cada estado se consulta por separado sin mezclas
     let url;
-    url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tel,descripcion,marca,referencia,color_vehiculo,presupuesto,diagnostico,repuestos,fotos_ingreso,fotos_proceso,tecnico&estado=eq.' + estado + '&order=fecha.desc';
+    url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tel,descripcion,marca,referencia,color_vehiculo,presupuesto,diagnostico,repuestos,fotos_ingreso,fotos_proceso,tecnico&estado=eq.' + estado + '&order=created_at.desc';
     if(filtroTecnico === 'sin_asignar') url += '&tecnico=is.null';
     else if(filtroTecnico !== 'todos') url += '&tecnico=eq.' + encodeURIComponent(filtroTecnico);
 
@@ -4138,7 +4138,7 @@ async function renderHistorial() {
   } else {
     el.innerHTML='<div class="loading"><div class="spinner"></div>Cargando...</div>';
   }
-  const {data}=await dbTodo(() => db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico').order('fecha',{ascending:false}));
+  const {data}=await dbTodo(() => db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico').order('created_at',{ascending:false}));
   if(!data) return;
   allOrdenes=data;
   localStorage.setItem('vt_all_ordenes', JSON.stringify(data));
@@ -4857,7 +4857,7 @@ async function renderPanel() {
   listaEl.innerHTML = '';
 
   try {
-    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,fechas_estado,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=fecha.desc', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,created_at,fechas_estado,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=created_at.desc', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const ordenes = await resp.json();
@@ -4967,7 +4967,7 @@ async function renderPanel() {
       const desde = fechaEtapa(o);
       const dias = Math.floor((Date.now() - new Date(desde.fecha).getTime()) / 86400000);
       return dias >= lim.dias ? {o, dias, txt:lim.txt, exacta:desde.exacta} : null;
-    }).filter(Boolean).sort((a,b)=>b.dias-a.dias);
+    }).filter(Boolean).sort((a,b)=>_msRecibida(b.o)-_msRecibida(a.o));
     const nQuietas = quietas.length;
     if(nQuietas) {
       const filas = quietas.map(q => `
@@ -5030,7 +5030,7 @@ function renderPanelLista(ordenes, estado) {
 
   const filtradas = ordenes.filter(o=>o.estado===estado);
   // Las más recientes arriba y las más viejas al final (pedido de Leidy)
-  filtradas.sort((a,b) => new Date(b.fecha) - new Date(a.fecha));
+  filtradas.sort((a,b) => _msRecibida(b) - _msRecibida(a));
   _panelFiltradas = filtradas; // guardar para búsqueda de tab
 
   const countEl = document.getElementById('panel-tab-count');
@@ -5104,6 +5104,8 @@ function buscarEnPanel(q) {
   resultadoEl.innerHTML = html;
 }
 
+// Hora en que se registró la orden (la del servidor; 'fecha' viene del reloj del celular y a veces está corrido)
+function _msRecibida(o) { return new Date(o.created_at || o.fecha).getTime() || 0; }
 function renderPanelCards(filtradas, estado) {
   const listaEl = document.getElementById('panel-lista');
   if(!listaEl) return;
@@ -5211,7 +5213,7 @@ async function _buscarOrdenHome(t) {
   const conds = ['nombre.imatch.' + patron, 'id.ilike.*' + limpio + '*'];
   if(digitos.length >= 3) { conds.push('tel.ilike.*' + digitos + '*'); conds.push('id.ilike.*' + digitos + '*'); }
   const url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,marca,referencia,color_vehiculo,tel,fotos_ingreso,fotos_proceso'
-    + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=fecha.desc&limit=30';
+    + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=created_at.desc&limit=30';
   try {
     const r = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
     if(!r.ok) throw new Error('HTTP '+r.status);
