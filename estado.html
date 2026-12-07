@@ -418,6 +418,23 @@ async function cargarOrden(ordenIdParam, silencioso) {
 }
 
 function pintarOrden(o, abonos) {
+  // Orden cancelada (el cliente no trajo el vehículo o ya no quiso el servicio)
+  if(o.estado === 'cancelada') {
+    const vehiculo = [o.marca, o.referencia].filter(Boolean).join(' ');
+    $('contenido').innerHTML = `
+      <section class="card hero" style="--c:#64748b;--c2:#cbd5e1;--glow:#64748b55">
+        <div class="hola">Hola${o.nombre ? ', ' + esc(primerNombre(o.nombre)) : ''} 👋</div>
+        <div class="nombre">${vehiculo ? 'Tu ' + esc(vehiculo) : 'Tu orden'}</div>
+        <div class="chip-orden">${ic('recibido',' style="width:14px;height:14px"')} Orden ${esc(o.id)}</div>
+        <div class="estado-grande">
+          <div class="estado-ico">${ic('x')}</div>
+          <div class="estado-txt"><small>Estado actual</small><strong>Orden cerrada</strong>
+          ${o.fechas_estado && o.fechas_estado.cancelada ? `<span>Desde ${fechaCorta(o.fechas_estado.cancelada).toLowerCase()}</span>` : ''}</div>
+        </div>
+        <div class="msg">Esta orden se cerró porque el vehículo no llegó al taller o el servicio ya no se necesitaba. Si todavía quieres traerlo, escríbenos y la abrimos de nuevo.</div>
+      </section>` + tarjetaContacto(o, 1) + `<button class="otra" onclick="mostrarBuscador()">${ic('buscar')} Consultar otra orden</button>`;
+    return;
+  }
   const idx = Math.max(0, PASOS.findIndex(p => p.key === o.estado));
   const paso = PASOS[idx];
   const fe = Object.assign({ pendiente: o.fecha }, o.fechas_estado || {}, o.fecha_entrega ? { entregada: o.fecha_entrega } : {});
