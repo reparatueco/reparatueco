@@ -1695,6 +1695,13 @@ function aplicarConfig() {
 const RECEP_PANTALLAS_PROHIBIDAS = ['config','historial','clientes','admin'];
 const RECEP_TABS_CAJA_PROHIBIDAS = ['historial_caja','nomina'];
 function esRecepcionActual() { return !!(usuarioActual && usuarioActual.rol === 'recepcion'); }
+function esAdminActual() { return !!(usuarioActual && usuarioActual.rol === 'admin'); }
+// Borrar dinero o productos: solo el administrador. Devuelve true si NO puede (y avisa).
+function bloqueadoSiNoAdmin() {
+  if(esAdminActual()) return false;
+  showToast('🔒 Solo el administrador puede borrar esto');
+  return true;
+}
 function marcarSoloAdmin() {
   document.querySelectorAll('[onclick]').forEach(el => {
     const oc = el.getAttribute('onclick') || '';
@@ -1824,6 +1831,7 @@ async function guardarMiGasto() {
   finally { _gastoGuardando = false; if(btn) { btn.disabled = false; btn.textContent = 'Guardar gasto'; } }
 }
 async function borrarMiGasto(id) {
+  if(bloqueadoSiNoAdmin()) return;
   if(!confirm('¿Borrar este gasto?')) return;
   const r = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+encodeURIComponent(id)+'&tipo=eq.gasto_admin', {method:'DELETE', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
   showToast(r.ok ? '🗑 Gasto borrado' : '❌ No se pudo borrar');
@@ -3384,7 +3392,7 @@ async function abrirModalTecnico(id) {
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">';
         html += '<div>'+(detalleAb?'<div style="color:var(--text);margin-bottom:1px;">'+detalleAb+'</div>':'')+'<span style="color:var(--text2);">'+fechaTxt+'</span>'+(a.metodo_pago?' · <span style="color:var(--text3);text-transform:capitalize;">'+a.metodo_pago+'</span>':'')+'</div>';
         html += '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-weight:600;color:var(--green);">$'+Number(a.valor||0).toLocaleString('es-CO')+'</span>';
-        if(puedeAbonar) html += '<button onclick="borrarAbonoOrden(\''+a.id+'\',\''+id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;" title="Borrar abono">×</button>';
+        if(puedeAbonar && esAdmin) html += '<button onclick="borrarAbonoOrden(\''+a.id+'\',\''+id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;" title="Borrar abono">×</button>';
         html += '</div></div>';
       });
     }
@@ -3665,6 +3673,7 @@ async function cambiarEstadoExtra(ordenId, idx) {
 }
 
 async function eliminarServicioExtra(ordenId, idx) {
+  if(bloqueadoSiNoAdmin()) return;
   if(!confirm('¿Eliminar este servicio adicional?')) return;
   const reps = await _getExtras(ordenId);
   const extras = reps.filter(r => r._tipo === 'servicio_extra');
@@ -3754,6 +3763,7 @@ function reenviarWAListo(ordenId, nombre, tel) {
 
 // ===== ELIMINAR ORDEN =====
 async function eliminarOrden(ordenId) {
+  if(bloqueadoSiNoAdmin()) return;
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.5);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
   overlay.innerHTML = `
@@ -3770,6 +3780,7 @@ async function eliminarOrden(ordenId) {
   overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
 }
 async function confirmarEliminarOrden(ordenId, overlay) {
+  if(bloqueadoSiNoAdmin()) return;
   const btn = overlay.querySelector('button');
   if(btn){ btn.textContent='Eliminando...'; btn.disabled=true; }
   try {
@@ -3910,6 +3921,7 @@ async function _guardarAbonoOrdenInterno(id) {
   abrirModalTecnico(id);
 }
 async function borrarAbonoOrden(abonoId, ordenId) {
+  if(bloqueadoSiNoAdmin()) return;
   if(!confirm('¿Seguro que quieres borrar este abono?')) return;
   const { error } = await db.from('caja').delete().eq('id', abonoId);
   if(error) { showToast('❌ Error al borrar'); return; }
@@ -6903,7 +6915,7 @@ async function cargarVentasHoy() {
     if(esAccesorio(v)) html += '<span class="vt-tag-acc">ACCESORIOS</span>';
     html += '</div>';
     html += '<div style="font-size:11px;color:var(--text2);">'+(esAccesorio(v) ? _escA(items.map(i=>i.cantidad+' '+i.nombre).join(', ')) : items.length+' item'+(items.length!==1?'s':''))+' · '+(v.metodo_pago||'')+(hora?' · '+hora:'')+'</div>';
-    if(anulada && v.motivo_anulacion) html += '<div style="font-size:10px;color:var(--red);margin-top:2px;">Motivo: '+v.motivo_anulacion+'</div>';
+    if(anulada && (v.motivo_anulacion || v.anulada_por)) html += '<div style="font-size:11px;color:var(--red);margin-top:2px;">'+(v.anulada_por?'Anuló: <b>'+_escA(v.anulada_por)+'</b>'+(v.motivo_anulacion?' · ':''):'')+(v.motivo_anulacion?'Motivo: '+_escA(v.motivo_anulacion):'')+'</div>';
     html += '</div>';
     html += '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">';
     html += '<span style="font-family:var(--mono);font-size:14px;font-weight:700;color:'+(anulada?'var(--red)':'var(--green)')+';">$'+Number(v.total||0).toLocaleString('es-CO')+'</span>';
@@ -6930,7 +6942,7 @@ function abrirAnulacion(ventaId) {
   const box = document.createElement('div');
   box.style.cssText = 'background:var(--bg2);border:1px solid rgba(255,23,68,0.3);border-radius:16px;width:100%;max-width:360px;padding:24px;';
   const titulo = document.createElement('div');
-  titulo.innerHTML = '<div style="font-size:28px;text-align:center;margin-bottom:8px;">⚠️</div><div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:6px;color:var(--red);">Anular venta</div><div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px;">El stock se devolverá al inventario. Esta acción queda registrada.</div>';
+  titulo.innerHTML = '<div style="font-size:28px;text-align:center;margin-bottom:8px;">⚠️</div><div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:6px;color:var(--red);">Anular venta</div><div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px;">El stock se devolverá al inventario. Quedan guardados tu nombre y el motivo, y el administrador los ve.</div>';
   const label = document.createElement('label');
   label.textContent = 'Motivo de anulación *';
   label.style.cssText = 'font-size:12px;color:var(--text2);display:block;margin-bottom:6px;';
@@ -6943,7 +6955,7 @@ function abrirAnulacion(ventaId) {
   btnOk.style.cssText = 'width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;display:block;';
   btnOk.onclick = function() {
     const motivo = input.value.trim();
-    if(!motivo) { input.style.borderColor='var(--red)'; input.focus(); showToast('Escribe el motivo'); return; }
+    if(motivo.length < 5) { input.style.borderColor='var(--red)'; input.focus(); showToast('Escribe el motivo (por qué se anula)'); return; }
     overlay.remove();
     procesarAnulacion(ventaId, motivo);
   };
@@ -7146,7 +7158,7 @@ async function renderCajaDelDia(el) {
         html += '</div>';
         html += '<div style="display:flex;align-items:center;gap:10px;">';
         html += '<span style="font-family:var(--mono);font-weight:600;color:'+color+';">$'+Number(m.valor).toLocaleString('es-CO')+'</span>';
-        html += '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px;" title="Borrar">×</button>';
+        if(esAdminActual()) html += '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px;" title="Borrar">×</button>';
         html += '</div></div>';
       });
     }
@@ -7177,6 +7189,7 @@ function selTipoMov(tipo) {
 }
 
 async function borrarMovCaja(id) {
+  if(bloqueadoSiNoAdmin()) return;
   if(!id) { showToast('No se puede borrar este movimiento'); return; }
   if(!confirm('¿Seguro que quieres borrar este movimiento?')) return;
   const resp = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+id, {
@@ -7698,6 +7711,7 @@ async function invGuardarFicha(id, conteo) {
   finally { _invGuardando = false; if(btn) { btn.disabled = false; btn.textContent = conteo ? '✓ Guardar conteo' : 'Guardar'; } }
 }
 async function invArchivar(id, archivar) {
+  if(bloqueadoSiNoAdmin()) return;
   const p = _invProd(id); if(!p) return;
   if(archivar && !confirm('¿Archivar "'+p.nombre+'"?\nDeja de salir en la lista y en la venta, pero no se borra: lo puedes reactivar desde "Archivados".')) return;
   const r = await fetch(SUPA_URL+'/rest/v1/inventario?id=eq.'+id, {method:'PATCH', headers:Object.assign(_invHJ(),{'Prefer':'return=minimal'}), body:JSON.stringify({activo:!archivar})}).catch(()=>null);
@@ -7815,6 +7829,7 @@ function invPintarConteo() {
   pie.innerHTML = (_invEsAdmin() && faltan && hechos) ? '<div class="iv-terminar"><div>¿Ya contaste todo lo que hay en el taller? <button class="ad-x" style="text-decoration:underline;font-size:12px" onclick="invTerminarConteo()">Archivar los '+faltan+' que no se contaron</button></div></div>' : '';
 }
 async function invTerminarConteo() {
+  if(bloqueadoSiNoAdmin()) return;
   const faltan = invTodos.filter(p => p.activo !== false && !p.es_servicio && !p.contado_at);
   if(!faltan.length) return;
   if(!confirm('¿Archivar los '+faltan.length+' productos que no se contaron?\nNo se borran: quedan en "Archivados" y se pueden reactivar.')) return;
