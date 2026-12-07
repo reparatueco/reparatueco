@@ -88,6 +88,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 .badge-amber{background:rgba(217,119,6,0.12);color:#b45309;}
 .badge-blue{background:rgba(79,70,229,0.12);color:var(--blue);}
 .badge-green{background:rgba(22,163,74,0.12);color:#15803d;}
+.badge-cancelada{background:rgba(248,113,113,0.14);color:#f87171;}
 .badge-red{background:rgba(220,38,38,0.12);color:#dc2626;}
 .badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
 .order-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow);}
@@ -473,6 +474,23 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-info{border-radius:12px;padding:12px 14px;text-align:center;font-size:13px;font-weight:600;background:rgba(148,163,184,.1);color:#cbd5e1;border:1px solid rgba(148,163,184,.25)}
 .om-info-amber{background:rgba(255,179,0,.1);color:#fbbf24;border-color:rgba(255,179,0,.3)}
 .om-info-verde{background:rgba(0,230,118,.1);color:#4ade80;border-color:rgba(0,230,118,.3)}
+.om-cancel{border-radius:14px;padding:14px 16px;margin:4px 0 12px;background:rgba(248,113,113,.08);border:1.5px solid rgba(248,113,113,.4)}
+.om-cancel-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#f87171}
+.om-cancel-m{font-size:14px;color:#fecaca;margin-top:6px;line-height:1.4}
+.om-cancel-q{font-size:12px;color:#94a3b8;margin-top:6px}
+.om-cancel-q b{color:#cbd5e1}
+.canc-ov{position:fixed;inset:0;background:rgba(2,6,23,.65);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
+.canc-box{background:var(--bg2);border:1px solid rgba(248,113,113,.35);border-radius:18px;width:100%;max-width:400px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.canc-t{font-size:17px;font-weight:800;color:#f87171;margin-bottom:6px}
+.canc-s{font-size:13px;color:var(--text2);line-height:1.45;margin-bottom:14px}
+.canc-l{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.canc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.canc-chip{border:1px solid var(--border);background:var(--bg3);color:var(--text);border-radius:999px;padding:7px 12px;font-family:var(--sans);font-size:12.5px;cursor:pointer}
+.canc-chip.on{border-color:#f87171;background:rgba(248,113,113,.15);color:#fecaca}
+.canc-in{width:100%;box-sizing:border-box;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;padding:11px 12px;outline:none;margin-bottom:12px}
+.canc-aviso{font-size:12.5px;line-height:1.4;color:#fde68a;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:9px 11px;margin-bottom:12px}
+.canc-ok{width:100%;background:#dc2626;color:#fff;border:none;border-radius:12px;padding:13px;font-family:var(--sans);font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
+.canc-no{width:100%;background:none;border:1px solid var(--border);border-radius:12px;padding:11px;font-family:var(--sans);font-size:13.5px;color:var(--text2);cursor:pointer}
 .om-wa2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .om-wa{color:#4ade80!important;border-color:rgba(37,211,102,.35)!important;background:rgba(37,211,102,.08)!important}
 .om-sec{background:#0f172a;border:1px solid rgba(255,255,255,.08);border-radius:14px;margin-bottom:10px;overflow:hidden}
@@ -656,6 +674,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cli-ord{display:grid;grid-template-columns:78px 1fr auto auto;gap:8px;align-items:center;padding:7px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;cursor:pointer}
 .cli-ord:hover{background:rgba(103,232,249,.05)!important}.cli-ord-f{color:#94a3b8!important;font-size:12px}.cli-ord-s{color:#e2e8f0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cli-ord-n{font-family:var(--mono);font-size:12px;color:#67e8f9!important}
 .cli-enc{background:rgba(74,222,128,.07)!important;border:1px solid rgba(74,222,128,.35);border-radius:12px;padding:10px 12px;margin:-4px 0 12px}
+.cli-enc-canc{font-size:12px;color:#fca5a5!important;margin-top:6px;line-height:1.45}.cli-enc-canc b{color:#fecaca!important}.cli-enc-canc button{background:none;border:none;padding:0;color:#60a5fa;text-decoration:underline;font:inherit;cursor:pointer}
 .cli-enc-t{font-size:13px;color:#4ade80!important}.cli-enc-t b{color:#e2e8f0!important}.cli-enc-s{font-size:12px;color:#94a3b8!important;margin-top:4px}.cli-veh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 @media(max-width:760px){.cli-res{grid-template-columns:repeat(2,1fr)}.cli-res>div:last-child{grid-column:1/-1}.cli-ord{grid-template-columns:64px 1fr auto;grid-template-areas:"f s e" "f n e"}.cli-ord-f{grid-area:f}.cli-ord-s{grid-area:s}.cli-ord-n{grid-area:n}.cli-ord .ct-est{grid-area:e}}
 /* ===== Inventario ===== */
@@ -2036,6 +2055,7 @@ function estadoBadge(e) {
   if(e==='en_proceso') return '<span class="badge badge-blue"><span class="badge-dot"></span>En proceso</span>';
   if(e==='pendiente_admin') return '<span class="badge badge-amber"><span class="badge-dot"></span>Esperando admin</span>';
   if(e==='listo') return '<span class="badge badge-green"><span class="badge-dot"></span>Lista</span>';
+  if(e==='cancelada') return '<span class="badge badge-cancelada"><span class="badge-dot"></span>Cancelada</span>';
   return '';
 }
 function formatFecha(iso) { if(!iso) return ''; const d=new Date(iso); return d.toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'}); }
@@ -2408,7 +2428,7 @@ function _cliHace(f) {
 const _CLI_MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function _cliFecha(f) { if(!f) return '—'; const d = new Date(new Date(f).getTime() - 5*3600e3); return d.getUTCDate()+' '+_CLI_MES[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2); }
 const _cliNombre = c => ((c.nombre || '') + (c.apellido ? ' '+c.apellido : '')).trim() || 'Sin nombre';
-const CLI_EST = {pendiente:'Pendiente', en_proceso:'En proceso', pendiente_admin:'Por aprobar', listo:'Terminada', entregada:'Entregada'};
+const CLI_EST = {pendiente:'Pendiente', en_proceso:'En proceso', pendiente_admin:'Por aprobar', listo:'Terminada', entregada:'Entregada',cancelada:'Cancelada'};
 function _cliVehKey(o) { return ((o.marca || '').trim()+' '+(o.referencia || '').trim()).toLowerCase().replace(/\s+/g, ' ').trim(); }
 function _cliVehiculos(ordenes) {
   const m = new Map();
@@ -2433,7 +2453,7 @@ async function cliBuscarPorTel(tel) {
   if(t.length < 7) return null;
   const [cr, or] = await Promise.all([
     db.from('clientes').select('*').eq('tel', t).limit(1),
-    db.from('ordenes').select('id,nombre,fecha,marca,referencia,color_vehiculo,servicio,estado').ilike('tel', '%'+t+'%').order('fecha', {ascending:false}).limit(50)
+    db.from('ordenes').select('id,nombre,fecha,marca,referencia,color_vehiculo,servicio,estado,cambios').ilike('tel', '%'+t+'%').order('fecha', {ascending:false}).limit(50)
   ]);
   const cli = (cr.data && cr.data[0]) || null;
   const ords = or.data || [];
@@ -2451,9 +2471,12 @@ function buscarClientePorTel(valor) {
       const c = r.cli, set = (id, v) => { const e = document.getElementById(id); if(e && !e.value.trim() && v) e.value = v; };
       set('r-nombre', c.nombre); set('r-apellido', c.apellido); set('r-documento', c.documento);
       if(!badge) return;
-      const n = r.ordenes.length;
+      const vino = r.ordenes.filter(o => o.estado !== 'cancelada'), n = vino.length;
       let h = '<div class="cli-enc-t">✅ Cliente conocido: <b>'+_escA(_cliNombre(c))+'</b></div>';
-      if(n) h += '<div class="cli-enc-s">Ha venido '+n+' '+(n===1?'vez':'veces')+' · la última '+_cliHace(r.ordenes[0].fecha)+' ('+_escA(r.ordenes[0].servicio || '')+')</div>';
+      if(n) h += '<div class="cli-enc-s">Ha venido '+n+' '+(n===1?'vez':'veces')+' · la última '+_cliHace(vino[0].fecha)+' ('+_escA(vino[0].servicio || '')+')</div>';
+      // Si tiene una orden cancelada de los últimos 30 días, mejor reabrirla que crear otra
+      const cancRec = r.ordenes.find(o => o.estado === 'cancelada' && (Date.now() - new Date(o.fecha).getTime()) < 30*864e5);
+      if(cancRec) h += '<div class="cli-enc-canc">🚫 Tiene la orden <b>'+_escA(cancRec.id)+'</b> cancelada'+(cancRec.servicio?' ('+_escA(cancRec.servicio)+')':'')+'. Si trae esa misma bici, <button type="button" onclick="abrirModalTecnico(\''+_escA(cancRec.id)+'\')">ábrela y toca Reabrir</button> en vez de crear otra.</div>';
       const veh = _cliVehiculos(r.ordenes).filter(v => v.marca || v.referencia);
       if(veh.length) {
         window._cliVehRec = veh;
@@ -2535,7 +2558,7 @@ async function renderClientes() {
     _clientesCache = [...m.values()].map(x => {
       const f = x.ordenes.map(o => o.fecha || o.created_at).filter(Boolean).sort();
       x.primera = f[0] || x.cli.created_at; x.ultima = f[f.length-1] || null;
-      x.activa = x.ordenes.some(o => o.estado !== 'entregada');
+      x.activa = x.ordenes.some(o => o.estado !== 'entregada' && o.estado !== 'cancelada');
       return x;
     }).sort((a, b) => String(b.ultima || '').localeCompare(String(a.ultima || '')));
   } catch(e) {
@@ -3084,6 +3107,7 @@ function renderOrdenCards(data, fn, conFoto) {
     pendiente_admin:{bg:'rgba(255,109,0,0.08)',border:'rgba(255,109,0,0.5)',emoji:'⏳', label:'Esp. admin',    color:'#ffab40'},
     listo:        {bg:'rgba(0,230,118,0.08)', border:'rgba(0,230,118,0.5)', emoji:'✅', label:'Lista',         color:'#00e676'},
     entregada:    {bg:'rgba(120,120,120,0.08)',border:'rgba(120,120,120,0.3)',emoji:'🎉',label:'Entregada',     color:'#aaa'},
+    cancelada:    {bg:'rgba(248,113,113,0.06)',border:'rgba(248,113,113,0.4)',emoji:'🚫',label:'Cancelada',     color:'#f87171'},
   };
   let html = '';
   data.forEach(function(o) {
@@ -3110,6 +3134,8 @@ function renderOrdenCards(data, fn, conFoto) {
     else html += '<div style="font-size:11px;color:var(--text3);flex-shrink:0;">⏱ ' + tiempo + '</div>';
     html += '</div>';
     html += '<div style="font-size:13px;color:var(--text2);margin-bottom:8px;">' + o.servicio + (o.marca ? ' · ' + o.marca : '') + (conFoto && o.referencia ? ' ' + o.referencia : '') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '') + '</div>';
+    const canc = o.estado === 'cancelada' ? ordenCancelInfo(o) : null;
+    if(canc) html += '<div style="font-size:12px;color:#fca5a5;margin-bottom:8px;">🚫 ' + _escA(String(canc.despues || '').replace(/^Motivo:\s*/,'')) + (canc.por ? ' · ' + _escA(canc.por) : '') + '</div>';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
     html += '<span style="font-size:12px;padding:4px 10px;border-radius:20px;background:' + c.border + ';color:' + c.color + ';font-weight:600;">' + (conFoto ? c.label : c.emoji + ' ' + c.label) + '</span>';
     if(o.tecnico) html += '<span style="font-size:11px;color:var(--text3);">👤 ' + o.tecnico + '</span>';
@@ -3154,7 +3180,7 @@ async function abrirModalTecnico(id) {
   const esRecep = usuarioActual && usuarioActual.rol === 'recepcion';
   const puedeAsignarTec = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion');
   if(puedeAsignarTec && !getTecnicos().length) await cargarUsuariosDB();
-  const puedeAbonar = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion') && o.estado !== 'entregada';
+  const puedeAbonar = usuarioActual && (usuarioActual.rol === 'admin' || usuarioActual.rol === 'recepcion') && o.estado !== 'entregada' && o.estado !== 'cancelada';
 
   // Abonos registrados a esta orden
   const { data: abonosOrdenData } = await db.from('caja').select('*').eq('tipo','abono_orden').ilike('concepto', '%"orden_id":"'+id+'"%').order('fecha',{ascending:true});
@@ -3281,7 +3307,9 @@ async function abrirModalTecnico(id) {
     plus:'<path d="M12 5v14M5 12h14"/>',
     note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
     send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
-    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>'
+    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+    ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'
   };
   let html = '<div class="om">';
 
@@ -3330,6 +3358,11 @@ async function abrirModalTecnico(id) {
     if(o.estado === 'entregada') html += '<div class="om-aviso-cobro">Esta orden ya se cobró. Si corriges el precio aquí, lo ya cobrado no cambia: registra la diferencia en Ventas.</div>';
     html += '<div class="om-mas-sub">Cliente</div>';
     html += '<button class="om-btn2" onclick="editarClienteModal(this.dataset.id,this.dataset.nombre,this.dataset.tel)" data-id="'+o.id+'" data-nombre="'+String(o.nombre||'').replace(/"/g,'&quot;')+'" data-tel="'+o.tel+'">'+ico(IC.edit,15)+'Cambiar nombre o teléfono</button>';
+    if(o.estado !== 'entregada' && o.estado !== 'cancelada') {
+      html += '<div class="om-mas-sub">¿El cliente no trajo el vehículo o ya no quiere el servicio?</div>';
+      html += '<button class="om-btn2 om-peligro" onclick="omCancelarOrden(\''+id+'\')">'+ico(IC.ban,15)+'Cancelar orden</button>';
+      html += '<div class="om-mas-nota">No se borra: sale de pendientes y queda en el Historial con el motivo. Se puede reabrir.</div>';
+    }
     html += omCambiosHTML(o);
   }
   if(esAdmin) {
@@ -3358,6 +3391,10 @@ async function abrirModalTecnico(id) {
   const idxP = Math.max(0, pasos.findIndex(p=>p.v===o.estado));
   const fe = Object.assign({pendiente:o.fecha}, o.fechas_estado||{}, o.fecha_entrega?{entregada:o.fecha_entrega}:{});
   const fmtPaso = f => { const d = new Date(f); return d.toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}).replace(/\s?([ap])\.?\s?m\.?/i,'$1m'); };
+  const puedeCobrar = esAdmin || esRecep;
+  if(o.estado === 'cancelada') {
+    html += omCanceladaHTML(o, puedeCorregir);
+  } else {
   html += '<div class="om-pasos">';
   pasos.forEach((p,k) => {
     html += '<div class="om-paso'+(k<idxP?' hecho':k===idxP?' actual':'')+'"><span class="om-bola">'+(k<idxP?ico(IC.check,12):(k+1))+'</span><span class="om-paso-l">'+p.l+'</span>'+(fe[p.v]?'<span class="om-paso-f">'+fmtPaso(fe[p.v])+'</span>':'')+'</div>';
@@ -3365,7 +3402,6 @@ async function abrirModalTecnico(id) {
   html += '</div>';
 
   // --- Un solo botón con el siguiente paso ---
-  const puedeCobrar = esAdmin || esRecep;
   html += '<div class="om-accion">';
   if(o.estado === 'pendiente') {
     html += '<button class="om-main" onclick="cambiarEstado(\''+id+'\',\'en_proceso\')">'+ico(IC.play,18)+'Iniciar trabajo</button>';
@@ -3393,6 +3429,7 @@ async function abrirModalTecnico(id) {
     html += '</div>';
   }
   html += '</div>';
+  } // fin: orden no cancelada
 
   // --- Sección: Trabajo ---
   const nTrab = repsArr.length + extras.length;
@@ -3676,7 +3713,7 @@ function omCambiosHTML(o) {
     lista.forEach(c => {
       const d = new Date(c.fecha);
       const f = d.toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
-      h += '<div class="om-cambio"><div class="om-cambio-q">'+esc(c.que==='precio'?'Precios':'Servicio')+' · '+esc(c.por||'')+' · '+esc(f)+'</div>';
+      h += '<div class="om-cambio"><div class="om-cambio-q">'+esc({precio:'Precios',cancelada:'Cancelada',reabierta:'Reabierta'}[c.que]||'Servicio')+' · '+esc(c.por||'')+' · '+esc(f)+'</div>';
       h += '<div><s>'+esc(c.antes)+'</s></div><div class="om-cambio-d">'+esc(c.despues)+'</div></div>';
     });
     h += '</div>';
@@ -3704,6 +3741,109 @@ async function omAnotarCambio(id, que, antes, despues) {
     const cont = document.getElementById('om-cambios-'+id);
     if(cont) cont.outerHTML = omCambiosHTML({id, cambios: lista});
   } catch(e) { console.warn('cambios', e); }
+}
+// ===== Cancelar orden (el cliente no trajo el vehículo o ya no quiere el servicio) =====
+// La orden NO se borra: pasa a estado "cancelada", sale de pendientes/conteos/técnicos y queda en el Historial.
+// El motivo, quién y cuándo quedan en ordenes.cambios (que:'cancelada'). Se puede reabrir.
+function ordenCancelInfo(o) {
+  const l = (o && Array.isArray(o.cambios)) ? o.cambios : [];
+  for(let i = l.length - 1; i >= 0; i--) if(l[i] && l[i].que === 'cancelada') return l[i];
+  return null;
+}
+function _fechaHoraCorta(f) {
+  if(!f) return '';
+  const d = new Date(f);
+  return d.toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}).replace(/\s?([ap])\.?\s?m\.?/i,'$1m');
+}
+function omCanceladaHTML(o, puedeReabrir) {
+  const c = ordenCancelInfo(o) || {};
+  const svg = d => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  let h = '<div class="om-cancel">';
+  h += '<div class="om-cancel-t">'+svg('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>')+'Orden cancelada</div>';
+  h += '<div class="om-cancel-m">'+_escA(String(c.despues||'Sin motivo').replace(/^Motivo:\s*/,''))+'</div>';
+  if(c.por || c.fecha) h += '<div class="om-cancel-q">'+(c.por?'Canceló: <b>'+_escA(c.por)+'</b>':'')+(c.por&&c.fecha?' · ':'')+_escA(_fechaHoraCorta(c.fecha))+'</div>';
+  h += '</div>';
+  if(puedeReabrir) {
+    h += '<div class="om-accion"><button class="om-main" onclick="omReabrirOrden(\''+o.id+'\',this)">'+svg('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>')+'Reabrir orden (el cliente sí trajo el vehículo)</button>';
+    h += '<div class="om-mas-nota">Vuelve a '+_escA(({pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada'})[c.estado_antes]||'Pendiente')+' y aparece otra vez en las listas.</div></div>';
+  }
+  return h;
+}
+async function omCancelarOrden(id) {
+  if(!usuarioActual || !['admin','recepcion'].includes(usuarioActual.rol)) { showToast('Solo administración o recepción pueden cancelar órdenes'); return; }
+  const motivos = ['El cliente no trajo el vehículo','El cliente ya no quiere el servicio','Orden repetida por error'];
+  const ov = document.createElement('div');
+  ov.className = 'canc-ov';
+  ov.innerHTML = '<div class="canc-box">'
+    + '<div class="canc-t">Cancelar la orden '+_escA(id)+'</div>'
+    + '<div class="canc-s">La orden no se borra. Sale de pendientes y de los conteos, y queda en el Historial con tu nombre y el motivo. Si el cliente vuelve, se puede reabrir.</div>'
+    + '<div class="canc-l">¿Por qué se cancela? *</div>'
+    + '<div class="canc-chips">'+motivos.map(m=>'<button type="button" class="canc-chip">'+m+'</button>').join('')+'</div>'
+    + '<input id="canc-motivo" class="canc-in" maxlength="160" placeholder="O escribe el motivo" autocomplete="off">'
+    + '<div id="canc-abonos"></div>'
+    + '<button id="canc-ok" class="canc-ok">Cancelar orden</button>'
+    + '<button class="canc-no">Volver sin cancelar</button></div>';
+  document.body.appendChild(ov);
+  const inp = ov.querySelector('#canc-motivo');
+  ov.querySelectorAll('.canc-chip').forEach(b => b.onclick = () => { inp.value = b.textContent; ov.querySelectorAll('.canc-chip').forEach(x=>x.classList.toggle('on', x===b)); inp.style.borderColor=''; });
+  inp.oninput = () => ov.querySelectorAll('.canc-chip').forEach(x=>x.classList.toggle('on', x.textContent===inp.value));
+  ov.querySelector('.canc-no').onclick = () => ov.remove();
+  ov.addEventListener('click', e => { if(e.target === ov) ov.remove(); });
+  ov.querySelector('#canc-ok').onclick = async function() {
+    const motivo = inp.value.trim();
+    if(motivo.length < 5) { inp.style.borderColor = 'var(--red)'; inp.focus(); showToast('Escribe o elige el motivo'); return; }
+    this.disabled = true; this.textContent = 'Cancelando…';
+    const ok = await omConfirmarCancelar(id, motivo);
+    if(ok) ov.remove(); else { this.disabled = false; this.textContent = 'Cancelar orden'; }
+  };
+  // Si el cliente ya dejó abonos, avisar para que no se pierda la plata
+  try {
+    const { data } = await db.from('caja').select('valor').eq('tipo','abono_orden').ilike('concepto', '%"orden_id":"'+id+'"%');
+    const ab = (data||[]).reduce((s,a)=>s+Number(a.valor||0),0);
+    const el = ov.querySelector('#canc-abonos');
+    if(el && ab > 0) el.innerHTML = '<div class="canc-aviso">⚠️ Este cliente ya abonó <b>$'+ab.toLocaleString('es-CO')+'</b> a esta orden. Si le devuelves la plata, regístralo como gasto en Caja.</div>';
+  } catch(e) {}
+}
+async function omConfirmarCancelar(id, motivo) {
+  try {
+    const { data: act, error: e1 } = await db.from('ordenes').select('estado,cambios').eq('id', id).single();
+    if(e1 || !act) { showToast('❌ No se pudo leer la orden'); return false; }
+    if(act.estado === 'entregada') { showToast('Esta orden ya fue entregada; no se puede cancelar'); return false; }
+    if(act.estado === 'cancelada') { abrirModalTecnico(id); return true; }
+    const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada'};
+    const lista = Array.isArray(act.cambios) ? act.cambios.slice() : [];
+    lista.push({que:'cancelada', antes:'Estaba: '+(lbl[act.estado]||act.estado), despues:'Motivo: '+motivo, estado_antes:act.estado, por:(usuarioActual&&usuarioActual.nombre)||'', fecha:new Date().toISOString()});
+    const { error } = await db.from('ordenes').update({estado:'cancelada', cambios:lista}).eq('id', id);
+    if(error) { showToast('❌ '+error.message); return false; }
+    ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
+    allOrdenes = [];
+    showToast('Orden '+id+' cancelada. Quedó en el Historial');
+    abrirModalTecnico(id);
+    actualizarBadge();
+    return true;
+  } catch(e) { showToast('❌ Error: '+e.message); return false; }
+}
+async function omReabrirOrden(id, btn) {
+  if(!usuarioActual || !['admin','recepcion'].includes(usuarioActual.rol)) { showToast('Solo administración o recepción pueden reabrir órdenes'); return; }
+  if(btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+  try {
+    const { data: act, error: e1 } = await db.from('ordenes').select('estado,cambios').eq('id', id).single();
+    if(e1 || !act) { showToast('❌ No se pudo leer la orden'); return; }
+    if(act.estado !== 'cancelada') { abrirModalTecnico(id); return; }
+    const c = ordenCancelInfo(act) || {};
+    const volverA = ['pendiente','en_proceso','pendiente_admin','listo'].includes(c.estado_antes) ? c.estado_antes : 'pendiente';
+    const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada'};
+    const lista = Array.isArray(act.cambios) ? act.cambios.slice() : [];
+    lista.push({que:'reabierta', antes:'Cancelada', despues:'Volvió a: '+lbl[volverA], por:(usuarioActual&&usuarioActual.nombre)||'', fecha:new Date().toISOString()});
+    const { error } = await db.from('ordenes').update({estado:volverA, cambios:lista}).eq('id', id);
+    if(error) { showToast('❌ '+error.message); return; }
+    ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
+    allOrdenes = [];
+    showToast('✅ Orden reabierta: '+lbl[volverA]);
+    abrirModalTecnico(id);
+    actualizarBadge();
+  } catch(e) { showToast('❌ Error: '+e.message); }
+  finally { if(btn) { btn.disabled = false; btn.style.opacity = ''; } }
 }
 async function cambiarServicio(id, servicio) {
   if(!servicio) return;
@@ -3880,7 +4020,7 @@ async function cambiarEstadoOrden(ordenId, nuevoEstado) {
     if(error){ showToast('❌ '+error.message); return; }
     ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
     allOrdenes=[];
-    const labels = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada'};
+    const labels = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada',cancelada:'Cancelada'};
     showToast('✅ Estado cambiado a: '+labels[nuevoEstado]);
     abrirModalTecnico(ordenId);
     actualizarBadge();
@@ -4138,7 +4278,7 @@ async function renderHistorial() {
   } else {
     el.innerHTML='<div class="loading"><div class="spinner"></div>Cargando...</div>';
   }
-  const {data}=await dbTodo(() => db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico').order('created_at',{ascending:false}));
+  const {data}=await dbTodo(() => db.from('ordenes').select('id,nombre,tel,servicio,estado,fecha,presupuesto,marca,referencia,tecnico,cambios').order('created_at',{ascending:false}));
   if(!data) return;
   allOrdenes=data;
   localStorage.setItem('vt_all_ordenes', JSON.stringify(data));
@@ -4154,7 +4294,7 @@ function exportarHistorialAdminExcel() {
   if(!filtradas.length){ showToast('No hay órdenes para exportar'); return; }
   try {
     const wb = XLSX.utils.book_new();
-    const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada'};
+    const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada',cancelada:'Cancelada'};
     const datos = filtradas.map(o => ({
       'Orden':        o.id || '',
       'Fecha':        o.fecha ? new Date(o.fecha).toLocaleDateString('es-CO') : '',
@@ -4187,6 +4327,7 @@ async function renderStats() {
 function renderStatsData(data) {
   const total=data.length, pend=data.filter(x=>x.estado==='pendiente').length;
   const proc=data.filter(x=>x.estado==='en_proceso').length, list=data.filter(x=>x.estado==='entregada').length;
+  const canc=data.filter(x=>x.estado==='cancelada').length;
 
   function cardStyle(color, bg, active) {
     return `background:${bg};border:1.5px solid ${color}30;border-radius:14px;padding:16px 14px;text-align:center;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px ${color}15;`;
@@ -4208,6 +4349,10 @@ function renderStatsData(data) {
     <div onclick="filtrarHistorialPorEstado('entregada')" style="${cardStyle('#16a34a','#f0fdf4')}" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
       <div style="font-family:Arial,sans-serif;font-size:32px;font-weight:700;color:#16a34a;letter-spacing:-1px;line-height:1;">${list}</div>
       <div style="font-size:11px;font-weight:700;color:#16a34a;opacity:.7;margin-top:4px;letter-spacing:.5px;">ENTREGADAS</div>
+    </div>
+    <div onclick="filtrarHistorialPorEstado('cancelada')" style="${cardStyle('#dc2626','#fef2f2')}grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <div style="font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#dc2626;line-height:1;">${canc}</div>
+      <div style="font-size:11px;font-weight:700;color:#dc2626;opacity:.8;letter-spacing:.5px;">CANCELADAS (el cliente no trajo el vehículo o no quiso el servicio)</div>
     </div>`;
 }
 
@@ -4219,7 +4364,7 @@ function filtrarHistorialPorEstado(estado) {
   if(!el) return;
   // Mostrar indicador de filtro activo
   if(estado) {
-    const labels = {pendiente:'Pendientes',en_proceso:'En proceso',listo:'Terminadas',pendiente_admin:'Por aprobar',entregada:'Entregadas'};
+    const labels = {pendiente:'Pendientes',en_proceso:'En proceso',listo:'Terminadas',pendiente_admin:'Por aprobar',entregada:'Entregadas',cancelada:'Canceladas'};
     el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;background:#eef2ff;border-radius:10px;padding:10px 14px;">
       <span style="font-size:13px;font-weight:600;color:#4f46e5;">Filtrando: ${labels[estado]||estado} (${filtradas.length})</span>
       <button onclick="filtrarHistorialPorEstado('')" style="background:none;border:none;color:#6366f1;font-size:13px;font-weight:600;cursor:pointer;">✕ Ver todas</button>
@@ -4240,6 +4385,7 @@ async function abrirModalHistorial(id) {
       <div style="font-size:18px;font-weight:600;margin-top:3px;">${o.nombre}</div>
       <div style="margin-top:6px;">${estadoBadge(o.estado)}</div>
     </div>
+    ${o.estado==='cancelada' ? omCanceladaHTML(o, usuarioActual && ['admin','recepcion'].includes(usuarioActual.rol)) : ''}
     <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2);margin-bottom:14px;">
       <div>📱 ${o.tel}</div>
       ${o.marca||o.referencia?`<div>🚲 ${[o.marca,o.referencia,o.color_vehiculo].filter(Boolean).join(' · ')}</div>`:''}
@@ -4827,7 +4973,7 @@ async function adminRechazarAutz(ordenId, idx) {
 
 async function actualizarBadgePanel() {
   try {
-    const resp = await fetch(SUPA_URL+'/rest/v1/ordenes?select=autorizaciones&estado=neq.listo', {
+    const resp = await fetch(SUPA_URL+'/rest/v1/ordenes?select=autorizaciones&estado=not.in.(listo,cancelada)', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const rows = await resp.json();
@@ -5085,8 +5231,8 @@ function buscarEnPanel(q) {
     return;
   }
 
-  const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada'};
-  const estadoColor = {pendiente:'#d97706',en_proceso:'#2563eb',pendiente_admin:'#ea580c',listo:'#16a34a',entregada:'#6366f1'};
+  const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada',cancelada:'Cancelada'};
+  const estadoColor = {pendiente:'#d97706',en_proceso:'#2563eb',pendiente_admin:'#ea580c',listo:'#16a34a',entregada:'#6366f1',cancelada:'#dc2626'};
 
   let html = `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-weight:600;">${encontradas.length} resultado${encontradas.length!==1?'s':''} para "<span style="color:#4f46e5;">${q}</span>"</div>`;
   encontradas.forEach(o => {
@@ -5110,7 +5256,7 @@ function renderPanelCards(filtradas, estado) {
   const listaEl = document.getElementById('panel-lista');
   if(!listaEl) return;
 
-  const labels = {pendiente:'pendientes',en_proceso:'en proceso',pendiente_admin:'por aprobar',listo:'terminadas',entregada:'entregadas'};
+  const labels = {pendiente:'pendientes',en_proceso:'en proceso',pendiente_admin:'por aprobar',listo:'terminadas',entregada:'entregadas',cancelada:'canceladas'};
   if(!filtradas.length) {
     listaEl.innerHTML = `<div class="empty"><div class="empty-icon">🔧</div><div class="empty-text">No hay órdenes ${labels[estado]||estado}</div></div>`;
     return;
@@ -5136,7 +5282,7 @@ function renderPanelCards(filtradas, estado) {
       o.estado==='listo'?'<span class="badge badge-green" style="font-size:10px;padding:2px 8px;">Lista ✓</span>':
       '<span class="badge" style="font-size:10px;padding:2px 8px;background:var(--bg4);color:var(--text2);">Entregada</span>';
 
-    const colEst = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa'}[o.estado] || '#94a3b8';
+    const colEst = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa',cancelada:'#f87171'}[o.estado] || '#94a3b8';
     const foto = primeraFotoOrden(o);
     const demorada = mins >= 4320 && ['pendiente','en_proceso','pendiente_admin'].includes(o.estado);
     const vehiculo = [o.marca, o.referencia].filter(Boolean).join(' ') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '');
@@ -5220,8 +5366,8 @@ async function _buscarOrdenHome(t) {
     const rows = await r.json();
     if(miSeq !== _buscaHomeSeq) return;
     if(!rows.length) { res.innerHTML = '<div class="hb-msg">No encontré órdenes con "' + t.replace(/</g,'&lt;') + '"</div>'; return; }
-    const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Lista ✓',entregada:'Entregada'};
-    const col = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa'};
+    const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Lista ✓',entregada:'Entregada',cancelada:'Cancelada'};
+    const col = {pendiente:'#fbbf24',en_proceso:'#60a5fa',pendiente_admin:'#fb923c',listo:'#4ade80',entregada:'#a78bfa',cancelada:'#f87171'};
     let html = '<div class="hb-cnt">' + rows.length + (rows.length === 30 ? '+' : '') + ' resultado' + (rows.length !== 1 ? 's' : '') + '</div>';
     rows.forEach(o => {
       const c = col[o.estado] || '#94a3b8', foto = primeraFotoOrden(o);
