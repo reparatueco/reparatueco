@@ -596,11 +596,20 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .ad-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#94a3b8!important;min-width:0}
 .ad-form input,.ad-form select,#mg-mes,#rd-dia{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#e2e8f0!important;font-family:var(--sans);font-size:14px;padding:9px 10px;outline:none;min-width:0}
 .ad-btn{background:linear-gradient(135deg,#16a34a,#0ea5e9)!important;border:none;border-radius:10px;color:#fff!important;font-family:var(--sans);font-size:14px;font-weight:800;padding:11px 18px;cursor:pointer}
-.hg-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(248,113,113,.14),rgba(248,113,113,.03))!important;border:1.5px solid rgba(248,113,113,.35);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-.hg-info{flex:1;min-width:0}.hg-t{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#fca5a5!important}
-.hg-v{font-family:var(--mono);font-size:22px;font-weight:800;color:#f1f5f9!important;line-height:1.2}.hg-s{font-size:11.5px;color:#94a3b8!important}
-.hg-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#f97316)!important;border:none;border-radius:12px;color:#fff!important;font-family:var(--sans);font-size:15px;font-weight:800;padding:13px 16px;cursor:pointer;white-space:nowrap}
-.hg-ver{background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:11.5px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+.hg-card{background:linear-gradient(135deg,rgba(56,189,248,.10),rgba(56,189,248,.02))!important;border:1.5px solid rgba(56,189,248,.30);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.hg-top{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:8px}
+.hg-t{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7dd3fc!important}
+.hg-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;cursor:pointer}
+.hg-n{background:#0b1222!important;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 10px;min-width:0}
+.hg-n span{display:block;font-size:11px;font-weight:700;color:#94a3b8!important}
+.hg-n b{display:block;font-family:var(--mono);font-size:19px;font-weight:800;color:#f1f5f9!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hg-n b.pos{color:#4ade80!important}.hg-n b.neg{color:#f87171!important}
+.hg-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.hg-s{font-size:12.5px;color:#cbd5e1!important;min-width:0}.hg-s b{font-family:var(--mono);color:#fca5a5!important}
+.hg-abonos{font-size:11.5px;color:#94a3b8!important;margin-top:6px}.hg-abonos:empty{display:none}
+.hg-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#f97316)!important;border:none;border-radius:12px;color:#fff!important;font-family:var(--sans);font-size:15px;font-weight:800;padding:12px 16px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.hg-ver{background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+@media(min-width:768px){.hg-n b{font-size:24px}.hg-n{padding:12px 14px}}
 .hg-form h3{font-size:18px;font-weight:800;color:#f1f5f9!important;margin:0 0 14px}
 .hg-lab{display:block;font-size:12px;font-weight:700;color:#94a3b8!important;margin:12px 0 6px}
 .hg-valor{width:100%;box-sizing:border-box;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.16);border-radius:12px;color:#f1f5f9!important;font-family:var(--mono);font-size:28px;font-weight:800;padding:10px 14px;outline:none}
@@ -1975,17 +1984,19 @@ let _hgCat = '', _hgMet = '';
 async function pintarHomeGasto() {
   const el = document.getElementById('home-gasto'); if(!el) return;
   if(!_esAdminActual()) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="hg-card"><div class="hg-info"><div class="hg-t">Mis gastos de hoy</div><div class="hg-v" id="hg-total">…</div><div class="hg-s" id="hg-cuantos"></div></div>'
-    + '<button class="hg-btn" onclick="abrirGastoRapido()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto</button></div>';
+  el.innerHTML = '<div class="hg-card"><div class="hg-top" onclick="irAdmin(\'resumen\')" title="Ver Resumen del día"><div class="hg-t">Hoy en el taller</div><span class="hg-ver">Ver resumen →</span></div>'
+    + '<div class="hg-nums" onclick="irAdmin(\'resumen\')"><div class="hg-n"><span>Entró</span><b class="pos" id="hg-entro">…</b></div><div class="hg-n"><span>Salió</span><b class="neg" id="hg-salio">…</b></div><div class="hg-n"><span>Queda</span><b id="hg-queda">…</b></div></div>'
+    + '<div class="hg-pie"><div class="hg-s" id="hg-mios">Mis gastos: …</div><button class="hg-btn" onclick="abrirGastoRapido()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto</button></div>'
+    + '<div class="hg-abonos" id="hg-abonos"></div></div>';
+  const pon = (id, html) => { const x = document.getElementById(id); if(x) x.innerHTML = html; };
   try {
-    const desde = new Date(_hoyCO()+'T05:00:00Z'), hasta = new Date(desde.getTime()+86400e3);
-    const r = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.gasto_admin&fecha=gte.'+encodeURIComponent(desde.toISOString())+'&fecha=lt.'+encodeURIComponent(hasta.toISOString())+'&select=valor', {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
-    if(!r.ok) throw new Error();
-    const l = await r.json(), tot = l.reduce((t,m)=>t+Number(m.valor||0),0);
-    const a = document.getElementById('hg-total'), b = document.getElementById('hg-cuantos');
-    if(a) a.textContent = _pesos(tot);
-    if(b) b.innerHTML = (l.length ? l.length+(l.length===1?' gasto':' gastos')+' · ' : 'Ninguno todavía · ')+'<button class="hg-ver" onclick="irAdmin(\'gastos\')">Ver todos</button>';
-  } catch(e) { const a = document.getElementById('hg-total'); if(a) a.textContent = '—'; }
+    const d = await datosDelDia(_hoyCO());
+    pon('hg-entro', _pesos(d.entro)); pon('hg-salio', _pesos(d.salio));
+    pon('hg-queda', (d.res<0?'−':'')+_pesos(Math.abs(d.res)));
+    const q = document.getElementById('hg-queda'); if(q) q.className = d.res<0 ? 'neg' : 'pos';
+    pon('hg-mios', 'Mis gastos: <b>'+_pesos(d.gMios)+'</b>'+(d.nGastosMios ? ' ('+d.nGastosMios+')' : '')+' · <button class="hg-ver" onclick="irAdmin(\'gastos\')">ver</button>');
+    pon('hg-abonos', d.abonos ? 'Abonos recibidos aparte: '+_pesos(d.abonos) : '');
+  } catch(e) { ['hg-entro','hg-salio','hg-queda'].forEach(id=>pon(id,'—')); pon('hg-mios','No se pudo cargar'); }
 }
 function abrirGastoRapido() {
   if(!_esAdminActual()) return;
@@ -2028,30 +2039,35 @@ async function guardarGastoRapido() {
   } catch(e) { showToast('❌ '+e.message); }
   finally { _gastoGuardando = false; if(btn) { btn.disabled = false; btn.textContent = 'Guardar gasto'; } }
 }
+// Cuentas de un día (YYYY-MM-DD, hora Colombia): lo usan Resumen del día y la tarjeta de Inicio.
+async function datosDelDia(dia) {
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+  const desde = new Date(dia+'T05:00:00Z'), hasta = new Date(desde.getTime()+86400e3);
+  const rango = 'fecha=gte.'+encodeURIComponent(desde.toISOString())+'&fecha=lt.'+encodeURIComponent(hasta.toISOString());
+  const [rv, rc] = await Promise.all([
+    fetchTodo(SUPA_URL+'/rest/v1/ventas?select=id,fecha,total,tipo,metodo_pago,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,orden_id&'+rango, {headers:H}),
+    fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago,created_by&tipo=in.(ingreso,gasto,gasto_admin,abono,abono_orden)&'+rango+'&order=fecha.asc', {headers:H})
+  ]);
+  if(!rv.ok || !rc.ok) throw new Error('No se pudo leer la información del día');
+  const ventasDia = await rv.json();
+  const ventas = ventasDia.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
+  const accDia = resumenAccesorios(ventasDia);
+  const caja = await rc.json();
+  const totVentas = ventas.reduce((t,v)=>t+cobradoVenta(v),0);
+  const porMet = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
+  ventas.forEach(v => { porMet.efectivo+=Number(v.pago_efectivo||0); porMet.nequi+=Number(v.pago_nequi||0); porMet.daviplata+=Number(v.pago_daviplata||0); porMet.transferencia+=Number(v.pago_transferencia||0); porMet.tarjeta+=Number(v.pago_tarjeta||0); });
+  const suma = tp => caja.filter(m=>m.tipo===tp).reduce((t,m)=>t+Number(m.valor||0),0);
+  const ingresos = suma('ingreso'), gCaja = suma('gasto'), gMios = suma('gasto_admin'), abonos = suma('abono') + suma('abono_orden');
+  const entro = totVentas + ingresos, salio = gCaja + gMios, res = entro - salio;
+  return {ventas, accDia, caja, totVentas, porMet, ingresos, gCaja, gMios, abonos, entro, salio, res, nGastosMios: caja.filter(m=>m.tipo==='gasto_admin').length};
+}
 async function renderResumenDia() {
   const el = document.getElementById('admin-contenido'); if(!el) return;
   if(!_adDia) _adDia = _hoyCO();
   el.innerHTML = '<div class="ad-fila-t" style="margin-bottom:12px"><input type="date" id="rd-dia" value="'+_adDia+'" max="'+_hoyCO()+'" onchange="_adDia=this.value;renderResumenDia()"><button class="ad-btn2" onclick="irAdmin(\'gastos\')">+ Registrar un gasto mío</button></div><div id="rd-cuerpo"><div class="loading"><div class="spinner"></div>Cargando...</div></div>';
   const cuerpo = document.getElementById('rd-cuerpo');
   try {
-    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
-    const desde = new Date(_adDia+'T05:00:00Z'), hasta = new Date(desde.getTime()+86400e3);
-    const rango = 'fecha=gte.'+encodeURIComponent(desde.toISOString())+'&fecha=lt.'+encodeURIComponent(hasta.toISOString());
-    const [rv, rc] = await Promise.all([
-      fetchTodo(SUPA_URL+'/rest/v1/ventas?select=id,fecha,total,tipo,metodo_pago,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,orden_id&'+rango, {headers:H}),
-      fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago,created_by&tipo=in.(ingreso,gasto,gasto_admin,abono,abono_orden)&'+rango+'&order=fecha.asc', {headers:H})
-    ]);
-    if(!rv.ok || !rc.ok) throw new Error('No se pudo leer la información del día');
-    const ventasDia = await rv.json();
-    const ventas = ventasDia.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
-    const accDia = resumenAccesorios(ventasDia);
-    const caja = await rc.json();
-    const totVentas = ventas.reduce((t,v)=>t+cobradoVenta(v),0);
-    const porMet = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
-    ventas.forEach(v => { porMet.efectivo+=Number(v.pago_efectivo||0); porMet.nequi+=Number(v.pago_nequi||0); porMet.daviplata+=Number(v.pago_daviplata||0); porMet.transferencia+=Number(v.pago_transferencia||0); porMet.tarjeta+=Number(v.pago_tarjeta||0); });
-    const suma = tp => caja.filter(m=>m.tipo===tp).reduce((t,m)=>t+Number(m.valor||0),0);
-    const ingresos = suma('ingreso'), gCaja = suma('gasto'), gMios = suma('gasto_admin'), abonos = suma('abono') + suma('abono_orden');
-    const entro = totVentas + ingresos, salio = gCaja + gMios, res = entro - salio;
+    const {ventas, accDia, caja, totVentas, porMet, ingresos, gCaja, gMios, abonos, entro, salio, res} = await datosDelDia(_adDia);
     const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
     let h = '<div class="rd-grid">';
     h += '<div class="rd-col"><div class="rd-col-t">Entró</div><div class="rd-l"><span>Ventas ('+ventas.length+')</span><b>'+_pesos(totVentas)+'</b></div><div class="rd-l"><span>Otros ingresos</span><b>'+_pesos(ingresos)+'</b></div><div class="rd-l tot"><span>Total entró</span><b>'+_pesos(entro)+'</b></div></div>';
