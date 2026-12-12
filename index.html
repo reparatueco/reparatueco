@@ -627,6 +627,18 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .hg-nota{font-size:11.5px;color:#94a3b8!important;margin-top:10px;text-align:center}
 .ad-btn2{background:#0b1222!important;border:1px solid rgba(103,232,249,.4);border-radius:10px;color:#67e8f9!important;font-family:var(--sans);font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer}
 .ad-nota{font-size:12px;color:#94a3b8!important;margin:10px 0 2px}.ad-nota b{color:#fbbf24!important}
+.cp-subir{display:flex;align-items:center;gap:12px;width:100%;background:rgba(103,232,249,.07)!important;border:1.5px dashed rgba(103,232,249,.55);border-radius:12px;padding:12px 14px;margin:0 0 12px;cursor:pointer;color:#e2e8f0!important;font-family:var(--sans);text-align:left}
+.cp-subir:hover{background:rgba(103,232,249,.13)!important}
+.cp-ic{font-size:26px;line-height:1}.cp-b{display:block;font-size:14.5px;font-weight:800;color:#67e8f9!important}.cp-s{display:block;font-size:12px;color:#94a3b8!important;margin-top:2px}
+.cp-res{display:flex;gap:12px;align-items:flex-start;background:#0b1222!important;border:1px solid rgba(74,222,128,.35);border-radius:12px;padding:10px;margin:0 0 12px}
+.cp-res.leyendo{border-color:rgba(103,232,249,.35)}.cp-res.mal{border-color:rgba(248,113,113,.45)}
+.cp-res img{width:58px;height:96px;object-fit:cover;object-position:top;border-radius:8px;flex:none;cursor:zoom-in;border:1px solid rgba(255,255,255,.12)}
+.cp-t{font-size:12.5px;color:#cbd5e1!important;line-height:1.55;min-width:0;flex:1}.cp-t b{color:#fff!important}
+.cp-t .cp-tit{font-size:13px;font-weight:800;color:#4ade80!important;margin-bottom:2px}.cp-res.mal .cp-tit{color:#f87171!important}.cp-res.leyendo .cp-tit{color:#67e8f9!important;display:flex;gap:8px;align-items:center}
+.cp-res.leyendo .spinner{width:14px;height:14px;border-width:2px}
+.cp-aviso{margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(251,191,36,.12)!important;color:#fbbf24!important;font-size:12px;font-weight:700;line-height:1.45}
+.cp-aviso.rojo{background:rgba(248,113,113,.13)!important;color:#f87171!important}
+.cp-pide{margin-top:6px;color:#fbbf24!important;font-weight:700}
 .ad-fila-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ad-fila-t .ad-card-t{margin:0}
 .ad-total{font-size:13px;color:#94a3b8!important;margin:12px 0 8px}.ad-total b{font-family:var(--mono);font-size:17px;color:#f87171!important;margin-left:6px}
 .ad-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -1959,6 +1971,7 @@ async function renderMisGastos() {
   const el = document.getElementById('admin-contenido'); if(!el) return;
   if(!_adMes) _adMes = _hoyCO().slice(0,7);
   let h = '<div class="ad-card"><div class="ad-card-t">Registrar un gasto mío</div>';
+  h += _cpBoton('mg');
   h += '<div class="ad-form"><label>Fecha<input type="date" id="mg-fecha" value="'+_hoyCO()+'" max="'+_hoyCO()+'"></label>';
   h += '<label class="ad-ancho">Concepto<input type="text" id="mg-concepto" maxlength="120" placeholder="Ej: Arriendo de diciembre"></label>';
   h += '<label>Categoría<select id="mg-categoria">'+CATEG_GASTO.map(c=>'<option>'+c+'</option>').join('')+'</select></label>';
@@ -1998,16 +2011,19 @@ async function guardarMiGasto() {
   const categoria = document.getElementById('mg-categoria').value, metodo = document.getElementById('mg-metodo').value;
   const valor = Math.round(Number(document.getElementById('mg-valor').value||0));
   if(!concepto) { showToast('⚠ Escribe el concepto'); return; }
+  if(!categoria) { showToast('⚠ Elige la categoría'); return; }
   if(!(valor > 0)) { showToast('⚠ Escribe el valor'); return; }
   if(!fecha || fecha > _hoyCO()) { showToast('⚠ Revisa la fecha'); return; }
   const btn = document.getElementById('mg-guardar');
   _gastoGuardando = true; if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
   try {
-    const cuando = fecha === _hoyCO() ? new Date().toISOString() : new Date(fecha+'T12:00:00-05:00').toISOString();
+    if(!(await _cpConfirmaRepetido(valor, fecha, _cpDatos.mg && _cpDatos.mg.ref))) return;
+    const cuando = _cpFechaGuardar('mg', fecha);
     const r = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST',
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body: JSON.stringify({tipo:'gasto_admin', valor, metodo_pago:metodo, fecha:cuando, concepto:JSON.stringify({concepto, categoria}), created_by:usuarioActual?.nombre||'admin'})});
+      body: JSON.stringify({tipo:'gasto_admin', valor, metodo_pago:metodo, fecha:cuando, concepto:_cpConcepto('mg', concepto, categoria), created_by:usuarioActual?.nombre||'admin'})});
     if(!r.ok) throw new Error('No se pudo guardar ('+r.status+')');
+    _cpListo('mg', concepto, categoria);
     showToast('✅ Gasto guardado');
     document.getElementById('mg-concepto').value = ''; document.getElementById('mg-valor').value = '';
     _adMes = fecha.slice(0,7); const mm = document.getElementById('mg-mes'); if(mm) mm.value = _adMes;
@@ -2021,6 +2037,175 @@ async function borrarMiGasto(id) {
   const r = await fetch(SUPA_URL+'/rest/v1/caja?id=eq.'+encodeURIComponent(id)+'&tipo=eq.gasto_admin', {method:'DELETE', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
   showToast(r.ok ? '🗑 Gasto borrado' : '❌ No se pudo borrar');
   cargarMisGastos();
+}
+// ----- Subir comprobante (Nequi, Daviplata, Bre-B…) y prellenar el gasto -----
+// La imagen se lee en el mismo celular/PC con Tesseract.js (gratis, sin claves; descarga ~5 MB la primera vez).
+// La imagen NO se guarda. Se guarda en el concepto JSON: para (destinatario) y ref (referencia) para avisar repetidos.
+// donde: 'mg' = formulario de Mis gastos, 'hg' = ventana "Anotar gasto" de Inicio.
+let _cpTess = null, _cpWorker = null; const _cpDatos = {};
+function _cpBoton(donde) {
+  return '<input type="file" id="cp-file-'+donde+'" accept="image/*" style="display:none" onchange="subirComprobante(this,\''+donde+'\')">'
+    + '<button type="button" class="cp-subir" onclick="document.getElementById(\'cp-file-'+donde+'\').click()"><span class="cp-ic">📷</span><span><span class="cp-b">Subir comprobante</span><span class="cp-s">Pantallazo de Nequi, Daviplata, Bre-B… y lleno el valor, la fecha y el medio</span></span></button>'
+    + '<div id="cp-res-'+donde+'"></div>';
+}
+function _cpCargar() {
+  if(window.Tesseract) return Promise.resolve();
+  if(!_cpTess) _cpTess = new Promise((ok, mal) => { const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = ok; s.onerror = () => { _cpTess = null; mal(new Error('No se pudo cargar el lector. Revisa el internet e intenta otra vez.')); };
+    document.head.appendChild(s); });
+  return _cpTess;
+}
+// Agranda las imágenes pequeñas (los de Daviplata vienen angostos) para que se lean mejor.
+function _cpLienzo(file) {
+  return new Promise((ok, mal) => { const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { const k = Math.min(3, Math.max(1, 1100 / (im.naturalWidth||1))); const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c); };
+    im.onerror = () => { URL.revokeObjectURL(u); mal(new Error('Ese archivo no es una imagen que se pueda abrir.')); };
+    im.src = u; });
+}
+async function leerComprobante(file) {
+  await _cpCargar();
+  if(!_cpWorker) _cpWorker = Tesseract.createWorker('spa').catch(e => { _cpWorker = null; throw new Error('No se pudo preparar el lector. Revisa el internet.'); });
+  const w = await _cpWorker, c = await _cpLienzo(file);
+  const {data} = await w.recognize(c);
+  return leerComprobanteTexto(data.text);
+}
+function leerComprobanteTexto(txt) {
+  const sinT = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const L = String(txt||'').split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const N = L.map(s => sinT(s).replace(/[^a-z]/g,''));
+  const todo = sinT(L.join('\n'));
+  const tras = (claves) => { for(let i=0;i<N.length-1;i++) if(claves.some(k => k.length<6 ? N[i]===k : N[i].includes(k))) return {i, t:L[i+1]}; return null; };
+  const limpia = s => String(s||'').replace(/^(?:[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9@]+|[EeÍí$|]\s+)+/,'').replace(/\s{2,}/g,' ').trim();
+  const r = {valor:0, fecha:'', hora:'', para:'', ref:'', metodo:''};
+  // Medio de pago
+  if(/d.?viplata|davi\s?plata/.test(todo)) r.metodo = 'daviplata';
+  else if(/nequi/.test(todo)) r.metodo = 'nequi';
+  else if(/bancolombia|transferencia|bre-?b/.test(todo)) r.metodo = 'transferencia';
+  // Valor: la línea con $ que sigue a "¿Cuánto?" / "Valor"; si no, el $ más grande (sin "costo de la transacción")
+  const pesos = s => { const m = String(s||'').match(/\$\s*([\d][\d.,\s]*)/); if(!m) return 0; let n = m[1].replace(/\s/g,'').replace(/[.,]\d{2}$/,'').replace(/[.,]/g,''); return Number(n)||0; };
+  for(let i=0;i<N.length;i++) {
+    if(/cuanto|^valor|montoenviado|^monto|valordelatransferencia|valorenviado|totalpagado/.test(N[i]) && !/costo/.test(N[i])) {
+      const v = pesos(L[i]) || pesos(L[i+1]) || pesos(L[i+2]); if(v) { r.valor = v; break; }
+    }
+  }
+  if(!r.valor) { let mx = 0; L.forEach((s,i) => { if(i>0 && /costo/.test(N[i-1])) return; const v = pesos(s); if(v>mx) mx = v; }); r.valor = mx; }
+  // Fecha y hora
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dig = s => s.replace(/[TtlIi|]/g,'1').replace(/[Oo]/g,'0');
+  const reMes = MESES.join('|')+'|setiembre';
+  let m = todo.match(new RegExp('([0-9tlio|]{1,2})\\s*de\\s*('+reMes+')\\s*(?:de|del)?\\s*(20\\d\\d)'));
+  let d, me, y;
+  if(m) { d = dig(m[1]); me = m[2]; y = m[3]; }
+  else if((m = todo.match(new RegExp('('+reMes+')\\.?\\s*([0-9tlio|]{1,2})\\s*(?:de|,)?\\s*(20\\d\\d)')))) { me = m[1]; d = dig(m[2]); y = m[3]; }
+  else if((m = todo.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](20\d\d)\b/))) { d = m[1]; me = MESES[Number(m[2])-1]; y = m[3]; }
+  if(me) { const mi = me==='setiembre' ? 9 : MESES.indexOf(me)+1; const dd = Number(d);
+    if(dd>=1 && dd<=31 && mi>=1) r.fecha = y+'-'+String(mi).padStart(2,'0')+'-'+String(dd).padStart(2,'0'); }
+  const h = todo.match(/\b(\d{1,2})\s*:\s*(\d{2})\s*(?::\d{2})?\s*([ap])\.?\s*\.?\s*m\b/) || todo.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+  if(h) { let hh = Number(h[1]) % (h[3] ? 12 : 24); if(h[3]==='p') hh += 12; if(hh<24 && Number(h[2])<60) r.hora = String(hh).padStart(2,'0')+':'+h[2]; }
+  // Para quién
+  let p = tras(['pasasteplataporbreb','comprarealizadaen','pagadoa','destinatario','para']);
+  if(p) { let t = limpia(p.t).replace(/^(?:\S\s+){1,2}(?=\S{2})/,''); if(/breb/.test(N[p.i])) t = t.replace(/^A\s*(?=[A-ZÁÉÍÓÚÑ])/,''); r.para = t.slice(0,60); }
+  // Referencia / aprobación
+  const rf = tras(['referencia','numerodeaprobacion','aprobacion','comprobante no','numerodecomprobante']);
+  if(rf) { const t = limpia(rf.t).replace(/\s/g,''); r.ref = (t.charAt(0) + dig(t.slice(1))).replace(/[^A-Za-z0-9]/g,'').slice(0,40); }
+  return r;
+}
+const _cpNom = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const _cpCuando = d => (d && d.fecha) ? new Date(d.fecha+'T'+(d.hora||'12:00')+':00-05:00') : null;
+function _cpFechaTxt(d) { const f = _cpCuando(d); if(!f) return '';
+  return f.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric',timeZone:'America/Bogota'}) + (d.hora ? ', '+f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',timeZone:'America/Bogota'}) : ''); }
+// Busca en Mis gastos uno con el mismo valor en ±2 días (o la misma referencia).
+async function _cpBuscarIguales(valor, fecha, ref) {
+  if(!(valor > 0)) return [];
+  const base = fecha ? new Date(fecha+'T12:00:00-05:00') : new Date();
+  const desde = new Date(base.getTime() - 2.5*864e5).toISOString(), hasta = new Date(base.getTime() + 2.5*864e5).toISOString();
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+  const r = await fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.gasto_admin&valor=eq.'+Math.round(valor)+'&fecha=gte.'+encodeURIComponent(desde)+'&fecha=lt.'+encodeURIComponent(hasta)+'&order=fecha.desc&select=id,fecha,valor,concepto,metodo_pago', {headers:H});
+  if(!r.ok) return [];
+  return (await r.json()).map(m => { const g = _leerGasto(m); let c = {}; try { c = JSON.parse(m.concepto||'{}')||{}; } catch(e) {}
+    g.ref = c.ref || ''; g.mismaRef = !!(ref && g.ref && _cpNom(g.ref) === _cpNom(ref)); return g; });
+}
+function _cpTextoIgual(l) {
+  const g = l.find(x => x.mismaRef) || l[0]; if(!g) return '';
+  const f = new Date(g.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'});
+  return g.mismaRef ? 'Este comprobante ya está guardado: '+f+' · '+_pesos(g.valor)+' · "'+g.concepto+'".'
+    : 'Ya hay un gasto de '+_pesos(g.valor)+' el '+f+': "'+g.concepto+'". Revisa que no sea el mismo.';
+}
+// Antes de guardar: si hay uno igual, pregunta. Devuelve true si se puede guardar.
+async function _cpConfirmaRepetido(valor, fecha, ref) {
+  let l = []; try { l = await _cpBuscarIguales(valor, fecha, ref); } catch(e) {}
+  if(!l.length) return true;
+  return confirm('⚠ ' + _cpTextoIgual(l) + '\n\n¿Guardarlo de todas formas?');
+}
+function _cpRecordados() { try { return JSON.parse(localStorage.getItem('rte_gasto_para')||'{}')||{}; } catch(e) { return {}; } }
+function _cpRecordar(para, concepto, categoria) {
+  const k = _cpNom(para); if(!k || k.length < 3) return;
+  const m = _cpRecordados(); m[k] = {c:concepto, k:categoria}; try { localStorage.setItem('rte_gasto_para', JSON.stringify(m)); } catch(e) {}
+}
+async function subirComprobante(input, donde) {
+  const f = input.files && input.files[0]; input.value = ''; if(!f) return;
+  const box = document.getElementById('cp-res-'+donde); if(!box) return;
+  delete _cpDatos[donde];
+  const url = URL.createObjectURL(f);
+  const img = '<img src="'+url+'" alt="Comprobante" onclick="window.open(this.src)">';
+  box.innerHTML = '<div class="cp-res leyendo">'+img+'<div class="cp-t"><div class="cp-tit"><div class="spinner"></div>Leyendo el comprobante…</div>La primera vez tarda un poco más (descarga el lector).</div></div>';
+  try {
+    const d = await leerComprobante(f);
+    if(!d.valor) throw new Error('No encontré el valor en esta imagen.');
+    if(d.fecha && d.fecha > _hoyCO()) d.fecha = '';
+    try { d.dup = await _cpBuscarIguales(d.valor, d.fecha, d.ref); } catch(e) { d.dup = []; }
+    const rec = d.para ? _cpRecordados()[_cpNom(d.para)] : null;
+    d.concepto = rec && rec.c ? rec.c : (d.para ? 'Pago a '+d.para : '');
+    d.categoria = rec && CATEG_GASTO.includes(rec.k) ? rec.k : '';
+    _cpDatos[donde] = d;
+    _cpLlenar(donde, d);
+    const met = d.metodo ? _metNom(d.metodo) : '';
+    let t = '<div class="cp-tit">✓ Leí el comprobante</div><b>'+_pesos(d.valor)+'</b>'+(d.fecha ? ' · '+_escA(_cpFechaTxt(d)) : '')
+      + (met ? ' · '+_escA(met) : '') + (d.para ? '<br>Para: <b>'+_escA(d.para)+'</b>' : '') + (d.ref ? ' · Ref. '+_escA(d.ref) : '');
+    t += rec ? '<div class="cp-pide">Puse lo mismo de la última vez para esta persona. Revísalo y guarda.</div>'
+             : '<div class="cp-pide">Escribe para qué fue, elige la categoría y guarda.</div>';
+    if(!d.fecha) t += '<div class="cp-aviso">No pude leer la fecha: revísala.</div>';
+    if(d.dup.length) t += '<div class="cp-aviso'+(d.dup.some(x=>x.mismaRef)?' rojo':'')+'">⚠ '+_escA(_cpTextoIgual(d.dup))+'</div>';
+    box.innerHTML = '<div class="cp-res">'+img+'<div class="cp-t">'+t+'</div></div>';
+    const c = document.getElementById(donde+'-concepto'); if(c) { c.focus(); try { c.select(); } catch(e) {} }
+  } catch(e) {
+    box.innerHTML = '<div class="cp-res mal">'+img+'<div class="cp-t"><div class="cp-tit">No pude leerlo</div>'+_escA(e.message||'Error')+'<br>Prueba con el pantallazo completo, o llena el gasto a mano.</div></div>';
+  }
+}
+function _cpLlenar(donde, d) {
+  const pon = (id, v) => { const x = document.getElementById(id); if(x && v !== '' && v != null) x.value = v; };
+  if(donde === 'mg') {
+    pon('mg-valor', d.valor); pon('mg-fecha', d.fecha); pon('mg-concepto', d.concepto);
+    if(d.metodo) pon('mg-metodo', d.metodo);
+    const sel = document.getElementById('mg-categoria');
+    if(d.categoria) pon('mg-categoria', d.categoria);
+    else if(sel) { if(!sel.querySelector('option[value=""]')) sel.insertAdjacentHTML('afterbegin', '<option value="">— Elige —</option>'); sel.value = ''; }
+  } else {
+    pon('hg-valor', d.valor); pon('hg-concepto', d.concepto);
+    const chip = v => document.querySelector('#modal-body .hg-chip[data-v="'+v+'"]');
+    if(d.metodo && chip(d.metodo)) _hgElegir('met', chip(d.metodo));
+    if(d.categoria && chip(d.categoria)) _hgElegir('cat', chip(d.categoria));
+  }
+}
+// Fecha/hora a guardar: la del comprobante si la fecha no se cambió; si no, la regla de siempre.
+function _cpFechaGuardar(donde, fecha) {
+  const d = _cpDatos[donde];
+  if(d && d.fecha && (donde === 'hg' || d.fecha === fecha)) return _cpCuando(d).toISOString();
+  if(donde === 'hg') return new Date().toISOString();
+  return fecha === _hoyCO() ? new Date().toISOString() : new Date(fecha+'T12:00:00-05:00').toISOString();
+}
+function _cpConcepto(donde, concepto, categoria) {
+  const d = _cpDatos[donde], o = {concepto, categoria};
+  if(d) { if(d.para) o.para = d.para; if(d.ref) o.ref = d.ref; }
+  return JSON.stringify(o);
+}
+function _cpListo(donde, concepto, categoria) {
+  const d = _cpDatos[donde]; if(d && d.para) _cpRecordar(d.para, concepto, categoria);
+  delete _cpDatos[donde]; const b = document.getElementById('cp-res-'+donde); if(b) b.innerHTML = '';
 }
 // ----- Inicio: anotar un gasto mío rápido (solo administrador) -----
 // Misma fila que "Mis gastos" (caja tipo 'gasto_admin'); no cuenta en el cajón ni en el cierre.
@@ -2050,7 +2235,8 @@ function abrirGastoRapido() {
   _hgMet = localStorage.getItem('rte_gasto_met') || 'consignacion';
   if(!CATEG_GASTO.includes(_hgCat)) _hgCat = 'Otros';
   if(!METODO_GASTO.some(m=>m[0]===_hgMet)) _hgMet = METODO_GASTO[0][0];
-  let h = '<div class="hg-form"><h3>Anotar un gasto mío</h3>';
+  delete _cpDatos.hg;
+  let h = '<div class="hg-form"><h3>Anotar un gasto mío</h3>' + _cpBoton('hg');
   h += '<label class="hg-lab" for="hg-valor">¿Cuánto?</label><input class="hg-valor" id="hg-valor" type="number" inputmode="numeric" min="0" placeholder="$ 0">';
   h += '<label class="hg-lab" for="hg-concepto">¿Para qué?</label><input class="hg-txt" id="hg-concepto" type="text" maxlength="120" placeholder="Ej: Repuestos frenos, pastillas">';
   h += '<div class="hg-lab">Categoría</div><div class="hg-chips">'+CATEG_GASTO.map(c=>'<button type="button" class="hg-chip'+(c===_hgCat?' on':'')+'" data-v="'+_escA(c)+'" onclick="_hgElegir(\'cat\',this)">'+_escA(c)+'</button>').join('')+'</div>';
@@ -2074,10 +2260,13 @@ async function guardarGastoRapido() {
   const btn = document.getElementById('hg-guardar');
   _gastoGuardando = true; if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
   try {
+    const dc = _cpDatos.hg;
+    if(!(await _cpConfirmaRepetido(valor, dc && dc.fecha || _hoyCO(), dc && dc.ref))) return;
     const r = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST',
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-      body: JSON.stringify({tipo:'gasto_admin', valor, metodo_pago:_hgMet, fecha:new Date().toISOString(), concepto:JSON.stringify({concepto, categoria:_hgCat}), created_by:usuarioActual?.nombre||'admin'})});
+      body: JSON.stringify({tipo:'gasto_admin', valor, metodo_pago:_hgMet, fecha:_cpFechaGuardar('hg'), concepto:_cpConcepto('hg', concepto, _hgCat), created_by:usuarioActual?.nombre||'admin'})});
     if(!r.ok) throw new Error('No se pudo guardar ('+r.status+')');
+    _cpListo('hg', concepto, _hgCat);
     try { localStorage.setItem('rte_gasto_cat', _hgCat); localStorage.setItem('rte_gasto_met', _hgMet); } catch(e) {}
     document.getElementById('modal-overlay').classList.remove('open');
     showToast('✅ Gasto guardado: '+_pesos(valor));
