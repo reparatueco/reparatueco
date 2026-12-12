@@ -3980,10 +3980,10 @@ async function abrirModalTecnico(id) {
       abonosOrden.forEach(a => {
         const fAb = a.fecha ? new Date(a.fecha) : null;
         const fechaTxt = fAb ? fAb.toLocaleDateString('es-CO',{day:'2-digit',month:'short',timeZone:'America/Bogota'})+' · '+fAb.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}) : '';
-        let detalleAb = '';
-        try { detalleAb = JSON.parse(a.concepto||'{}').detalle || ''; } catch(e) {}
+        let detalleAb = '', mixAb = false;
+        try { const cAb = JSON.parse(a.concepto||'{}'); detalleAb = cAb.detalle || ''; mixAb = !!cAb.mixto; } catch(e) {}
         html += '<div data-abid="'+_escH(a.id)+'" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">';
-        html += '<div>'+(detalleAb?'<div style="color:var(--text);margin-bottom:1px;">'+detalleAb+'</div>':'')+'<span style="color:var(--text2);">'+fechaTxt+'</span>'+(a.metodo_pago?' · <span style="color:var(--text3);text-transform:capitalize;">'+a.metodo_pago+'</span>':'')+'</div>';
+        html += '<div>'+(detalleAb?'<div style="color:var(--text);margin-bottom:1px;">'+detalleAb+'</div>':'')+'<span style="color:var(--text2);">'+fechaTxt+'</span>'+(a.metodo_pago?' · <span style="color:var(--text3);text-transform:capitalize;">'+a.metodo_pago+'</span>':'')+(mixAb?' <span style="color:var(--amber);font-size:11px;">(mixto)</span>':'')+'</div>';
         html += '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-weight:600;color:var(--green);">$'+Number(a.valor||0).toLocaleString('es-CO')+'</span>';
         if(puedeAbonar && esAdmin) html += '<button onclick="borrarAbonoOrden(\''+a.id+'\',\''+id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;" title="Borrar abono">×</button>';
         html += '</div></div>';
@@ -3993,9 +3993,10 @@ async function abrirModalTecnico(id) {
       const ahoraLocalInp = new Date(Date.now()-5*60*60*1000).toISOString().slice(0,16);
       html += '<div id="abono-form-'+id+'" style="display:none;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-top:8px;">';
       html += '<div class="row2" style="margin-bottom:8px;">';
-      html += '<div class="field"><label>Valor $</label><input type="number" id="abono-valor-'+id+'" placeholder="0" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:8px 10px;outline:none;"></div>';
-      html += '<div class="field"><label>Método</label><select id="abono-metodo-'+id+'" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div>';
+      html += '<div class="field"><label>Valor $</label><input type="number" id="abono-'+id+'-valor" oninput="mixAbCalc(\'abono-'+id+'\')" placeholder="0" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:8px 10px;outline:none;"></div>';
+      html += '<div class="field"><label>Método</label><select id="abono-'+id+'-metodo" onchange="mixAbVer(\'abono-'+id+'\')" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="mixto">🔀 Mixto (varios medios)</option></select></div>';
       html += '</div>';
+      html += htmlMixtoAbono('abono-'+id);
       html += '<div class="field" style="margin-bottom:8px;"><label>Concepto (¿de qué es el abono?)</label><input type="text" id="abono-concepto-'+id+'" placeholder="Ej: Adelanto repuesto, seña del servicio..." style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;"></div>';
       html += '<div class="field" style="margin-bottom:8px;"><label>Fecha</label><input type="datetime-local" id="abono-fecha-'+id+'" value="'+ahoraLocalInp+'" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;"></div>';
       html += '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="guardarAbonoOrden(\''+id+'\')">Guardar abono</button>';
@@ -4683,19 +4684,22 @@ async function guardarAbonoOrden(id) {
   try { await _guardarAbonoOrdenInterno(id); } finally { _guardandoAbono = false; }
 }
 async function _guardarAbonoOrdenInterno(id) {
-  const valor = Number(document.getElementById('abono-valor-'+id)?.value||0);
-  const metodo = document.getElementById('abono-metodo-'+id)?.value || 'efectivo';
+  const valor = Number(document.getElementById('abono-'+id+'-valor')?.value||0);
   const detalle = document.getElementById('abono-concepto-'+id)?.value.trim() || '';
   const fechaInput = document.getElementById('abono-fecha-'+id)?.value;
   if(!valor || valor<=0) { showToast('⚠ Ingresa un valor válido'); return; }
+  const partes = mixAbPartes('abono-'+id, valor);
+  if(!partes) return;
   const fechaISO = fechaInput ? new Date(fechaInput+':00-05:00').toISOString() : new Date().toISOString();
-  const { error } = await db.from('caja').insert({
+  // Pago mixto: una fila por medio con la misma marca "mixto" (se guardan juntas o ninguna).
+  const mx = partes.length > 1 ? 'MX-'+Date.now().toString(36) : null;
+  const { error } = await db.from('caja').insert(partes.map(([met, v]) => ({
     tipo: 'abono_orden',
-    valor: valor,
-    metodo_pago: metodo,
+    valor: v,
+    metodo_pago: met,
     fecha: fechaISO,
-    concepto: JSON.stringify({orden_id: id, detalle: detalle})
-  });
+    concepto: JSON.stringify(mx ? {orden_id: id, detalle: detalle, mixto: mx} : {orden_id: id, detalle: detalle})
+  })));
   if(error) { showToast('❌ Error al registrar abono'); return; }
   showToast('✓ Abono registrado');
   abrirModalTecnico(id);
@@ -9887,9 +9891,56 @@ function _overlayAbg(html) {
   return ov;
 }
 const _METODOS_AB = [['efectivo','Efectivo'],['nequi','Nequi'],['daviplata','Daviplata'],['transferencia','Transferencia'],['tarjeta','Tarjeta']];
-function _selMetodoHTML(id) {
-  return '<div class="field"><label>Cómo pagó</label><select id="'+id+'">'+_METODOS_AB.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+'</select></div>';
+function _selMetodoHTML(id, conMixto) {
+  return '<div class="field"><label>Cómo pagó</label><select id="'+id+'"'+(conMixto?' onchange="mixAbVer(\''+conMixto+'\')"':'')+'>'+_METODOS_AB.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+(conMixto?'<option value="mixto">🔀 Mixto (varios medios)</option>':'')+'</select></div>';
 }
+
+// ===== Abono con pago mixto =====
+// Un abono mixto se guarda como una fila de caja por cada medio (con el mismo "mixto" en el concepto),
+// así la caja, el cierre, los recibos y el efectivo aparte siguen sumando igual que con un abono normal.
+// pref: prefijo de los campos. Valor: pref+'-valor', método: pref+'-metodo', reparto: pref+'-mx-<medio>'.
+function htmlMixtoAbono(pref) {
+  let h = '<div id="'+pref+'-mx" style="display:none;background:rgba(255,179,0,0.05);border:1px solid rgba(255,179,0,0.25);border-radius:10px;padding:10px;margin-bottom:8px;">';
+  h += '<div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:8px;">¿Cuánto pagó con cada medio?</div>';
+  h += '<div class="row2">';
+  _METODOS_AB.forEach(m => {
+    h += '<div class="field" style="margin-bottom:6px;"><label>'+m[1]+' $</label><input type="number" inputmode="numeric" id="'+pref+'-mx-'+m[0]+'" placeholder="0" oninput="mixAbCalc(\''+pref+'\')" style="width:100%;font-family:var(--mono);"></div>';
+  });
+  h += '</div>';
+  h += '<div id="'+pref+'-mx-resta" style="font-size:13px;font-weight:600;text-align:center;padding:6px;border-radius:8px;background:var(--bg3);color:var(--text2);">Escribe cuánto con cada medio</div>';
+  h += '</div>';
+  return h;
+}
+function mixAbVer(pref) {
+  const sel = document.getElementById(pref+'-metodo'), box = document.getElementById(pref+'-mx');
+  if(!sel || !box) return;
+  box.style.display = sel.value === 'mixto' ? '' : 'none';
+  if(sel.value === 'mixto') mixAbCalc(pref);
+}
+function mixAbCalc(pref) {
+  const sel = document.getElementById(pref+'-metodo');
+  if(!sel || sel.value !== 'mixto') return;
+  const total = Number(document.getElementById(pref+'-valor')?.value||0);
+  const suma = _METODOS_AB.reduce((s,m)=>s+Number(document.getElementById(pref+'-mx-'+m[0])?.value||0),0);
+  const el = document.getElementById(pref+'-mx-resta'); if(!el) return;
+  const resta = total - suma;
+  if(!(total > 0)) { el.textContent = 'Primero escribe el valor del abono'; el.style.color = 'var(--text2)'; el.style.background = 'var(--bg3)'; }
+  else if(resta === 0) { el.textContent = '✓ Suma completa: '+_pesos(total); el.style.color = 'var(--green)'; el.style.background = 'var(--green-dim)'; }
+  else if(resta > 0) { el.textContent = 'Falta: '+_pesos(resta); el.style.color = 'var(--amber)'; el.style.background = 'rgba(255,179,0,0.1)'; }
+  else { el.textContent = 'Sobra: '+_pesos(-resta); el.style.color = 'var(--red)'; el.style.background = 'var(--red-dim)'; }
+}
+// Devuelve [[medio, valor], ...] para guardar, o null (y avisa) si el reparto no cuadra.
+function mixAbPartes(pref, valor) {
+  const metodo = document.getElementById(pref+'-metodo')?.value || 'efectivo';
+  if(metodo !== 'mixto') return [[metodo, valor]];
+  const partes = _METODOS_AB.map(m=>[m[0], Math.round(Number(document.getElementById(pref+'-mx-'+m[0])?.value||0))]).filter(x=>x[1]>0);
+  if(_METODOS_AB.some(m=>Number(document.getElementById(pref+'-mx-'+m[0])?.value||0) < 0)) { showToast('⚠ No se permiten valores negativos'); return null; }
+  const suma = partes.reduce((s,x)=>s+x[1],0);
+  if(partes.length < 2) { showToast('⚠ Pago mixto: escribe el valor en al menos 2 medios'); return null; }
+  if(suma !== Math.round(valor)) { showToast(suma < valor ? '⚠ Pago mixto: faltan '+_pesos(valor-suma) : '⚠ Pago mixto: sobran '+_pesos(suma-valor)); return null; }
+  return partes;
+}
+function _nombreMetAb(m) { const x = _METODOS_AB.find(y=>y[0]===m); return x ? x[1] : m; }
 
 function abrirFormEncargo(i) {
   const e = (i===undefined || i===null) ? null : _encLista[i];
@@ -9902,7 +9953,8 @@ function abrirFormEncargo(i) {
     h += '<div class="field"><label>Repuesto o producto encargado</label><input type="text" id="enc-producto" placeholder="Ej: Cargador 48V"></div>';
     h += '<div class="field"><label>Valor total $</label><input type="number" id="enc-total" placeholder="200000"></div>';
   }
-  h += '<div class="row2"><div class="field"><label>Valor del abono $</label><input type="number" id="enc-valor" placeholder="100000"></div>'+_selMetodoHTML('enc-metodo')+'</div>';
+  h += '<div class="row2"><div class="field"><label>Valor del abono $</label><input type="number" id="enc-valor" placeholder="100000" oninput="mixAbCalc(\'enc\')"></div>'+_selMetodoHTML('enc-metodo','enc')+'</div>';
+  h += htmlMixtoAbono('enc');
   h += '<div class="abg-box-nota">El abono queda guardado. No cuenta como ingreso del día.</div>';
   h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="guardarAbonoEncargo('+(e?i:'null')+',this)">Guardar abono e imprimir recibo</button>';
   h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
@@ -9913,8 +9965,9 @@ async function guardarAbonoEncargo(i, btn) {
   if(_encOcupado) return;
   const e = (i===null || i===undefined) ? null : _encLista[i];
   const valor = Number(document.getElementById('enc-valor')?.value||0);
-  const metodo = document.getElementById('enc-metodo')?.value || 'efectivo';
   if(!(valor > 0)) { showToast('⚠ Escribe el valor del abono'); return; }
+  const partes = mixAbPartes('enc', valor);
+  if(!partes) return;
   let datos;
   if(!e) {
     const nombre = document.getElementById('enc-nombre').value.trim();
@@ -9940,12 +9993,15 @@ async function guardarAbonoEncargo(i, btn) {
     }
     const d = enc.datos;
     const conc = {encargo:enc.num, nombre:d.nombre||'', cc:d.cc||'', tel:d.tel||'', producto:d.producto||'', total:Number(d.total||0)};
-    const r2 = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST', headers:H, body:JSON.stringify({tipo:'abono', valor, metodo_pago:metodo, concepto:JSON.stringify(conc), created_by:usuarioActual?.nombre||'admin'})});
+    // Pago mixto: una fila por medio, todas con la misma marca "mixto" y la misma hora (se guardan juntas o ninguna).
+    const mx = partes.length > 1 ? 'MX-'+Date.now().toString(36) : null, ahora = new Date().toISOString();
+    const filasAb = partes.map(([met, v]) => ({tipo:'abono', valor:v, metodo_pago:met, fecha:ahora, concepto:JSON.stringify(mx ? {...conc, mixto:mx} : conc), created_by:usuarioActual?.nombre||'admin'}));
+    const r2 = await fetch(SUPA_URL+'/rest/v1/caja', {method:'POST', headers:H, body:JSON.stringify(filasAb)});
     if(!r2.ok) throw new Error('El abono NO se guardó. Revisa el internet.');
     const totalAbonado = Number(enc.abonado||0) + valor;
     btn?.closest('.abg-ov')?.remove();
     showToast('✓ Abono guardado en '+enc.num);
-    imprimirReciboAbono({...conc, nombre:(conc.nombre||'')+' · '+enc.num}, valor, totalAbonado, Number(conc.total) - totalAbonado);
+    imprimirReciboAbono({...conc, nombre:(conc.nombre||'')+' · '+enc.num}, valor, totalAbonado, Number(conc.total) - totalAbonado, partes);
   } catch(err) {
     showToast('❌ '+err.message);
     if(btn){ btn.disabled = false; btn.textContent = 'Guardar abono e imprimir recibo'; }
@@ -10023,7 +10079,10 @@ async function _encEntregadoAntes(i) {
   finally { _encOcupado = false; renderAbonos(); }
 }
 
-function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
+function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
+  const lineasPago = (partes && partes.length) ? (partes.length > 1
+    ? '<div class="row"><span>Pagó (mixto):</span><span></span></div>' + partes.map(x=>'<div class="row"><span>&nbsp;&nbsp;'+_nombreMetAb(x[0])+'</span><span>$'+Number(x[1]).toLocaleString('es-CO')+'</span></div>').join('')
+    : '<div class="row"><span>Pagó con:</span><span>'+_nombreMetAb(partes[0][0])+'</span></div>') : '';
   const fecha = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
   const hora = new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   const w = window.open('','_blank','width=380,height=520');
@@ -10053,6 +10112,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
   '<div class="row"><span>Valor total:</span><span>$'+Number(datos.total||0).toLocaleString('es-CO')+'</span></div>'+
   '<div class="row"><span>Abono anterior:</span><span>$'+(totalAbonado-abono).toLocaleString('es-CO')+'</span></div>'+
   '<div class="row bold"><span>Abono de hoy:</span><span>$'+abono.toLocaleString('es-CO')+'</span></div>'+
+  lineasPago+
   '<div class="row bold"><span>Total abonado:</span><span>$'+totalAbonado.toLocaleString('es-CO')+'</span></div>'+
   '<div class="line"></div>'+
   '<div class="row pend"><span>SALDO PENDIENTE:</span><span>$'+Math.max(0,pendiente).toLocaleString('es-CO')+'</span></div>'+
@@ -10069,7 +10129,10 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente) {
 function imprimirRecibosAbono(i) {
   const e = _encLista[i]; if(!e || !e.abonos.length) { showToast('Este encargo no tiene abonos'); return; }
   const ultimo = e.abonos[e.abonos.length-1];
-  imprimirReciboAbono({...e.datos, nombre:(e.datos.nombre||'')+(e.num?' · '+e.num:'')}, Number(ultimo.valor||0), e.abonado, e.total - e.abonado);
+  const mx = ultimo.datos && ultimo.datos.mixto;
+  const grupo = mx ? e.abonos.filter(a => a.datos && a.datos.mixto === mx) : [ultimo];
+  const valUlt = grupo.reduce((s,a)=>s+Number(a.valor||0),0);
+  imprimirReciboAbono({...e.datos, nombre:(e.datos.nombre||'')+(e.num?' · '+e.num:'')}, valUlt, e.abonado, e.total - e.abonado, grupo.map(a=>[a.metodo_pago||'efectivo', Number(a.valor||0)]));
 }
 
 
