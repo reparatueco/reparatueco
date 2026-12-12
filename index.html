@@ -535,6 +535,12 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .abg-tabs button{flex:1;min-width:100px;background:#111827;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 10px;color:#cbd5e1;font-family:var(--sans);font-size:12px;font-weight:700;cursor:pointer}
 .abg-tabs button.act{border-color:#00e5ff;color:#67e8f9;background:rgba(0,229,255,.1)}
 .abg-sec{font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
+.abg-busca{display:flex;align-items:center;gap:10px;background:#111827;border:2px solid rgba(56,189,248,.35);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.abg-busca:focus-within{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.15)}
+.abg-busca input{flex:1;min-width:0;background:none!important;border:none!important;outline:none;color:#e2e8f0!important;font-family:var(--sans);font-size:16px;padding:0!important}
+.abg-busca input::-webkit-search-cancel-button{display:none}
+#abg-busca-x{background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:12px}
+.abg-bnota{font-size:12px;color:#94a3b8;margin:-4px 0 10px}
 .abg-vacio{font-size:13px;color:#64748b;background:#0f172a;border:1px dashed rgba(255,255,255,.1);border-radius:12px;padding:14px;text-align:center;margin-bottom:8px}
 .abg-card{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:10px}
 .abg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -9863,7 +9869,7 @@ function filtrarPorMetodo(btn) {
 // Encargo = fila de caja tipo 'encargo' (valor 0) con concepto JSON {num, nombre, cc, tel, producto, total, estado, creado}.
 // Abono de encargo = fila de caja tipo 'abono' con concepto JSON {encargo:num, nombre, cc, tel, producto, total}.
 const ESTADOS_ENC = [{v:'pedido',l:'Pedido'},{v:'llego',l:'Llegó'},{v:'avisado',l:'Avisado'},{v:'entregado',l:'Entregado'}];
-let _encLista = [], _encOrdenes = [], _abVista = 'activos', _encOcupado = false;
+let _encLista = [], _encOrdenes = [], _encOrdenesTodas = [], _abBusca = '', _abVista = 'activos', _encOcupado = false;
 function _jsonSeguro(t){ try { const x = JSON.parse(t||'{}'); return (x && typeof x === 'object') ? x : {nombre:String(t||'')}; } catch(e){ return {nombre:String(t||'')}; } }
 function _claveLegado(d){ return String(d.cc || d.nombre || '').trim(); }
 function _diasDesde(f){ return f ? Math.floor((Date.now() - new Date(f).getTime())/86400000) : 0; }
@@ -9984,17 +9990,20 @@ async function cargarEncargos() {
   const porOrden = {};
   abOrd.forEach(a => { const d = _jsonSeguro(a.concepto); if(!d.orden_id) return; (porOrden[d.orden_id] = porOrden[d.orden_id] || []).push(a); });
   const ids = Object.keys(porOrden);
-  _encOrdenes = [];
-  for(let i=0; i<ids.length; i+=80) {
-    const lote = ids.slice(i,i+80).map(x=>'"'+x.replace(/"/g,'')+'"').join(',');
-    const r = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,tel,estado,fecha,presupuesto,repuestos&estado=neq.entregada&id=in.('+encodeURIComponent(lote)+')', {headers:H});
+  // Se traen también las entregadas solo para poder BUSCARLAS; la lista y los totales siguen usando las no entregadas.
+  const todas = [], lotes = [];
+  for(let i=0; i<ids.length; i+=80) lotes.push(ids.slice(i,i+80).map(x=>'"'+x.replace(/"/g,'')+'"').join(','));
+  const resp = await Promise.all(lotes.map(lote => fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,tel,estado,fecha,presupuesto,repuestos&id=in.('+encodeURIComponent(lote)+')', {headers:H})));
+  for(const r of resp) {
     if(r.ok) (await r.json()).forEach(o => {
       const ab = porOrden[o.id];
       const total = Number(o.presupuesto||0) + (o.repuestos||[]).filter(x=>!x._tipo).reduce((s,x)=>s+Number(x.precio||0),0);
       const abonado = ab.reduce((s,x)=>s+Number(x.valor||0),0);
-      _encOrdenes.push({id:o.id, nombre:o.nombre, tel:o.tel, estado:o.estado, total, abonado, saldo:Math.max(0,total-abonado), primero:ab[0].fecha, dias:_diasDesde(ab[0].fecha)});
+      todas.push({id:o.id, nombre:o.nombre, tel:o.tel, estado:o.estado, total, abonado, saldo:Math.max(0,total-abonado), primero:ab[0].fecha, dias:_diasDesde(ab[0].fecha)});
     });
   }
+  _encOrdenesTodas = todas.sort((x,y)=>new Date(y.primero)-new Date(x.primero));
+  _encOrdenes = todas.filter(o => o.estado !== 'entregada');
   _encOrdenes.sort((x,y)=>y.dias-x.dias);
 }
 
@@ -10018,10 +10027,56 @@ async function renderAbonos(el) {
   h += '</div>';
   if(puedeCobrar) h += '<button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="abrirFormEncargo()">+ Nuevo encargo con abono</button>';
 
+  h += '<div class="abg-busca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>'
+    + '<input type="search" id="abg-busca-input" placeholder="Buscar: nombre, orden, encargo o teléfono" autocomplete="off" value="'+_escH(_abBusca)+'" oninput="_abBusca=this.value;pintarListaAbonos()">'
+    + '<button type="button" id="abg-busca-x" style="display:'+(_abBusca?'block':'none')+'" onclick="const i=document.getElementById(\'abg-busca-input\');i.value=\'\';_abBusca=\'\';pintarListaAbonos();i.focus();" aria-label="Borrar">✕</button></div>';
+  h += '<div id="abg-lista"></div>';
+  el.innerHTML = h;
+  pintarListaAbonos();
+}
+
+// Texto sin tildes y en minúscula, para buscar "maria" y encontrar "María".
+function _abNorm(t){ return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function _abCoincide(q, campos) {
+  const hay = _abNorm(campos.join(' '));
+  const pal = _abNorm(q).split(/\s+/).filter(Boolean);
+  if(pal.length && pal.every(w => hay.includes(w))) return true;
+  const dig = q.replace(/\D/g,'');
+  return dig.length >= 3 && campos.some(c => String(c==null?'':c).replace(/\D/g,'').includes(dig));
+}
+
+function tarjetaOrdenAbono(o) {
+  const entregada = o.estado === 'entregada';
+  return '<div class="abg-card" onclick="abrirModalTecnico(\''+_escH(o.id)+'\')" style="cursor:pointer;">'+
+    '<div class="abg-top"><span class="abg-num">'+_escH(o.id)+'</span>'+(estadoBadge(o.estado)||'')+(entregada?'':'<span class="abg-dias'+(o.dias>30?' viejo':'')+'">'+(o.dias>30?'⚠️ ':'')+o.dias+' días</span>')+'</div>'+
+    '<div class="abg-nombre">'+_escH(o.nombre)+'</div>'+
+    (o.tel?'<div class="abg-prod">'+_escH(o.tel)+'</div>':'')+
+    '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(o.saldo)+'</b></div></div>'+
+    '<div class="abg-pie">'+(entregada?'Orden ya entregada. Toca para abrirla.':'Se vuelve ingreso cuando se entregue la orden. Toca para abrirla.')+'</div></div>';
+}
+
+// Pinta la lista de abonos (pestaña elegida, o resultados del buscador) sin volver a cargar de internet.
+function pintarListaAbonos() {
+  const box = document.getElementById('abg-lista'); if(!box) return;
+  const x = document.getElementById('abg-busca-x'); if(x) x.style.display = _abBusca ? 'block' : 'none';
+  const puedeCobrar = usuarioActual && (usuarioActual.rol==='admin' || usuarioActual.rol==='recepcion');
+  const q = (_abBusca||'').trim();
+  let h = '';
+  if(q) {
+    const encs = _encLista.filter(e => _abCoincide(q, [e.num, e.datos.nombre, e.datos.producto, e.datos.tel]));
+    const ords = _encOrdenesTodas.filter(o => _abCoincide(q, [o.id, o.nombre, o.tel]));
+    const n = encs.length + ords.length;
+    h += '<div class="abg-bnota">'+(n ? n+' resultado'+(n!==1?'s':'') : 'Sin resultados')+' para "'+_escH(q)+'" (busca en activos, entregados y anteriores)</div>';
+    if(!n) h += '<div class="abg-vacio">No encontré abonos con ese nombre, número o teléfono.</div>';
+    if(encs.length) h += '<div class="abg-sec">Encargos de repuestos ('+encs.length+')</div>' + encs.map(e => tarjetaEncargo(e, puedeCobrar)).join('');
+    if(ords.length) h += '<div class="abg-sec">Órdenes de taller con abono ('+ords.length+')</div>' + ords.map(tarjetaOrdenAbono).join('');
+    box.innerHTML = h; return;
+  }
+  const activos = _encLista.filter(e => e.estado !== 'entregado' && e.estado !== 'anterior');
   const nEnt = _encLista.filter(e=>e.estado==='entregado').length, nAnt = _encLista.filter(e=>e.estado==='anterior').length;
   h += '<div class="abg-tabs">';
   [['activos','Activos ('+(activos.length+_encOrdenes.length)+')'],['entregados','Entregados ('+nEnt+')'],['anteriores','Anteriores ('+nAnt+')']].forEach(([k,l]) => {
-    h += '<button class="'+(_abVista===k?'act':'')+'" onclick="_abVista=\''+k+'\';renderAbonos()">'+l+'</button>';
+    h += '<button class="'+(_abVista===k?'act':'')+'" onclick="_abVista=\''+k+'\';pintarListaAbonos()">'+l+'</button>';
   });
   h += '</div>';
 
@@ -10029,19 +10084,13 @@ async function renderAbonos(el) {
     h += '<div class="abg-sec">Encargos de repuestos</div>';
     h += activos.length ? activos.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">No hay encargos con abono pendientes.</div>';
     h += '<div class="abg-sec">Órdenes de taller con abono</div>';
-    h += _encOrdenes.length ? _encOrdenes.map(o => {
-      return '<div class="abg-card" onclick="abrirModalTecnico(\''+o.id+'\')" style="cursor:pointer;">'+
-        '<div class="abg-top"><span class="abg-num">'+o.id+'</span>'+(estadoBadge(o.estado)||'')+'<span class="abg-dias'+(o.dias>30?' viejo':'')+'">'+(o.dias>30?'⚠️ ':'')+o.dias+' días</span></div>'+
-        '<div class="abg-nombre">'+_escH(o.nombre)+'</div>'+
-        '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(o.saldo)+'</b></div></div>'+
-        '<div class="abg-pie">Se vuelve ingreso cuando se entregue la orden. Toca para abrirla.</div></div>';
-    }).join('') : '<div class="abg-vacio">No hay órdenes abiertas con abonos.</div>';
+    h += _encOrdenes.length ? _encOrdenes.map(tarjetaOrdenAbono).join('') : '<div class="abg-vacio">No hay órdenes abiertas con abonos.</div>';
   } else {
     const lista = _encLista.filter(e => e.estado === (_abVista==='entregados' ? 'entregado' : 'anterior'));
     if(_abVista==='anteriores') h += '<div class="abg-vacio" style="text-align:left;">Abonos registrados antes de este cambio que ya estaban pagados completos hace más de 30 días. Se asume que ya se entregaron y no cuentan como plata guardada.</div>';
     h += lista.length ? lista.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">Nada por aquí.</div>';
   }
-  el.innerHTML = h;
+  box.innerHTML = h;
 }
 
 function tarjetaEncargo(e, puedeCobrar) {
