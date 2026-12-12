@@ -679,6 +679,26 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .rd-res{display:flex;flex-direction:column;justify-content:center;border-color:rgba(74,222,128,.4)}.rd-res span{font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8!important}
 .rd-res b{font-family:var(--mono);font-size:26px;color:#4ade80!important}.rd-res small{font-size:11px;color:#64748b!important}
 .rd-res.neg{border-color:rgba(248,113,113,.4)}.rd-res.neg b{color:#f87171!important}
+.gn-modos{display:flex;gap:6px;flex-wrap:wrap}.gn-modos .ad-btn2{padding:7px 14px;font-size:13px}.gn-modos .ad-btn2.on{background:rgba(103,232,249,.18)!important}
+.gn-filtro{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:10px 0 14px}.gn-filtro label{display:flex;flex-direction:column;font-size:11px;color:#94a3b8!important;gap:4px}
+.gn-filtro input{background:#0b1222!important;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#e2e8f0!important;padding:8px 10px;font-family:var(--sans);font-size:14px}
+.gn-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.gn-k{background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.gn-k span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8!important}
+.gn-k b{display:block;font-family:var(--mono);font-size:20px;margin-top:4px;color:#e2e8f0!important}.gn-k small{font-size:11px;color:#64748b!important}
+.gn-k.in b{color:#4ade80!important}.gn-k.out b{color:#f87171!important}.gn-k.mio b{color:#fbbf24!important}
+.gn-k.res{border-color:rgba(74,222,128,.45)}.gn-k.res b{font-size:24px;color:#4ade80!important}.gn-k.res.neg{border-color:rgba(248,113,113,.45)}.gn-k.res.neg b{color:#f87171!important}
+.gn-aviso{background:rgba(251,191,36,.08)!important;border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fde68a!important;margin-bottom:12px;line-height:1.45}
+.gn-tr{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.1fr;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;cursor:pointer}
+.gn-tr:hover{background:rgba(255,255,255,.03)!important}.gn-tr.gn-th{cursor:default;font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b!important}.gn-tr.gn-th:hover{background:none!important}
+.gn-tr>div:not(:first-child){text-align:right;font-family:var(--mono);white-space:nowrap}.gn-tr .in{color:#4ade80!important}.gn-tr .out{color:#f87171!important}.gn-tr .mio{color:#fbbf24!important}
+.gn-tr .q{font-weight:800;color:#e2e8f0!important}.gn-tr .q.neg{color:#f87171!important}.gn-tr .gn-l{color:#94a3b8!important;display:none}
+.gn-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.06)!important;margin-top:4px;overflow:hidden}.gn-bar i{display:block;height:100%;background:#4ade80!important}.gn-bar.neg i{background:#f87171!important}
+.gn-cat{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05);color:#cbd5e1!important}.gn-cat b{font-family:var(--mono);color:#e2e8f0!important;white-space:nowrap}
+.gn-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.gn-tot{grid-template-columns:1fr 1fr}.gn-k b{font-size:17px}.gn-k.res b{font-size:20px}.gn-dos{grid-template-columns:1fr}
+ .gn-tr{grid-template-columns:1fr 1fr;gap:2px 10px}.gn-tr.gn-th{display:none}.gn-tr>div:first-child{grid-column:1/-1;font-weight:700;color:#e2e8f0!important}
+ .gn-tr>div:not(:first-child){display:flex;justify-content:space-between;text-align:left;font-size:12px}.gn-tr .gn-l{display:inline}}
 @media(max-width:760px){.ad-form{grid-template-columns:1fr 1fr}.ad-form .ad-ancho{grid-column:1/-1}.rd-grid{grid-template-columns:1fr}
  .ad-th{display:none}.ad-tr{grid-template-columns:56px 1fr auto 24px;grid-template-areas:"f c v x" "f k k k" "f m m m";gap:2px 8px}
  .ad-tr>.ad-f{grid-area:f}.ad-tr>.ad-c{grid-area:c}.ad-tr>.ad-k{grid-area:k}.ad-tr>.ad-m{grid-area:m}.ad-tr>.v{grid-area:v}.ad-tr>div:last-child:not(.v){grid-area:x}
@@ -1019,6 +1039,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <div class="sb-items solo-admin" data-grupo="admin">
       <button class="sidebar-nav-item solo-admin" id="nav-resumen" onclick="irAdmin('resumen',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3M8 17h6"/></svg>Resumen del día
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-ganancias" onclick="irAdmin('ganancias',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg>Ganancias
       </button>
       <button class="sidebar-nav-item solo-admin" id="nav-misgastos" onclick="irAdmin('gastos',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Mis gastos
@@ -1956,13 +1979,14 @@ const _hoyCO = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0,10);
 const _escA = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function irAdmin(vista, el) {
   if(esRecepcionActual()) { showToast('🔒 Solo el administrador puede entrar aquí'); return; }
-  _adminVista = vista; goScreen('admin', el || document.getElementById(({gastos:'nav-misgastos', calificaciones:'nav-calificaciones'})[vista] || 'nav-resumen'));
+  _adminVista = vista; goScreen('admin', el || document.getElementById(({gastos:'nav-misgastos', calificaciones:'nav-calificaciones', ganancias:'nav-ganancias'})[vista] || 'nav-resumen'));
 }
 function renderAdmin() {
   const t = document.getElementById('admin-titulo');
-  if(t) t.textContent = ({gastos:'Mis gastos', calificaciones:'Calificaciones de clientes'})[_adminVista] || 'Resumen del día';
+  if(t) t.textContent = ({gastos:'Mis gastos', calificaciones:'Calificaciones de clientes', ganancias:'Ingresos y gastos'})[_adminVista] || 'Resumen del día';
   if(_adminVista === 'gastos') renderMisGastos();
   else if(_adminVista === 'calificaciones') renderCalificaciones();
+  else if(_adminVista === 'ganancias') renderGanancias();
   else renderResumenDia();
 }
 function _leerGasto(m) { let c = {}; try { c = JSON.parse(m.concepto||'{}') || {}; } catch(e) { c = {concepto:m.concepto}; } return {id:m.id, fecha:m.fecha, valor:Number(m.valor||0), metodo:m.metodo_pago, concepto:c.concepto||'', categoria:c.categoria||'Otros'}; }
@@ -2323,6 +2347,104 @@ async function renderResumenDia() {
     h += filas('gasto_admin','Mis gastos') + filas('gasto','Gastos de caja (recepción)') + filas('ingreso','Otros ingresos');
     cuerpo.innerHTML = h;
   } catch(e) { cuerpo.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+e.message+'</div>'; }
+}
+// ===== Ganancias: ¿cuánto queda? (por día, por mes o entre dos fechas) =====
+// Entró = ventas cobradas (cobradoVenta, sin anuladas ni accesorios) + caja 'ingreso'. Igual que Resumen del día.
+// Salió = gastos del local (caja 'gasto', pagados del cajón) + Mis gastos (caja 'gasto_admin').
+// Abonos y accesorios van aparte (decisión de Leidy): no suman en Entró.
+const MIS_GASTOS_DESDE = '2026-12-05'; // antes de esta fecha no se anotaban los gastos de la dueña
+let _gnModo = 'mes', _gnDia = '', _gnMes = '', _gnDesde = '', _gnHasta = '';
+const _diaCO = f => new Date(Date.parse(f) - 5*3600e3).toISOString().slice(0,10);
+const _sumaDias = (d, n) => new Date(Date.parse(d+'T12:00:00Z') + n*86400e3).toISOString().slice(0,10);
+const MESES_N = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function _nomDia(d) { const x = new Date(d+'T12:00:00Z'); return x.toLocaleDateString('es-CO',{weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}); }
+function _nomMes(m) { const [y,mm] = m.split('-').map(Number); return MESES_N[mm-1].replace(/^./,c=>c.toUpperCase())+' '+y; }
+function _gnRango() {
+  const hoy = _hoyCO();
+  if(!_gnDia) _gnDia = hoy; if(!_gnMes) _gnMes = hoy.slice(0,7);
+  if(!_gnHasta) _gnHasta = hoy; if(!_gnDesde) _gnDesde = _sumaDias(hoy, -29);
+  if(_gnModo === 'dia') return {d1:_gnDia, d2:_gnDia, titulo:_nomDia(_gnDia)};
+  if(_gnModo === 'mes') { const [y,m] = _gnMes.split('-').map(Number); const fin = new Date(Date.UTC(y,m,0)).toISOString().slice(0,10); return {d1:_gnMes+'-01', d2: fin < hoy ? fin : hoy, titulo:_nomMes(_gnMes)}; }
+  let a = _gnDesde, b = _gnHasta; if(a > b) { const t = a; a = b; b = t; }
+  return {d1:a, d2:b, titulo:_nomDia(a)+' al '+_nomDia(b)};
+}
+function gnModo(m) { _gnModo = m; renderGanancias(); }
+function gnVerDia(d) { _adDia = d; irAdmin('resumen'); }
+function gnVerMes(m) { _gnModo = 'mes'; _gnMes = m; renderGanancias(); }
+async function datosRango(d1, d2) {
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+  const desde = new Date(d1+'T05:00:00Z'), hasta = new Date(Date.parse(d2+'T05:00:00Z') + 86400e3);
+  const rango = 'fecha=gte.'+encodeURIComponent(desde.toISOString())+'&fecha=lt.'+encodeURIComponent(hasta.toISOString());
+  const [rv, rc] = await Promise.all([
+    fetchTodo(SUPA_URL+'/rest/v1/ventas?select=id,fecha,total,tipo,items,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta&'+rango+'&order=fecha.asc', {headers:H}),
+    fetchTodo(SUPA_URL+'/rest/v1/caja?select=id,fecha,tipo,valor,concepto,metodo_pago&tipo=in.(ingreso,gasto,gasto_admin,abono,abono_orden)&'+rango+'&order=fecha.asc', {headers:H})
+  ]);
+  if(!rv.ok || !rc.ok) throw new Error('No se pudo leer la información');
+  return {ventas: await rv.json(), caja: await rc.json()};
+}
+async function renderGanancias() {
+  const el = document.getElementById('admin-contenido'); if(!el) return;
+  const R = _gnRango(), hoy = _hoyCO();
+  const b = (m, t) => '<button class="ad-btn2'+(_gnModo===m?' on':'')+'" onclick="gnModo(\''+m+'\')">'+t+'</button>';
+  let h = '<div class="gn-modos">'+b('dia','Un día')+b('mes','Un mes')+b('rango','Entre fechas')+'</div><div class="gn-filtro">';
+  if(_gnModo === 'dia') h += '<label>Día<input type="date" value="'+_gnDia+'" max="'+hoy+'" onchange="_gnDia=this.value||_gnDia;renderGanancias()"></label>';
+  else if(_gnModo === 'mes') h += '<label>Mes<input type="month" value="'+_gnMes+'" max="'+hoy.slice(0,7)+'" onchange="_gnMes=this.value||_gnMes;renderGanancias()"></label>';
+  else h += '<label>Desde<input type="date" value="'+_gnDesde+'" max="'+hoy+'" onchange="_gnDesde=this.value||_gnDesde;renderGanancias()"></label><label>Hasta<input type="date" value="'+_gnHasta+'" max="'+hoy+'" onchange="_gnHasta=this.value||_gnHasta;renderGanancias()"></label>';
+  h += '</div><div id="gn-cuerpo"><div class="loading"><div class="spinner"></div>Cargando...</div></div>';
+  el.innerHTML = h;
+  const cuerpo = document.getElementById('gn-cuerpo');
+  try {
+    const {ventas, caja} = await datosRango(R.d1, R.d2);
+    if(_gnRango().d1 !== R.d1 || _gnRango().d2 !== R.d2 || _adminVista !== 'ganancias') return; // cambió el filtro mientras cargaba
+    const porMes = (Date.parse(R.d2) - Date.parse(R.d1)) / 86400e3 > 62;
+    const clave = f => porMes ? _diaCO(f).slice(0,7) : _diaCO(f);
+    const G = {}, g = k => G[k] = G[k] || {k, entro:0, local:0, mios:0, n:0};
+    let tEntro = 0, tVentas = 0, tIng = 0, tLocal = 0, tMios = 0, nVentas = 0, tAbonos = 0, tAcc = 0, nAcc = 0;
+    ventas.forEach(v => {
+      if(v.tipo === 'anulada') return;
+      if(esAccesorio(v)) { tAcc += Number(v.total||0); nAcc++; return; }
+      const c = cobradoVenta(v); tVentas += c; nVentas++; const x = g(clave(v.fecha)); x.entro += c; x.n++;
+    });
+    const cats = {}, locs = {};
+    caja.forEach(m => {
+      const val = Number(m.valor||0);
+      if(m.tipo === 'abono' || m.tipo === 'abono_orden') { tAbonos += val; return; }
+      const x = g(clave(m.fecha));
+      if(m.tipo === 'ingreso') { tIng += val; x.entro += val; }
+      else if(m.tipo === 'gasto') { tLocal += val; x.local += val; const n = String(m.concepto||'Sin concepto').trim(); const k = n.toLowerCase(); (locs[k] = locs[k] || {n, v:0, c:0}).v += val; locs[k].c++; }
+      else if(m.tipo === 'gasto_admin') { tMios += val; x.mios += val; const gg = _leerGasto(m); cats[gg.categoria] = (cats[gg.categoria]||0) + val; }
+    });
+    tEntro = tVentas + tIng; const res = tEntro - tLocal - tMios;
+    let x = '';
+    if(R.d1 < MIS_GASTOS_DESDE) x += '<div class="gn-aviso">⚠️ Antes del 5 de diciembre no se anotaban <b>Mis gastos</b> (repuestos, arriendo, sueldos, servicios). En esas fechas "Quedó" sale más alto de lo real: falta restar esos gastos.</div>';
+    x += '<div class="gn-tot">';
+    x += '<div class="gn-k in"><span>Entró</span><b>'+_pesos(tEntro)+'</b><small>'+nVentas+' venta'+(nVentas!==1?'s':'')+(tIng?' · otros '+_pesos(tIng):'')+'</small></div>';
+    x += '<div class="gn-k out"><span>Gastos del local</span><b>−'+_pesos(tLocal)+'</b><small>Pagados del cajón</small></div>';
+    x += '<div class="gn-k mio"><span>Mis gastos</span><b>−'+_pesos(tMios)+'</b><small>Repuestos, arriendo…</small></div>';
+    x += '<div class="gn-k res'+(res<0?' neg':'')+'"><span>Quedó</span><b>'+(res<0?'−':'')+_pesos(Math.abs(res))+'</b><small>'+_escA(R.titulo)+'</small></div>';
+    x += '</div>';
+    if(tAbonos || nAcc) x += '<div class="ad-nota">Aparte, sin sumar arriba: '+(tAbonos?'abonos recibidos <b>'+_pesos(tAbonos)+'</b>':'')+(tAbonos&&nAcc?' · ':'')+(nAcc?'accesorios <b>'+_pesos(tAcc)+'</b> ('+nAcc+')':'')+'.</div>';
+    const filas = Object.values(G).sort((a,b)=>a.k<b.k?1:-1);
+    if(_gnModo !== 'dia' && filas.length) {
+      const maxQ = Math.max(1, ...filas.map(f=>Math.abs(f.entro-f.local-f.mios)));
+      x += '<div class="ad-card"><div class="ad-card-t">'+(porMes?'Mes por mes':'Día por día')+' <span class="ad-k" style="font-weight:400">· toca '+(porMes?'un mes':'un día')+' para ver el detalle</span></div>';
+      x += '<div class="gn-tr gn-th"><div>'+(porMes?'Mes':'Día')+'</div><div>Entró</div><div>Local</div><div>Mis gastos</div><div>Quedó</div></div>';
+      filas.forEach(f => { const q = f.entro - f.local - f.mios;
+        x += '<div class="gn-tr" onclick="'+(porMes?'gnVerMes(\''+f.k+'\')':'gnVerDia(\''+f.k+'\')')+'"><div>'+(porMes?_nomMes(f.k):_nomDia(f.k))+'</div>'
+          +'<div class="in"><span class="gn-l">Entró</span>'+_pesos(f.entro)+'</div><div class="out"><span class="gn-l">Local</span>'+(f.local?'−'+_pesos(f.local):'—')+'</div>'
+          +'<div class="mio"><span class="gn-l">Mis gastos</span>'+(f.mios?'−'+_pesos(f.mios):'—')+'</div>'
+          +'<div><span class="gn-l">Quedó</span><span class="q'+(q<0?' neg':'')+'">'+(q<0?'−':'')+_pesos(Math.abs(q))+'</span></div></div>'
+          +'<div class="gn-bar'+(q<0?' neg':'')+'" style="margin:-2px 6px 2px"><i style="width:'+Math.round(Math.abs(q)/maxQ*100)+'%"></i></div>'; });
+      x += '</div>';
+    }
+    const catL = Object.entries(cats).sort((a,b)=>b[1]-a[1]), locL = Object.values(locs).sort((a,b)=>b.v-a.v);
+    x += '<div class="gn-dos">';
+    x += '<div class="ad-card"><div class="ad-card-t">Mis gastos por categoría</div>'+(catL.length ? catL.map(kv=>'<div class="gn-cat"><span>'+_escA(kv[0])+'</span><b>'+_pesos(kv[1])+'</b></div>').join('') : '<div class="ad-vacio">No hay gastos tuyos anotados en estas fechas.</div>')
+      +'<button class="ad-btn2" style="margin-top:10px" onclick="irAdmin(\'gastos\')">+ Anotar un gasto mío</button></div>';
+    x += '<div class="ad-card"><div class="ad-card-t">Gastos del local (cajón)</div>'+(locL.length ? locL.slice(0,12).map(l=>'<div class="gn-cat"><span>'+_escA(l.n)+(l.c>1?' <span class="ad-k">×'+l.c+'</span>':'')+'</span><b>'+_pesos(l.v)+'</b></div>').join('') + (locL.length>12?'<div class="ad-k" style="margin-top:6px">y '+(locL.length-12)+' más</div>':'') : '<div class="ad-vacio">No hubo gastos del cajón en estas fechas.</div>')+'</div>';
+    x += '</div>';
+    cuerpo.innerHTML = x;
+  } catch(e) { cuerpo.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; }
 }
 function irReportes(el) { showToast('📊 Reportes está en preparación'); }
 let _modoConfig = 'config';
