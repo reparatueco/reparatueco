@@ -562,6 +562,9 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .abg-busca input{flex:1;min-width:0;background:none!important;border:none!important;outline:none;color:#e2e8f0!important;font-family:var(--sans);font-size:16px;padding:0!important}
 .abg-busca input::-webkit-search-cancel-button{display:none}
 #abg-busca-x{background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:12px}
+.abg-ablist{margin:8px 0 2px;border-top:1px dashed rgba(255,255,255,.1);padding-top:6px}
+.abg-ablist div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#94a3b8;padding:2px 0}
+.abg-ablist b{color:#4ade80;white-space:nowrap}
 .abg-bnota{font-size:12px;color:#94a3b8;margin:-4px 0 10px}
 .abg-vacio{font-size:13px;color:#64748b;background:#0f172a;border:1px dashed rgba(255,255,255,.1);border-radius:12px;padding:14px;text-align:center;margin-bottom:8px}
 .abg-card{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:10px}
@@ -10183,11 +10186,17 @@ async function cargarEncargos() {
       const ab = porOrden[o.id];
       const total = Number(o.presupuesto||0) + (o.repuestos||[]).filter(x=>!x._tipo).reduce((s,x)=>s+Number(x.precio||0),0);
       const abonado = ab.reduce((s,x)=>s+Number(x.valor||0),0);
-      todas.push({id:o.id, nombre:o.nombre, tel:o.tel, estado:o.estado, total, abonado, saldo:Math.max(0,total-abonado), primero:ab[0].fecha, dias:_diasDesde(ab[0].fecha)});
+      todas.push({id:o.id, nombre:o.nombre, tel:o.tel, estado:o.estado, total, abonado, saldo:Math.max(0,total-abonado), primero:ab[0].fecha, ultimo:ab[ab.length-1].fecha, dias:_diasDesde(ab[0].fecha), abonos:ab});
+      delete porOrden[o.id];
     });
   }
+  // Abonos cuya orden ya no existe (se borró): se muestran en Entregados para que no se pierdan de vista.
+  if(resp.every(r => r.ok)) Object.entries(porOrden).forEach(([oid, ab]) => {
+    const abonado = ab.reduce((s,x)=>s+Number(x.valor||0),0);
+    todas.push({id:oid, nombre:'(orden borrada)', tel:'', estado:'no_existe', total:0, abonado, saldo:0, primero:ab[0].fecha, ultimo:ab[ab.length-1].fecha, dias:_diasDesde(ab[0].fecha), abonos:ab});
+  });
   _encOrdenesTodas = todas.sort((x,y)=>new Date(y.primero)-new Date(x.primero));
-  _encOrdenes = todas.filter(o => o.estado !== 'entregada');
+  _encOrdenes = todas.filter(o => o.estado !== 'entregada' && o.estado !== 'no_existe');
   _encOrdenes.sort((x,y)=>y.dias-x.dias);
 }
 
@@ -10229,14 +10238,33 @@ function _abCoincide(q, campos) {
   return dig.length >= 3 && campos.some(c => String(c==null?'':c).replace(/\D/g,'').includes(dig));
 }
 
+// Lista corta de cada abono de la orden: fecha, medio y valor.
+function htmlAbonosOrden(o) {
+  if(!o.abonos || !o.abonos.length) return '';
+  const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta',consignacion:'Consignación'};
+  return '<div class="abg-ablist">' + o.abonos.map(a => {
+    const d = _jsonSeguro(a.concepto);
+    const f = new Date(a.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric',timeZone:'America/Bogota'});
+    return '<div><span>'+f+' · '+_escH(metN[a.metodo_pago]||a.metodo_pago||'—')+(d.detalle?' · '+_escH(d.detalle):'')+'</span><b>'+_pesos(a.valor)+'</b></div>';
+  }).join('') + '</div>';
+}
+
 function tarjetaOrdenAbono(o) {
-  const entregada = o.estado === 'entregada';
-  return '<div class="abg-card" onclick="abrirModalTecnico(\''+_escH(o.id)+'\')" style="cursor:pointer;">'+
-    '<div class="abg-top"><span class="abg-num">'+_escH(o.id)+'</span>'+(estadoBadge(o.estado)||'')+(entregada?'':'<span class="abg-dias'+(o.dias>30?' viejo':'')+'">'+(o.dias>30?'⚠️ ':'')+o.dias+' días</span>')+'</div>'+
+  const entregada = o.estado === 'entregada', borrada = o.estado === 'no_existe';
+  const abre = borrada ? '' : ' onclick="abrirModalTecnico(\''+_escH(o.id)+'\')" style="cursor:pointer;"';
+  const badge = borrada ? '<span class="abg-est">Orden borrada</span>' : entregada ? '<span class="abg-est est-entregado">Entregada</span>' : (estadoBadge(o.estado)||'');
+  const pie = borrada ? 'Esta orden ya no existe en la app, pero el abono quedó registrado en caja.'
+    : entregada ? 'Orden ya entregada: el abono quedó incluido en la venta. Toca para abrirla.'
+    : 'Se vuelve ingreso cuando se entregue la orden. Toca para abrirla.';
+  return '<div class="abg-card"'+abre+'>'+
+    '<div class="abg-top"><span class="abg-num">'+_escH(o.id)+'</span>'+badge+((entregada||borrada)?'':'<span class="abg-dias'+(o.dias>30?' viejo':'')+'">'+(o.dias>30?'⚠️ ':'')+o.dias+' días</span>')+'</div>'+
     '<div class="abg-nombre">'+_escH(o.nombre)+'</div>'+
     (o.tel?'<div class="abg-prod">'+_escH(o.tel)+'</div>':'')+
-    '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(o.saldo)+'</b></div></div>'+
-    '<div class="abg-pie">'+(entregada?'Orden ya entregada. Toca para abrirla.':'Se vuelve ingreso cuando se entregue la orden. Toca para abrirla.')+'</div></div>';
+    (borrada ? '<div class="abg-nums"><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div></div>'
+      : entregada ? '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div></div>'
+      : '<div class="abg-nums"><div><small>Total</small><b>'+_pesos(o.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(o.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(o.saldo)+'</b></div></div>')+
+    htmlAbonosOrden(o)+
+    '<div class="abg-pie">'+pie+'</div></div>';
 }
 
 // Pinta la lista de abonos (pestaña elegida, o resultados del buscador) sin volver a cargar de internet.
@@ -10257,7 +10285,8 @@ function pintarListaAbonos() {
     box.innerHTML = h; return;
   }
   const activos = _encLista.filter(e => e.estado !== 'entregado' && e.estado !== 'anterior');
-  const nEnt = _encLista.filter(e=>e.estado==='entregado').length, nAnt = _encLista.filter(e=>e.estado==='anterior').length;
+  const ordEnt = _encOrdenesTodas.filter(o => o.estado==='entregada' || o.estado==='no_existe').sort((x,y)=>new Date(y.ultimo)-new Date(x.ultimo));
+  const nEnt = _encLista.filter(e=>e.estado==='entregado').length + ordEnt.length, nAnt = _encLista.filter(e=>e.estado==='anterior').length;
   h += '<div class="abg-tabs">';
   [['activos','Activos ('+(activos.length+_encOrdenes.length)+')'],['entregados','Entregados ('+nEnt+')'],['anteriores','Anteriores ('+nAnt+')']].forEach(([k,l]) => {
     h += '<button class="'+(_abVista===k?'act':'')+'" onclick="_abVista=\''+k+'\';pintarListaAbonos()">'+l+'</button>';
@@ -10271,6 +10300,13 @@ function pintarListaAbonos() {
     h += _encOrdenes.length ? _encOrdenes.map(tarjetaOrdenAbono).join('') : '<div class="abg-vacio">No hay órdenes abiertas con abonos.</div>';
   } else {
     const lista = _encLista.filter(e => e.estado === (_abVista==='entregados' ? 'entregado' : 'anterior'));
+    if(_abVista==='entregados') {
+      h += '<div class="abg-sec">Encargos de repuestos entregados</div>';
+      h += lista.length ? lista.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">Nada por aquí.</div>';
+      h += '<div class="abg-sec">Órdenes de taller entregadas que tuvieron abono</div>';
+      h += ordEnt.length ? ordEnt.map(tarjetaOrdenAbono).join('') : '<div class="abg-vacio">Nada por aquí.</div>';
+      box.innerHTML = h; return;
+    }
     if(_abVista==='anteriores') h += '<div class="abg-vacio" style="text-align:left;">Abonos registrados antes de este cambio que ya estaban pagados completos hace más de 30 días. Se asume que ya se entregaron y no cuentan como plata guardada.</div>';
     h += lista.length ? lista.map(e => tarjetaEncargo(e, puedeCobrar)).join('') : '<div class="abg-vacio">Nada por aquí.</div>';
   }
