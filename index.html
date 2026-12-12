@@ -923,6 +923,93 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .pg-fila .mp-tag{font-size:10px}
 .pg-cargando{color:var(--text2);font-size:11px}
 .mp-oculto{display:none!important}
+/* ===== Caja del día simple (cd-) ===== */
+.cd-res{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-bottom:14px}
+.cd-k{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cd-k span{font-size:12px;font-weight:700;color:#94a3b8!important;text-transform:uppercase;letter-spacing:.04em}
+.cd-k b{font-family:var(--mono);font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-k small{font-size:11px;color:#94a3b8!important}
+.cd-k.cd-queda{background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(14,165,233,.12))!important;border-color:rgba(34,197,94,.45)}
+.cd-k.cd-queda b{color:#4ade80!important;font-size:22px}
+.cd-verde{color:#4ade80!important}.cd-rojo{color:#f87171!important}
+.cd-tit{font-size:13px;font-weight:800;color:#e2e8f0!important;margin:4px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cd-tit small{font-size:11px;font-weight:600;color:#94a3b8!important}
+.cd-tit-ap{margin-top:18px}
+.cd-medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.cd-medio{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font-family:var(--sans);background:#0b1222!important;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;cursor:pointer;color:#e2e8f0!important}
+.cd-medio-n{font-size:12px;font-weight:700;color:#cbd5e1!important}
+.cd-medio b{font-family:var(--mono);font-size:17px}
+.cd-medio-det{display:none;font-size:11px;color:#94a3b8!important;line-height:1.35}
+.cd-medio.on .cd-medio-det{display:block}
+.cd-medio.efectivo{grid-column:1/-1;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.07)!important}
+.cd-medio.efectivo b{color:#4ade80!important;font-size:21px}
+.cd-medio.nequi b{color:#d8b4fe!important}.cd-medio.daviplata b{color:#fca5a5!important}.cd-medio.transferencia b{color:#7dd3fc!important}.cd-medio.tarjeta b{color:#fcd34d!important}
+.cd-sec{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.cd-sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;user-select:none}
+.cd-sec>summary::-webkit-details-marker{display:none}
+.cd-sec>summary::after{content:'';width:8px;height:8px;border-right:2px solid #94a3b8;border-bottom:2px solid #94a3b8;transform:rotate(45deg);margin:0 4px 4px 2px;transition:transform .15s;flex-shrink:0}
+.cd-sec[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.cd-sec[open]>summary{border-bottom:1px solid var(--border)}
+.cd-sec>summary>b{font-family:var(--mono);font-size:16px;text-align:right;white-space:nowrap;line-height:1.25}
+.cd-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(56,189,248,.12)!important;flex-shrink:0}
+.cd-ico svg,.cd-hb svg{width:19px;height:19px;fill:none;stroke:#7dd3fc;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cd-st{flex:1;min-width:0;font-size:15px;font-weight:700;color:#e2e8f0!important}
+.cd-st small{font-size:12.5px;color:#94a3b8!important;font-weight:600}
+.cd-st em{display:block;font-style:normal;font-size:11.5px;font-weight:500;color:#94a3b8!important;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-ambar .cd-ico{background:rgba(251,191,36,.13)!important}.cd-ambar .cd-ico svg{stroke:#fbbf24}.cd-ambar>summary>b{color:#fbbf24!important}
+.cd-morado .cd-ico{background:rgba(192,132,252,.14)!important}.cd-morado .cd-ico svg{stroke:#c084fc}.cd-morado>summary>b{color:#c084fc!important}
+.cd-sec>div,.cd-sec>.cd-nota,.cd-sec>.cd-anuladas{margin-left:12px;margin-right:12px}
+.cd-sec>div:first-of-type{margin-top:10px}
+.cd-sec>div:last-child,.cd-sec>.cd-nota:last-child{margin-bottom:12px}
+.cd-vw{border-bottom:1px solid var(--border)}
+.cd-vw:last-child{border-bottom:none}
+.cd-v{display:flex;align-items:center;gap:10px;padding:10px 2px;cursor:pointer;border-radius:8px}
+.cd-v:hover,.cd-v:active{background:rgba(103,232,249,.06)!important}
+.cd-v-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cd-v-l b{font-size:14px;color:#e2e8f0!important}
+.cd-v-l small{font-size:11.5px;color:#94a3b8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-v-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.cd-v-r b{font-family:var(--mono);font-size:15px;color:#4ade80!important;white-space:nowrap}
+.cd-v-r small{font-size:10.5px;color:#94a3b8!important;line-height:1.3}
+.cd-v-ir{color:#64748b!important;font-size:20px;font-weight:300}
+.cd-mov{cursor:default}.cd-mov .cd-v-r{flex-direction:row;align-items:center;gap:6px}
+.cd-mov+.cd-mov{border-top:1px solid var(--border)}
+.cd-x{background:none;border:none;color:#f87171;cursor:pointer;font-size:18px;padding:2px 6px;border-radius:6px}
+.cd-anul{opacity:.65}.cd-tachado{text-decoration:line-through;color:#94a3b8!important}
+.cd-anuladas{margin-top:6px;margin-bottom:12px}
+.cd-anuladas>summary{font-size:12px;color:#94a3b8!important;cursor:pointer;padding:6px 2px}
+.cd-vacio{font-size:12.5px;color:#94a3b8!important;padding:8px 2px}
+.cd-nota{font-size:11.5px;color:#94a3b8!important;line-height:1.45;margin-top:8px}
+.cd-nota b{color:#e2e8f0!important}
+.cd-form{background:rgba(255,255,255,.02)!important;border:1px dashed rgba(255,255,255,.1);border-radius:10px;padding:10px;margin-bottom:8px}
+.cd-inp{width:100%;box-sizing:border-box;background:var(--bg3)!important;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text)!important;font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none}
+.cd-inp-g{font-family:var(--mono);font-size:20px;font-weight:700}
+.cd-hoja-fondo{position:fixed;inset:0;background:rgba(2,6,23,.6);backdrop-filter:blur(3px);z-index:320;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:761px){.cd-hoja-fondo{align-items:center}.cd-hoja{border-radius:18px!important}}
+.cd-hoja{background:#111827!important;border:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;width:100%;max-width:440px;padding:12px 18px 22px;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.cd-hoja-asa{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+.cd-hoja-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.cd-hoja-cab b{font-size:16px;color:#e2e8f0!important;display:block}.cd-hoja-cab small{font-size:12px;color:#94a3b8!important}
+.cd-hoja-total{font-family:var(--mono);font-size:20px!important;color:#4ade80!important}
+.cd-hoja-items{background:rgba(255,255,255,.03)!important;border-radius:10px;padding:8px 10px;font-size:13px;color:#cbd5e1!important}
+.cd-hoja-items div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.cd-hoja-items div span:last-child{font-family:var(--mono)}
+.cd-hoja-pago{margin:10px 0 4px;font-size:12px}.cd-hoja-pago small{color:#94a3b8!important}
+.cd-hoja-tit{font-size:17px;font-weight:800;color:#e2e8f0!important;margin-bottom:2px}
+.cd-hoja-sub{font-size:12.5px;color:#94a3b8!important;margin-bottom:12px}.cd-hoja-sub b{color:#fbbf24!important}
+.cd-lbl{display:block;font-size:12px;font-weight:700;color:#cbd5e1!important;margin:12px 0 6px}
+.cd-hoja-bts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.cd-hb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-family:var(--sans);font-size:14.5px;font-weight:700;padding:12px;border-radius:12px;cursor:pointer;background:rgba(56,189,248,.1)!important;border:1px solid rgba(56,189,248,.35);color:#7dd3fc!important}
+.cd-hb-amb{background:rgba(251,191,36,.1)!important;border-color:rgba(251,191,36,.4);color:#fbbf24!important}.cd-hb-amb svg{stroke:#fbbf24}
+.cd-hb-rojo{background:rgba(248,113,113,.1)!important;border-color:rgba(248,113,113,.4);color:#f87171!important}.cd-hb-rojo svg{stroke:#f87171}
+.cd-hb-gris{background:none!important;border-color:rgba(255,255,255,.12);color:#94a3b8!important;font-weight:600}
+.cd-hb-ok{background:linear-gradient(135deg,#22c55e,#0ea5e9)!important;border:none;color:#fff!important}
+.cd-hb:disabled{opacity:.6}
+.cd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cd-chip{font-family:var(--sans);font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;cursor:pointer;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.12);color:#cbd5e1!important}
+.cd-chip.on{border-color:#67e8f9;background:rgba(103,232,249,.14)!important;color:#67e8f9!important}
+.cd-mx{display:flex;align-items:center;gap:10px;margin-top:6px}.cd-mx span{width:110px;font-size:13px;color:#cbd5e1!important}
+@media(min-width:761px){.cd-medios{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.cd-medio.efectivo{grid-column:auto}}
+@media(max-width:420px){.cd-res{grid-template-columns:1fr 1fr}.cd-k.cd-queda{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.cd-k.cd-queda small{width:100%}}
 @media(max-width:760px){
  .hc-kpis{grid-template-columns:repeat(2,1fr)}.hc-kpi.efe{grid-column:1/-1}.hc-kpis-mes .hc-kpi:last-child{grid-column:1/-1}
  .cm-head{display:none}
@@ -7698,45 +7785,199 @@ async function cargarVentasHoy() {
   if(!ventas.length) { el.innerHTML='<div class="empty"><div class="empty-text">Sin ventas en este turno</div></div>'; return; }
 
   const activas = ventas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
-  const totalHoy = activas.reduce((s,v)=>s+Number(v.total||0),0);
-  const accHoy = ventas.filter(esAccesorio);
+  const accHoy = ventas.filter(v => v.tipo !== 'anulada' && esAccesorio(v));
+  const anuladas = ventas.filter(v => v.tipo === 'anulada');
+  _cdVentas = {};
+  ventas.forEach(v => { _cdVentas[v.id] = v; });
+  // El encabezado de la sección muestra lo cobrado hoy (sin los abonos de otros días), igual que "Entró"
+  const totN = document.getElementById('cd-ventas-n'), totT = document.getElementById('cd-ventas-tot');
+  if(totN) totN.textContent = '('+activas.length+')';
+  if(totT) totT.textContent = _pesos(activas.reduce((s,v)=>s+cobradoVenta(v),0));
 
-  let html = '<div style="background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;">';
-  html += '<span style="font-size:13px;color:var(--green);">'+activas.length+' venta'+(activas.length!==1?'s':'')+' hoy</span>';
-  html += '<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green);">$'+totalHoy.toLocaleString('es-CO')+'</span></div>';
-  if(accHoy.length) html += '<div class="acc-caja" style="padding:10px 14px;margin-bottom:10px;"><div class="acc-caja-t" style="margin:0"><span>🏷️ '+accHoy.length+' venta'+(accHoy.length!==1?'s':'')+' de accesorios (aparte)</span><b>'+_pesos(accHoy.reduce((s,v)=>s+Number(v.total||0),0))+'</b></div></div>';
-  // Filtro: quién pagó en efectivo, con otro medio o mixto (no cuenta las anuladas)
-  html += htmlFiltroMetodo('venta-historial-hoy', ventas.filter(v=>v.tipo!=='anulada').map(v=>({met:metodoClaveVenta(v), valor:cobradoVenta(v)})));
-
-  ventas.forEach(function(v) {
+  const fila = (v) => {
     const anulada = v.tipo === 'anulada';
-    const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}) : '';
+    const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
     const items = v.items || [];
     const oid = v.orden_id ? String(v.orden_id) : '';
     const metV = anulada ? 'x' : metodoClaveVenta(v);
-    html += '<div data-met="'+_escH(metV)+'"'+(oid?' class="cj-orden" data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+' style="background:var(--bg2);border:1px solid '+(anulada?'rgba(255,23,68,0.3)':'var(--border)')+';border-radius:12px;padding:10px 12px;margin-bottom:8px;'+(anulada?'opacity:0.7;':'')+'">'; 
-    html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;">';
-    html += '<div style="flex:1;">';
-    html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">';
-    html += '<span style="font-size:13px;font-weight:600;">'+(v.cliente_nombre||'Cliente general')+'</span>';
-    if(anulada) html += '<span style="background:var(--red-dim);color:var(--red);font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">ANULADA</span>';
-    if(esAccesorio(v)) html += '<span class="vt-tag-acc">ACCESORIOS</span>';
-    html += '</div>';
-    html += '<div style="font-size:11px;color:var(--text2);">'+(esAccesorio(v) ? _escA(items.map(i=>i.cantidad+' '+i.nombre).join(', ')) : items.length+' item'+(items.length!==1?'s':''))+(hora?' · '+hora:'')+'</div>';
-    if(!anulada) html += '<div style="margin-top:3px;">'+htmlTagMetodo(metV, v)+'</div>';
-    if(oid) html += '<span class="cj-ver">'+_escH(oid)+' · Ver orden ›</span>';
-    if(anulada && (v.motivo_anulacion || v.anulada_por)) html += '<div style="font-size:11px;color:var(--red);margin-top:2px;">'+(v.anulada_por?'Anuló: <b>'+_escA(v.anulada_por)+'</b>'+(v.motivo_anulacion?' · ':''):'')+(v.motivo_anulacion?'Motivo: '+_escA(v.motivo_anulacion):'')+'</div>';
-    html += '</div>';
-    html += '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">';
-    html += '<span style="font-family:var(--mono);font-size:14px;font-weight:700;color:'+(anulada?'var(--red)':'var(--green)')+';">$'+Number(v.total||0).toLocaleString('es-CO')+'</span>';
-    if(!anulada) {
-      html += '<button data-vid="'+v.id+'" onclick="event.stopPropagation();imprimirVenta(this.dataset.vid)" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;padding:4px 8px;cursor:pointer;">🖨️</button>';
-      html += '<button data-vid="'+v.id+'" onclick="event.stopPropagation();abrirAnulacion(this.dataset.vid)" style="background:rgba(255,23,68,0.12);color:var(--red);border:1px solid rgba(255,23,68,0.3);border-radius:6px;font-size:11px;padding:4px 8px;cursor:pointer;font-weight:600;">Anular</button>';
+    const que = items.map(i => (Number(i.cantidad||1)>1?i.cantidad+' ':'')+String(i.nombre||'')).filter(Boolean).join(', ');
+    const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
+    let h = '<div class="cd-vw" data-met="'+_escH(metV)+'"><div class="cd-v'+(anulada?' cd-anul':'')+'" data-vid="'+_escH(v.id)+'" onclick="cdAccionesVenta(this.dataset.vid)">';
+    h += '<div class="cd-v-l"><b>'+_escA(v.cliente_nombre||'Cliente general')+'</b>';
+    h += '<small>'+(hora?hora+' · ':'')+(oid?_escH(oid)+' · ':'')+_escA(que.length>48?que.slice(0,46)+'…':que)+'</small>';
+    if(anulada) h += '<small class="cd-rojo">Anulada'+(v.anulada_por?' por '+_escA(v.anulada_por):'')+(v.motivo_anulacion?' · '+_escA(v.motivo_anulacion):'')+'</small>';
+    else h += '<div>'+htmlTagMetodo(metV, v)+'</div>';
+    h += '</div><div class="cd-v-r">';
+    if(anulada) h += '<b class="cd-tachado">'+_pesos(pagadoVenta(v))+'</b>';
+    else {
+      h += '<b>'+_pesos(cobradoVenta(v))+'</b>';
+      if(aplicado > 0) h += '<small>de '+_pesos(v.total)+'<br>(abonó antes '+_pesos(aplicado)+')</small>';
     }
-    html += '</div></div>'+(anulada ? '' : htmlPgDetHueco(v))+'</div>';
-  });
+    h += '</div><span class="cd-v-ir">›</span></div>';
+    if(!anulada) h += htmlPgDetHueco(v);
+    return h + '</div>';
+  };
+
+  let html = '';
+  if(!activas.length) html += '<div class="cd-vacio">Sin ventas en este turno</div>';
+  else if(activas.length > 1) html += htmlFiltroMetodo('venta-historial-hoy', activas.map(v=>({met:metodoClaveVenta(v), valor:cobradoVenta(v)})));
+  activas.forEach(v => { html += fila(v); });
+  if(anuladas.length) html += '<details class="cd-anuladas"><summary>'+anuladas.length+' venta'+(anuladas.length!==1?'s':'')+' anulada'+(anuladas.length!==1?'s':'')+' (no cuenta'+(anuladas.length!==1?'n':'')+')</summary>'+anuladas.map(fila).join('')+'</details>';
   el.innerHTML = html;
-  llenarDetallesPago(el, ventas.filter(v=>v.tipo!=='anulada'));
+  llenarDetallesPago(el, activas);
+  // Las ventas de accesorios van en su recuadro aparte
+  const accEl = document.getElementById('cd-acc-lista');
+  if(accEl) { accEl.innerHTML = accHoy.map(fila).join(''); }
+}
+
+// ===== Caja del día: secciones plegables que recuerdan si estaban abiertas =====
+let _cdVentas = {};
+function cdAbierta(k) { try { return sessionStorage.getItem('rte_cd_'+k) === '1' ? ' open' : ''; } catch(e) { return ''; } }
+function cdRecordar(d) { try { sessionStorage.setItem('rte_'+d.id.replace('cd-sec-','cd_'), d.open ? '1' : '0'); } catch(e) {} }
+
+// Al tocar una venta: ver qué se vendió y qué hacer con ella
+function cdAccionesVenta(vid) {
+  const v = _cdVentas[vid]; if(!v) return;
+  const anulada = v.tipo === 'anulada';
+  const oid = v.orden_id ? String(v.orden_id) : '';
+  const hora = v.fecha ? new Date(v.fecha).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
+  const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
+  const ov = document.createElement('div');
+  ov.className = 'cd-hoja-fondo';
+  ov.onclick = e => { if(e.target === ov) ov.remove(); };
+  let h = '<div class="cd-hoja"><div class="cd-hoja-asa"></div>';
+  h += '<div class="cd-hoja-cab"><div><b>'+_escA(v.cliente_nombre||'Cliente general')+'</b><small>'+_escH(hora)+(oid?' · '+_escH(oid):'')+'</small></div><b class="cd-hoja-total">'+_pesos(anulada?pagadoVenta(v):v.total)+'</b></div>';
+  h += '<div class="cd-hoja-items">'+(v.items||[]).map(i => '<div><span>'+(Number(i.cantidad||1))+' × '+_escA(i.nombre||'')+'</span><span>'+_pesos(Number(i.cantidad||1)*Number(i.precio_unitario||0))+'</span></div>').join('')+'</div>';
+  if(!anulada) {
+    h += '<div class="cd-hoja-pago">'+htmlTagMetodo(metodoClaveVenta(v), v)+(aplicado>0?' <small>Hoy pagó '+_pesos(cobradoVenta(v))+' · ya había abonado '+_pesos(aplicado)+'</small>':'')+'</div>';
+  } else {
+    h += '<div class="cd-hoja-pago cd-rojo">Anulada'+(v.anulada_por?' por '+_escA(v.anulada_por):'')+(v.motivo_anulacion?' · '+_escA(v.motivo_anulacion):'')+'</div>';
+  }
+  h += '<div class="cd-hoja-bts">';
+  if(oid) h += '<button class="cd-hb" data-oid="'+_escH(oid)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();abrirOrdenDesdeCaja(this.dataset.oid)">'+CD_ICO.orden+'Ver la orden</button>';
+  if(!anulada) {
+    h += '<button class="cd-hb" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();imprimirVenta(this.dataset.vid)">'+CD_ICO.imp+'Reimprimir recibo</button>';
+    h += '<button class="cd-hb cd-hb-amb" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();cdCorregirVenta(this.dataset.vid)">'+CD_ICO.lapiz+'Corregir valor o medio de pago</button>';
+    h += '<button class="cd-hb cd-hb-rojo" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();abrirAnulacion(this.dataset.vid)">'+CD_ICO.x+'Anular venta</button>';
+  }
+  h += '<button class="cd-hb cd-hb-gris" onclick="this.closest(\'.cd-hoja-fondo\').remove()">Cerrar</button></div></div>';
+  ov.innerHTML = h;
+  document.body.appendChild(ov);
+}
+const CD_ICO = {
+  orden:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+  imp:'<svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  lapiz:'<svg viewBox="0 0 24 24"><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+};
+
+// ===== Corregir una venta: la original queda anulada (con el motivo) y se guarda una nueva con el valor correcto =====
+// No mueve inventario: el producto sí se vendió, solo cambia el valor o el medio de pago.
+const CD_MEDIOS = ['efectivo','nequi','daviplata','transferencia','tarjeta'];
+function cdCorregirVenta(vid) {
+  const v = _cdVentas[vid]; if(!v || v.tipo === 'anulada') return;
+  const aplicado = abonoAplicadoVenta(v);
+  const partes = partesPagoVenta(v);
+  const medioIni = partes.length === 1 ? partes[0][0] : (partes.length > 1 ? 'mixto' : 'efectivo');
+  const ov = document.createElement('div');
+  ov.className = 'cd-hoja-fondo';
+  ov.onclick = e => { if(e.target === ov) ov.remove(); };
+  let h = '<div class="cd-hoja"><div class="cd-hoja-asa"></div>';
+  h += '<div class="cd-hoja-tit">Corregir venta</div>';
+  h += '<div class="cd-hoja-sub">'+_escA(v.cliente_nombre||'Cliente general')+' · se registró por <b>'+_pesos(v.total)+'</b></div>';
+  h += '<label class="cd-lbl">¿Cuál era el valor correcto?</label><input id="cdc-total" type="number" inputmode="numeric" class="cd-inp cd-inp-g" value="'+Number(v.total||0)+'" oninput="cdcCalc()">';
+  if(aplicado > 0) h += '<div class="cd-nota" id="cdc-ab" data-ab="'+aplicado+'">Ya había abonado '+_pesos(aplicado)+' antes. Hoy pagó: <b id="cdc-hoy"></b></div>';
+  h += '<label class="cd-lbl">¿Cómo pagó'+(aplicado>0?' lo de hoy':'')+'?</label><div class="cd-chips" id="cdc-medios">';
+  CD_MEDIOS.concat(['mixto']).forEach(k => { h += '<button type="button" class="cd-chip'+(k===medioIni?' on':'')+'" data-m="'+k+'" onclick="cdcMedio(this)">'+nombreMetodo(k)+'</button>'; });
+  h += '</div><div id="cdc-mixto" style="display:'+(medioIni==='mixto'?'block':'none')+'">';
+  CD_MEDIOS.forEach(k => { const val = partes.find(x=>x[0]===k); h += '<div class="cd-mx"><span>'+nombreMetodo(k)+'</span><input type="number" inputmode="numeric" class="cd-inp" data-mx="'+k+'" value="'+(val?val[1]:'')+'" placeholder="0" oninput="cdcCalc()"></div>'; });
+  h += '<div class="cd-nota" id="cdc-mx-falta"></div></div>';
+  h += '<label class="cd-lbl">¿Por qué se corrige? *</label><input id="cdc-motivo" type="text" class="cd-inp" placeholder="Ej: la revisión era de $6.000, no de $40.000">';
+  if(v.orden_id) h += '<div class="cd-nota">Es de la orden '+_escH(v.orden_id)+'. Si el precio de la orden también está mal, corrígelo allá en Editar › Corregir precios.</div>';
+  h += '<div class="cd-hoja-bts"><button class="cd-hb cd-hb-ok" id="cdc-ok" data-vid="'+_escH(v.id)+'" onclick="cdcGuardar(this.dataset.vid)">Guardar corrección</button><button class="cd-hb cd-hb-gris" onclick="this.closest(\'.cd-hoja-fondo\').remove()">Cancelar</button></div>';
+  h += '<div class="cd-nota" style="text-align:center">La venta con el valor equivocado queda anulada con el motivo, y se guarda una nueva con el valor correcto.</div></div>';
+  ov.innerHTML = h;
+  document.body.appendChild(ov);
+  cdcCalc();
+}
+function cdcMedio(b) {
+  document.querySelectorAll('#cdc-medios .cd-chip').forEach(x => x.classList.toggle('on', x === b));
+  const mx = document.getElementById('cdc-mixto'); if(mx) mx.style.display = b.dataset.m === 'mixto' ? 'block' : 'none';
+  cdcCalc();
+}
+function cdcHoy() {
+  const total = Number(document.getElementById('cdc-total')?.value || 0);
+  const ab = Number(document.getElementById('cdc-ab')?.dataset.ab || 0);
+  return Math.max(0, total - ab);
+}
+function cdcCalc() {
+  const hoy = cdcHoy();
+  const e = document.getElementById('cdc-hoy'); if(e) e.textContent = _pesos(hoy);
+  const f = document.getElementById('cdc-mx-falta'); if(!f) return;
+  let s = 0; document.querySelectorAll('#cdc-mixto [data-mx]').forEach(i => s += Number(i.value||0));
+  const resta = hoy - s;
+  f.textContent = resta === 0 ? '✓ Suma exacta' : resta > 0 ? 'Faltan '+_pesos(resta) : 'Sobran '+_pesos(-resta);
+  f.style.color = resta === 0 ? 'var(--green)' : 'var(--amber)';
+}
+let _cdcGuardando = false;
+async function cdcGuardar(vid) {
+  const v = _cdVentas[vid]; if(!v) return;
+  const total = Number(document.getElementById('cdc-total')?.value || 0);
+  const motivoTxt = (document.getElementById('cdc-motivo')?.value || '').trim();
+  const medio = document.querySelector('#cdc-medios .cd-chip.on')?.dataset.m || 'efectivo';
+  const ab = abonoAplicadoVenta(v);
+  if(!(total > 0)) { showToast('Escribe el valor correcto'); return; }
+  if(total < ab) { showToast('El valor no puede ser menor a lo que ya había abonado ('+_pesos(ab)+')'); return; }
+  if(motivoTxt.length < 5) { const m = document.getElementById('cdc-motivo'); if(m){m.style.borderColor='var(--red)';m.focus();} showToast('Escribe por qué se corrige'); return; }
+  const hoy = total - ab;
+  const pagos = {pago_efectivo:0,pago_nequi:0,pago_daviplata:0,pago_transferencia:0,pago_tarjeta:0};
+  if(medio === 'mixto') {
+    let s = 0, n = 0;
+    document.querySelectorAll('#cdc-mixto [data-mx]').forEach(i => { const x = Number(i.value||0); if(x > 0) { pagos['pago_'+i.dataset.mx] = x; s += x; n++; } });
+    if(n < 2) { showToast('En mixto escribe al menos 2 medios'); return; }
+    if(s !== hoy) { showToast('Los medios deben sumar '+_pesos(hoy)); return; }
+  } else pagos['pago_'+medio] = hoy;
+  if(total === Number(v.total||0) && CD_MEDIOS.every(k => Number(v['pago_'+k]||0) === pagos['pago_'+k])) { showToast('No cambiaste nada'); return; }
+  if(_cdcGuardando) return;
+  _cdcGuardando = true;
+  const btn = document.getElementById('cdc-ok'); if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+  const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+  try {
+    // Leer la venta tal como está en la base (para copiarla completa)
+    const r0 = await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+encodeURIComponent(vid)+'&select=*', {headers:H}).catch(()=>null);
+    const orig = r0 && r0.ok ? (await r0.json())[0] : null;
+    if(!orig) { showToast('❌ No se encontró la venta (revisa el internet)'); return; }
+    if(orig.tipo === 'anulada') { showToast('⚠ Esta venta ya estaba anulada'); return; }
+    // Ítems: si es un solo ítem, se le cambia el precio; si son varios, se agrega una línea de ajuste
+    let items = JSON.parse(JSON.stringify(orig.items || []));
+    const dif = total - Number(orig.total||0);
+    if(items.length === 1 && Number(items[0].cantidad||1) === 1) items[0].precio_unitario = total;
+    else if(dif !== 0) items.push({nombre:'Ajuste de precio (corrección)', cantidad:1, precio_unitario:dif, tipo:'ajuste'});
+    const nueva = Object.assign({}, orig, pagos, {total, items});
+    delete nueva.id; delete nueva.created_at; delete nueva.motivo_anulacion; delete nueva.anulada_por;
+    if(nueva.metodo_pago !== undefined) nueva.metodo_pago = medio;
+    // 1) Anular la original con el motivo (sin devolver inventario: sí se vendió)
+    const motivo = 'Corregida: era '+_pesos(orig.total)+', quedó '+_pesos(total)+'. '+motivoTxt;
+    const r1 = await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+encodeURIComponent(vid), {method:'PATCH', headers:H,
+      body: JSON.stringify({tipo:'anulada', motivo_anulacion:motivo, anulada_por:usuarioActual?.nombre||'admin', total:0})}).catch(()=>null);
+    if(!r1 || !r1.ok) { showToast('❌ No se pudo corregir (revisa el internet)'); return; }
+    // 2) Guardar la venta con el valor correcto
+    const r2 = await fetch(SUPA_URL+'/rest/v1/ventas', {method:'POST', headers:H, body: JSON.stringify(nueva)}).catch(()=>null);
+    if(!r2 || !r2.ok) {
+      // Devolver la original como estaba para no perder la venta
+      await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+encodeURIComponent(vid), {method:'PATCH', headers:H,
+        body: JSON.stringify({tipo:orig.tipo, motivo_anulacion:orig.motivo_anulacion||null, anulada_por:orig.anulada_por||null, total:orig.total})}).catch(()=>null);
+      showToast('❌ No se pudo guardar la corrección. La venta quedó como estaba.');
+      return;
+    }
+    document.querySelector('.cd-hoja-fondo')?.remove();
+    showToast('✓ Venta corregida: '+_pesos(orig.total)+' → '+_pesos(total));
+    const el = document.getElementById('caja-contenido');
+    if(el && document.getElementById('cd-sec-ventas')) renderCajaDelDia(el); else cargarVentasHoy();
+  } finally {
+    _cdcGuardando = false;
+    if(btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Guardar corrección'; }
+  }
 }
 
 async function imprimirVenta(id) {
@@ -7815,7 +8056,8 @@ async function _procesarAnulacionInterno(ventaId, motivo) {
   }).then(r => r.ok ? r : null).catch(() => null);
   if(!rAnu) { showToast('❌ No se pudo anular (revisa el internet)'); return; }
   showToast('✓ Venta anulada — stock restaurado');
-  cargarVentasHoy();
+  const elCaja = document.getElementById('caja-contenido');
+  if(elCaja && document.getElementById('cd-sec-ventas')) renderCajaDelDia(elCaja); else cargarVentasHoy();
 }
 
 // ========== FUNCION COMPARTIDA: inicio del turno actual ==========
@@ -7891,103 +8133,97 @@ async function renderCajaDelDia(el) {
       porMetodo.tarjeta += Number(v.pago_tarjeta||0);
     });
 
-    let html = '';
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">';
-    html += '<div class="stat-card"><div class="stat-val green">$'+totVentas.toLocaleString('es-CO')+'</div><div class="stat-lbl">VENTAS MOSTRADOR</div></div>';
-
-    html += '<div class="stat-card"><div class="stat-val" style="color:var(--blue);">$'+totIngresos.toLocaleString('es-CO')+'</div><div class="stat-lbl">OTROS INGRESOS</div></div>';
-    html += '<div class="stat-card"><div class="stat-val" style="color:var(--red);">$'+totGastos.toLocaleString('es-CO')+'</div><div class="stat-lbl">GASTOS</div></div>';
-    html += '</div>';
-
-    html += '<div style="background:var(--green-dim);border:1px solid rgba(0,230,118,0.3);border-radius:var(--radius);padding:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">';
-    html += '<span style="font-size:15px;font-weight:600;">Total del turno</span>';
-    html += '<span style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green);">$'+totalCaja.toLocaleString('es-CO')+'</span>';
-    html += '</div>';
-    html += '<div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;">Desde: '+desdeLabel+'</div>';
-    // Accesorios (stickers, placas): ingreso aparte, no suman al taller
-    html += htmlRecuadroAccesorios(accTurno);
-    // Abonos del turno: se guardan aparte, no suman al efectivo del cajón
-    const abonosTurno = todosCaja.filter(m => m.tipo==='abono' || m.tipo==='abono_orden');
-    if(abonosTurno.length) {
-      const totAb = abonosTurno.reduce((s,m)=>s+Number(m.valor||0),0);
-      const totAbEf = abonosTurno.filter(m=>!m.metodo_pago||m.metodo_pago==='efectivo').reduce((s,m)=>s+Number(m.valor||0),0);
-      html += '<div style="background:#fffbeb;border:1px solid rgba(217,119,6,0.3);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px;">';
-      html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>📋 Abonos del turno ('+abonosTurno.length+')</span><span style="font-family:var(--mono);">$'+totAb.toLocaleString('es-CO')+'</span></div>';
-      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;margin-bottom:8px;">En efectivo: $'+totAbEf.toLocaleString('es-CO')+' — se guardan aparte, no están en el total del turno.</div>';
-      html += '<div id="cj-abonos-turno">';
-      if(abonosTurno.length > 1) html += htmlFiltroMetodo('cj-abonos-turno', abonosTurno.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?');
-      abonosTurno.forEach(m => {
-        const d = _jsonSeguro(m.concepto), oid = m.tipo==='abono_orden' && d.orden_id ? String(d.orden_id) : '';
-        const nom = [oid, d.nombre, d.producto ? 'Encargo: '+d.producto : (d.detalle||'')].filter(Boolean).join(' · ') || (typeof m.concepto==='string' && !m.concepto.startsWith('{') ? m.concepto : 'Abono');
-        html += '<div data-met="'+_escH(metodoClaveMov(m))+'" class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+htmlTagMetodo(metodoClaveMov(m))+_escH(nom)+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
-      });
-      html += '</div></div>';
-    }
-    if(totAplicados > 0) {
-      html += '<div style="background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.3);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;">';
-      html += '<div style="display:flex;justify-content:space-between;font-weight:600;"><span>🔄 Abonos que hoy se volvieron ingreso</span><span style="font-family:var(--mono);">$'+totAplicados.toLocaleString('es-CO')+'</span></div>';
-      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;">Ya estaban guardados; no entran al cajón hoy. Ingreso real del turno: $'+(totalCaja+totAplicados).toLocaleString('es-CO')+'</div>';
-      html += '</div>';
-    }
-
-    // Por metodo
+    // ===== Presentación simple: resumen arriba, lo demás plegado (los cálculos son los mismos de antes) =====
     const metNombres = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
-    const metFiltrados = Object.entries(porMetodo).filter(([k,v])=>v>0 || gastosPorMetodo[k]>0);
-    if(metFiltrados.length || totGastos > 0) {
-      html += '<div class="card" style="margin-bottom:16px;"><div class="card-title" style="margin-bottom:10px;">Por método de pago</div>';
-      metFiltrados.forEach(([k,v])=>{
-        html += '<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><span>'+metNombres[k]+'</span><span style="font-family:var(--mono);">$'+v.toLocaleString('es-CO')+'</span></div>';
-        // Restar solo los gastos que realmente se pagaron con este método
-        const gastoMet = gastosPorMetodo[k] || 0;
-        if(gastoMet > 0) {
-          const netoMet = v - gastoMet;
-          html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);padding-left:12px;color:var(--red);"><span>- Gastos en '+metNombres[k]+'</span><span style="font-family:var(--mono);">-$'+gastoMet.toLocaleString('es-CO')+'</span></div>';
-          html += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border);padding-left:12px;"><span style="font-weight:600;">'+metNombres[k]+' neto</span><span style="font-family:var(--mono);font-weight:700;color:'+(netoMet>=0?'var(--green)':'var(--red)')+';">$'+netoMet.toLocaleString('es-CO')+'</span></div>';
-        }
-      });
-      html += '<div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;"><span>Total neto</span><span style="font-family:var(--mono);color:var(--green);">$'+totalCaja.toLocaleString('es-CO')+'</span></div>';
-      html += '</div>';
-    }
+    const ingPorMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
+    movCaja.filter(m=>m.tipo==='ingreso').forEach(m=>{
+      const met = (m.metodo_pago||'efectivo').toLowerCase();
+      if(ingPorMetodo.hasOwnProperty(met)) ingPorMetodo[met] += Number(m.valor||0); else ingPorMetodo.efectivo += Number(m.valor||0);
+    });
+    const nIng = movCaja.filter(m=>m.tipo==='ingreso').length, nGas = movCaja.filter(m=>m.tipo==='gasto').length;
+    const horaDesde = desdeLabel === 'inicio del día' ? 'en el turno de hoy' : 'desde '+desdeLabel.replace(' (turno nuevo)','');
 
-    // Ventas del turno (con reimprimir y anular): se llenan con cargarVentasHoy()
-    html += '<div class="card" style="margin-bottom:16px;"><div class="card-title" style="margin-bottom:10px;">Ventas del día</div><div id="venta-historial-hoy"><div class="loading"><div class="spinner"></div>Cargando...</div></div></div>';
+    let html = '';
+    // 1) Así va el turno: Entró / Salió / Queda
+    html += '<div class="cd-res">';
+    html += '<div class="cd-k"><span>Entró</span><b class="cd-verde">'+_pesos(totVentas+totIngresos)+'</b><small>'+ventas.length+' venta'+(ventas.length!==1?'s':'')+(nIng?' + '+nIng+' ingreso'+(nIng!==1?'s':''):'')+'</small></div>';
+    html += '<div class="cd-k"><span>Salió</span><b class="cd-rojo">'+_pesos(totGastos)+'</b><small>'+nGas+' gasto'+(nGas!==1?'s':'')+'</small></div>';
+    html += '<div class="cd-k cd-queda"><span>Queda</span><b>'+_pesos(totalCaja)+'</b><small>'+_escH(horaDesde)+'</small></div>';
+    html += '</div>';
 
-    // Registrar movimiento
-    html += '<div class="card" style="margin-bottom:16px;"><div class="card-title" style="margin-bottom:10px;">Registrar movimiento</div>';
+    // 2) ¿Dónde está la plata? (por medio, ya restando los gastos de ese medio)
+    const medios = Object.keys(metNombres).map(k => ({k, v:porMetodo[k], i:ingPorMetodo[k], g:gastosPorMetodo[k], neto:porMetodo[k]+ingPorMetodo[k]-gastosPorMetodo[k]}))
+      .filter(x => x.k==='efectivo' || x.v || x.i || x.g);
+    html += '<div class="cd-tit">¿Dónde está la plata? <small>Toca uno para ver de dónde sale</small></div><div class="cd-medios">';
+    medios.forEach(x => {
+      const det = ['Ventas '+_pesos(x.v)];
+      if(x.i) det.push('+ ingresos '+_pesos(x.i));
+      if(x.g) det.push('− gastos '+_pesos(x.g));
+      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo en el cajón':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
+    });
+    html += '</div>';
+
+    // 3) Ventas del turno (plegado). La lista la llena cargarVentasHoy()
+    const icoV = '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+    const icoG = '<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+    const icoA = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="12" y2="15"/></svg>';
+    const icoT = '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>';
+    html += '<details class="cd-sec" id="cd-sec-ventas"'+cdAbierta('ventas')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoV+'</span><span class="cd-st">Ventas <small id="cd-ventas-n">('+ventas.length+')</small><em>Toca una para corregir o anular</em></span><b id="cd-ventas-tot">'+_pesos(totVentas)+'</b></summary>';
+    html += '<div id="venta-historial-hoy"><div class="loading"><div class="spinner"></div>Cargando...</div></div></details>';
+
+    // 4) Gastos e ingresos (plegado) con el formulario adentro
+    html += '<details class="cd-sec" id="cd-sec-mov"'+cdAbierta('mov')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoG+'</span><span class="cd-st">Gastos e ingresos <small>('+movCaja.length+')</small><em>Lo que salió o entró al cajón</em></span><b><span class="cd-rojo">−'+_pesos(totGastos).slice(1)+'</span>'+(totIngresos?'<br><span class="cd-verde">+'+_pesos(totIngresos).slice(1)+'</span>':'')+'</b></summary>';
+    html += '<div class="cd-form">';
     html += '<div class="row2" style="margin-bottom:8px;">';
-    html += '<button class="btn btn-primary" id="tipo-ingreso" onclick="selTipoMov(this.dataset.t)" data-t="ingreso" style="justify-content:center;">+ Ingreso</button>';
-    html += '<button class="btn btn-ghost" id="tipo-gasto" onclick="selTipoMov(this.dataset.t)" data-t="gasto" style="justify-content:center;">- Gasto</button>';
+    html += '<button class="btn btn-primary" id="tipo-gasto" onclick="selTipoMov(this.dataset.t)" data-t="gasto" style="justify-content:center;">− Gasto</button>';
+    html += '<button class="btn btn-ghost" id="tipo-ingreso" onclick="selTipoMov(this.dataset.t)" data-t="ingreso" style="justify-content:center;">+ Ingreso</button>';
     html += '</div>';
-    html += '<div class="field"><label>Concepto</label><input type="text" id="mov-concepto" placeholder="Ej: Pago servicios, Compra repuestos..." style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>';
-    html += '<div class="row2"><div class="field"><label>Valor $</label><input type="number" id="mov-valor" placeholder="0" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"></div>';
-    html += '<div class="field"><label>Método</label><select id="mov-metodo" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--sans);font-size:14px;padding:10px 12px;outline:none;"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div></div>';
-    html += '<button class="btn btn-primary" onclick="registrarMovCaja()">Registrar</button></div>';
+    html += '<div class="field"><label>Concepto</label><input type="text" id="mov-concepto" placeholder="Ej: Almuerzo, compra de repuestos..." class="cd-inp"></div>';
+    html += '<div class="row2"><div class="field"><label>Valor $</label><input type="number" id="mov-valor" placeholder="0" inputmode="numeric" class="cd-inp"></div>';
+    html += '<div class="field"><label>Método</label><select id="mov-metodo" class="cd-inp"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div></div>';
+    html += '<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="registrarMovCaja()">Guardar</button></div>';
+    html += '<div id="mov-lista">';
+    if(!movCaja.length) html += '<div class="cd-vacio">Todavía no hay gastos ni ingresos en este turno</div>';
+    movCaja.forEach(m=>{
+      const ing = m.tipo==='ingreso';
+      const hora = m.fecha ? new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
+      html += '<div class="cd-v cd-mov"><div class="cd-v-l"><b>'+_escH(m.concepto)+'</b><small>'+(ing?'Ingreso':'Gasto')+(hora?' · '+hora:'')+'</small><div>'+htmlTagMetodo(metodoClaveMov(m))+'</div></div>';
+      html += '<div class="cd-v-r"><b class="'+(ing?'cd-verde':'cd-rojo')+'">'+(ing?'+':'−')+_pesos(m.valor).slice(1)+'</b>';
+      if(esAdminActual()) html += '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" class="cd-x" title="Borrar">×</button>';
+      html += '</div></div>';
+    });
+    html += '</div></details>';
 
-    // Movimientos del turno
-    html += '<div id="mov-lista"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div class="card-title" style="margin:0;">Movimientos del turno</div></div>';
-    if(!movCaja.length) {
-      html += '<div class="empty"><div class="empty-text">Sin movimientos en este turno</div></div>';
-    } else {
-      movCaja.forEach(m=>{
-        const color = m.tipo==='ingreso' ? 'var(--green)' : 'var(--red)';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">';
-        html += '<div style="flex:1;"><span style="color:'+color+';">'+(m.tipo==='ingreso'?'+':'-')+'</span><span style="margin-left:6px;">'+m.concepto+'</span>';
-        html += '<div style="margin-top:2px;">'+htmlTagMetodo(metodoClaveMov(m))+'</div>';
-        html += '</div>';
-        html += '<div style="display:flex;align-items:center;gap:10px;">';
-        html += '<span style="font-family:var(--mono);font-weight:600;color:'+color+';">$'+Number(m.valor).toLocaleString('es-CO')+'</span>';
-        if(esAdminActual()) html += '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px;" title="Borrar">×</button>';
-        html += '</div></div>';
-      });
-    }
+    // 5) Aparte: abonos y accesorios (NO suman arriba)
+    const abonosTurno = todosCaja.filter(m => m.tipo==='abono' || m.tipo==='abono_orden');
+    const totAb = abonosTurno.reduce((s,m)=>s+Number(m.valor||0),0);
+    const totAbEf = abonosTurno.filter(m=>!m.metodo_pago||m.metodo_pago==='efectivo').reduce((s,m)=>s+Number(m.valor||0),0);
+    html += '<div class="cd-tit cd-tit-ap">Aparte <small>No suman en lo de arriba</small></div>';
+    html += '<details class="cd-sec cd-ambar" id="cd-sec-abonos"'+cdAbierta('abonos')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoA+'</span><span class="cd-st">Abonos <small>('+abonosTurno.length+')</small><em>'+(totAbEf?'Efectivo aparte: '+_pesos(totAbEf):'Plata que dejan antes de terminar')+'</em></span><b>'+_pesos(totAb)+'</b></summary>';
+    html += '<div id="cj-abonos-turno">';
+    if(!abonosTurno.length) html += '<div class="cd-vacio">Sin abonos en este turno</div>';
+    if(abonosTurno.length > 1) html += htmlFiltroMetodo('cj-abonos-turno', abonosTurno.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?');
+    abonosTurno.forEach(m => {
+      const d = _jsonSeguro(m.concepto), oid = m.tipo==='abono_orden' && d.orden_id ? String(d.orden_id) : '';
+      const nom = [oid, d.nombre, d.producto ? 'Encargo: '+d.producto : (d.detalle||'')].filter(Boolean).join(' · ') || (typeof m.concepto==='string' && !m.concepto.startsWith('{') ? m.concepto : 'Abono');
+      html += '<div data-met="'+_escH(metodoClaveMov(m))+'" class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+htmlTagMetodo(metodoClaveMov(m))+_escH(nom)+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
+    });
     html += '</div>';
+    if(totAplicados > 0) html += '<div class="cd-nota">Además, hoy se entregaron trabajos que ya tenían <b>'+_pesos(totAplicados)+'</b> abonados de otros días. Esa plata ya estaba guardada: no entra hoy al cajón.</div>';
+    html += '</details>';
+    if(accTurno && accTurno.num) {
+      const metN = metNombres;
+      html += '<details class="cd-sec cd-morado" id="cd-sec-acc"'+cdAbierta('acc')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoT+'</span><span class="cd-st">Accesorios <small>('+accTurno.num+')</small><em>'+_escH(accTurno.det.slice(0,3).map(d=>d.c+' '+d.n).join(', '))+(accTurno.det.length>3?'…':'')+'</em></span><b>'+_pesos(accTurno.total)+'</b></summary>';
+      const mets = Object.entries(accTurno.porMetodo).filter(kv=>kv[1]>0);
+      if(mets.length) html += '<div class="cd-nota" style="margin-top:0">'+mets.map(kv=>metN[kv[0]]+' '+_pesos(kv[1])).join(' · ')+'</div>';
+      html += '<div id="cd-acc-lista"></div></details>';
+    }
 
     // Cierre
     html += '<div style="margin-top:20px;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #22c55e;color:#15803d;font-weight:700;" onclick="confirmarCierreTurno()">🔒 Cierre de turno</button></div>';
-
     el.innerHTML = html;
     cargarVentasHoy();
-    selTipoMov('ingreso');
+    selTipoMov('gasto');
 
   } catch(err) {
     console.error('renderCajaDelDia error:', err);
