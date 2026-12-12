@@ -12,7 +12,7 @@ begin
   for r in select tablename, policyname from pg_policies
             where schemaname = 'public'
               and tablename in ('ordenes','caja','ventas','inventario','inventario_movimientos',
-                                'clientes','cotizaciones','usuarios','fotos')
+                                'clientes','cotizaciones','usuarios','fotos','repuestos_pedidos')
   loop
     execute format('drop policy %I on public.%I', r.policyname, r.tablename);
   end loop;
@@ -24,7 +24,8 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['ordenes','caja','ventas','inventario','clientes','cotizaciones','fotos'] loop
+  foreach t in array array['ordenes','caja','ventas','inventario','clientes','cotizaciones','fotos','repuestos_pedidos'] loop
+    continue when to_regclass('public.'||t) is null;
     execute format('alter table public.%I enable row level security', t);
     execute format('create policy "con llave ve" on public.%I for select to anon, authenticated using ((select public.app_rol()) is not null)', t);
     execute format('create policy "con llave crea" on public.%I for insert to anon, authenticated with check ((select public.app_rol()) is not null)', t);
