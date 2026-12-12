@@ -506,6 +506,28 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-sec-t{font-size:15px;font-weight:800}
 .om-sec-r{margin-left:auto;font-size:12px;color:#94a3b8;font-weight:600;text-align:right}
 .om-sec-c{padding:2px 14px 14px}
+/* Repuestos a pedir a Dario (solo el taller) */
+.om-rp-priv{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#fbbf24;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:6px 9px;margin:0 0 10px}
+.om-rp-item{background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 11px;margin-bottom:8px}
+.om-rp-top{display:flex;align-items:flex-start;gap:8px}
+.om-rp-nom{flex:1;min-width:0;font-size:14px;font-weight:800;color:#f1f5f9;word-break:break-word}
+.om-rp-nota{font-size:12px;color:#94a3b8;margin-top:2px;font-weight:500}
+.om-rp-meta{font-size:11px;color:#64748b;margin-top:4px}
+.om-rp-est{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.om-rp-e-pedido{background:rgba(251,191,36,.12);color:#fbbf24}.om-rp-e-cotizado{background:rgba(96,165,250,.14);color:#93c5fd}
+.om-rp-e-comprado{background:rgba(167,139,250,.15);color:#c4b5fd}.om-rp-e-llego{background:rgba(74,222,128,.14);color:#4ade80}
+.om-rp-e-cancelado{background:rgba(148,163,184,.14);color:#94a3b8}
+.om-rp-pasos{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.om-rp-pasos button{flex:1;min-width:0;white-space:nowrap;background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 4px;font-family:var(--sans);font-size:11.5px;font-weight:700;color:#cbd5e1;cursor:pointer}
+.om-rp-pasos button.act{background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.45);color:#67e8f9}
+.om-rp-acc{display:flex;gap:6px;margin-top:8px}
+.om-rp-acc button{flex:1;justify-content:center;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-family:var(--sans);font-size:11.5px;font-weight:600;color:#94a3b8;cursor:pointer}
+.om-rp-acc .om-rp-wa{color:#4ade80;border-color:rgba(37,211,102,.35)}
+.om-rp-nuevo{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.om-rp-nuevo .om-sel{width:100%;box-sizing:border-box;font-size:14px;padding:9px 10px}
+.om-rp-enviar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#16a34a;border:none;border-radius:10px;padding:11px;font-family:var(--sans);font-size:14px;font-weight:800;color:#fff;cursor:pointer}
+.om-rp-enviar:disabled{opacity:.6}
+.om-rp-vacio{font-size:12px;color:#64748b;margin-bottom:8px}
 .om-total,.om-cl{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .om-total{margin-top:10px;padding:10px 12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);border-radius:10px;font-size:13px;font-weight:700;color:#4ade80}
 .om-total span:last-child,.om-cl span:last-child{font-family:var(--mono)}
@@ -1910,6 +1932,7 @@ async function aplicarRol() {
     // La caja se abre automaticamente al registrar la primera venta del dia
     goScreen('home', document.getElementById('nav-home'));
   }
+  abrirOrdenDelEnlace();
 }
 
 // ===== APERTURA DE CAJA =====
@@ -3877,7 +3900,9 @@ async function abrirModalTecnico(id) {
     send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
     flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
     ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
-    undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'
+    undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+    box:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
+    lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
   };
   let html = '<div class="om">';
 
@@ -4049,6 +4074,17 @@ async function abrirModalTecnico(id) {
   html += solicitarHTML;
   html += '</div></details>';
 
+  // --- Sección: Repuestos a pedir a Dario (solo el taller; el cliente nunca la ve) ---
+  html += '<details class="om-sec" id="om-rp-sec-'+id+'"><summary>'+ico(IC.box,17)+'<span class="om-sec-t">Repuestos a pedir</span><span class="om-sec-r" id="om-rp-r-'+id+'">…</span></summary><div class="om-sec-c">';
+  html += '<div class="om-rp-priv">'+ico(IC.lock,13)+'Solo lo ve el taller. El cliente no lo ve.</div>';
+  html += '<div id="om-rp-lista-'+id+'"><div class="om-rp-vacio">Cargando…</div></div>';
+  html += '<div class="om-rp-nuevo">';
+  html += '<input id="om-rp-rep-'+id+'" class="om-sel" maxlength="80" placeholder="¿Qué repuesto? Ej: Tenedor" onkeydown="if(event.key===\'Enter\'){event.preventDefault();rpPedirADario(\''+id+'\')}">';
+  html += '<input id="om-rp-nota-'+id+'" class="om-sel" maxlength="160" placeholder="Detalle (opcional): medida, color, marca…">';
+  html += '<button class="om-rp-enviar" id="om-rp-btn-'+id+'" onclick="rpPedirADario(\''+id+'\')">'+ico(IC.wa,17)+'Pedir a Dario por WhatsApp</button>';
+  html += '</div>';
+  html += '</div></details>';
+
   // --- Sección: Cobro ---
   const abrirCobro = puedeCobrar && (o.estado === 'listo');
   html += '<details class="om-sec"'+(abrirCobro?' open':'')+'><summary>'+ico(IC.money,17)+'<span class="om-sec-t">Cobro</span><span class="om-sec-r" id="om-saldo-r-'+id+'">Saldo $'+saldoPendienteOrden.toLocaleString('es-CO')+'</span></summary><div class="om-sec-c">';
@@ -4116,6 +4152,7 @@ async function abrirModalTecnico(id) {
   mb.innerHTML = html;
   _omPreciosAlAbrir = {id, estado: o.estado, txt: omResumenPrecios(repsArr)};
   if(esAdmin && o.estado === 'entregada') cargarCalifOrden(id);
+  rpCargar(id);
   // Guardado automático del diagnóstico y los repuestos mientras se escribe
   mb.oninput = function(ev){
     const t = ev.target;
@@ -4524,6 +4561,153 @@ async function guardarEdicionExtra(ordenId, idx, overlay) {
     showToast('❌ Error: '+e.message);
     if(btn){ btn.textContent='💾 Guardar cambios'; btn.disabled=false; }
   }
+}
+
+// ===== REPUESTOS A PEDIR A DARIO (solo el taller; el cliente nunca los ve) =====
+// Cada repuesto que necesita una bici se anota en la orden y se le manda a Dario por WhatsApp
+// con el número de orden, la bici, la foto y el enlace para abrir la orden en la app.
+const DARIO = { nombre: 'Dario', tel: '3016600484' }; // tel: número de WhatsApp de Dario (con o sin 57)
+const RP_PASOS = [{v:'pedido',l:'Pedido'},{v:'cotizado',l:'Cotizado'},{v:'comprado',l:'Comprado'},{v:'llego',l:'Llegó'}];
+const RP_LABEL = {pedido:'Pedido a Dario', cotizado:'Cotizado', comprado:'Comprado', llego:'Llegó', cancelado:'No se pide'};
+let _rpCache = {};
+function linkOrdenTaller(id) {
+  const n = String(id || '').trim().replace(/^ORD-/i, '');
+  return 'https://reparatueco.github.io/reparatueco/?ver=' + encodeURIComponent(n);
+}
+function rpAbrirWA(msg) {
+  let t = String(DARIO.tel || '').replace(/\D/g,'');
+  if(t && !t.startsWith('57')) t = '57' + t;
+  window.open('https://api.whatsapp.com/send?' + (t ? 'phone='+t+'&' : '') + 'text=' + encodeURIComponent(msg), '_blank');
+}
+function rpMensaje(o, items) {
+  const vehiculo = [o.marca, o.referencia, o.color_vehiculo].filter(Boolean).join(' · ');
+  const foto = primeraFotoOrden(o);
+  let m = '🔧 *Repuesto para cotizar / comprar*\n' + WA_LINEA + '\n';
+  m += '📋 Orden: *' + o.id + '*\n';
+  m += '👤 Cliente: ' + (o.nombre || '') + '\n';
+  if(vehiculo) m += '🚲 Bici: ' + vehiculo + '\n';
+  if(o.servicio) m += '🛠️ Servicio: ' + o.servicio + '\n';
+  if(o.diagnostico) { const dg = String(o.diagnostico).trim(); m += '📝 Diagnóstico: ' + (dg.length > 220 ? dg.slice(0,220) + '…' : dg) + '\n'; }
+  m += WA_LINEA + '\n';
+  m += (items.length > 1 ? '*Necesita:*\n' : '*Necesita:* ');
+  items.forEach(r => {
+    m += (items.length > 1 ? '• ' : '') + '*' + r.repuesto + '*' + (r.nota ? ' (' + r.nota + ')' : '') + '\n';
+  });
+  m += WA_LINEA + '\n';
+  if(foto) m += '📷 Foto: ' + foto + '\n';
+  m += '🔗 Ver la orden: ' + linkOrdenTaller(o.id) + '\n';
+  if(usuarioActual && usuarioActual.nombre) m += '\nLo pide: ' + usuarioActual.nombre;
+  return m;
+}
+async function rpCargar(id) {
+  const cont = document.getElementById('om-rp-lista-'+id);
+  if(!cont) return;
+  const { data, error } = await db.from('repuestos_pedidos').select('*').eq('orden_id', id).order('created_at', {ascending:true});
+  if(error) {
+    cont.innerHTML = '<div class="om-rp-vacio">No se pudo cargar. '+(/repuestos_pedidos/.test(error.message||'')?'Falta activar esta parte en la base de datos.':'Revisa la conexión.')+'</div>';
+    const r = document.getElementById('om-rp-r-'+id); if(r) r.textContent = '';
+    return;
+  }
+  _rpCache[id] = data || [];
+  rpRender(id);
+}
+function rpRender(id) {
+  const cont = document.getElementById('om-rp-lista-'+id);
+  if(!cont) return;
+  const rows = _rpCache[id] || [];
+  const ico = (d,t) => '<svg width="'+(t||14)+'" height="'+(t||14)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  const icSend = '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', icX = '<path d="M18 6 6 18M6 6l12 12"/>', icUndo = '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>';
+  let h = '';
+  if(!rows.length) h = '<div class="om-rp-vacio">Todavía no se ha pedido ningún repuesto para esta bici.</div>';
+  rows.forEach(r => {
+    const canc = r.estado === 'cancelado';
+    const f = r.created_at ? new Date(r.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'}) : '';
+    h += '<div class="om-rp-item"'+(canc?' style="opacity:.55"':'')+'>';
+    h += '<div class="om-rp-top"><div class="om-rp-nom">'+_escH(r.repuesto)+(r.nota?'<div class="om-rp-nota">'+_escH(r.nota)+'</div>':'')+'</div>';
+    h += '<span class="om-rp-est om-rp-e-'+r.estado+'">'+(RP_LABEL[r.estado]||r.estado)+'</span></div>';
+    h += '<div class="om-rp-meta">Pedido '+f+(r.pedido_por?' por '+_escH(r.pedido_por):'')+(r.precio?' · Cotizado en <b style="color:#93c5fd">$'+Number(r.precio).toLocaleString('es-CO')+'</b>':'')+'</div>';
+    if(!canc) {
+      const idx = RP_PASOS.findIndex(p => p.v === r.estado);
+      h += '<div class="om-rp-pasos">';
+      RP_PASOS.forEach((p,k) => {
+        h += '<button class="'+(k<=idx?'act':'')+'" onclick="rpCambiarEstado(\''+id+'\','+r.id+',\''+p.v+'\')">'+(k<=idx?'✓ ':'')+p.l+'</button>';
+      });
+      h += '</div>';
+      if(r.estado !== 'pedido') {
+        h += '<div style="display:flex;align-items:center;gap:6px;margin-top:8px;"><span style="font-size:12px;color:#94a3b8;white-space:nowrap;">Precio cotizado $</span><input type="number" inputmode="numeric" class="om-sel" id="om-rp-precio-'+r.id+'" value="'+(r.precio||'')+'" placeholder="0" onchange="rpGuardarPrecio(\''+id+'\','+r.id+',this.value)" style="font-family:var(--mono);"></div>';
+      }
+      h += '<div class="om-rp-acc"><button class="om-rp-wa" onclick="rpReenviar(\''+id+'\','+r.id+')">'+ico(icSend,13)+'Reenviar a Dario</button>';
+      h += '<button onclick="rpCambiarEstado(\''+id+'\','+r.id+',\'cancelado\')">'+ico(icX,13)+'Ya no se necesita</button></div>';
+    } else {
+      h += '<div class="om-rp-acc"><button onclick="rpCambiarEstado(\''+id+'\','+r.id+',\'pedido\')">'+ico(icUndo,13)+'Volver a pedirlo</button></div>';
+    }
+    h += '</div>';
+  });
+  cont.innerHTML = h;
+  // Resumen en el título de la sección
+  const act = rows.filter(r => r.estado !== 'cancelado');
+  const res = document.getElementById('om-rp-r-'+id);
+  if(res) {
+    if(!act.length) res.textContent = 'Ninguno';
+    else {
+      const llegaron = act.filter(r => r.estado === 'llego').length;
+      res.textContent = act.length + (act.length===1?' repuesto':' repuestos') + (llegaron===act.length ? ' · todo llegó' : llegaron ? ' · '+llegaron+' llegó' : ' · esperando');
+    }
+  }
+}
+async function rpPedirADario(id) {
+  const o = window._ordenAbierta;
+  if(!o || o.id !== id) { showToast('Abre la orden de nuevo e intenta otra vez'); return; }
+  const inR = document.getElementById('om-rp-rep-'+id), inN = document.getElementById('om-rp-nota-'+id), btn = document.getElementById('om-rp-btn-'+id);
+  const repuesto = (inR.value || '').trim(), nota = (inN.value || '').trim();
+  if(!repuesto) { showToast('Escribe qué repuesto necesita'); inR.focus(); return; }
+  // WhatsApp se abre de una vez (en iPhone no deja abrirlo después de esperar a la base de datos)
+  rpAbrirWA(rpMensaje(o, [{repuesto, nota}]));
+  if(btn) btn.disabled = true;
+  const fila = { orden_id: id, repuesto, nota: nota || null, estado: 'pedido', pedido_por: usuarioActual ? usuarioActual.nombre : null, enviado_at: new Date().toISOString() };
+  const { data, error } = await db.from('repuestos_pedidos').insert(fila).select().single();
+  if(btn) btn.disabled = false;
+  if(error) { showToast('⚠️ No se guardó el repuesto: ' + (error.message || 'error')); return; }
+  inR.value = ''; inN.value = '';
+  (_rpCache[id] = _rpCache[id] || []).push(data);
+  rpRender(id);
+  showToast('✅ Anotado. Envía el mensaje en WhatsApp');
+}
+async function rpReenviar(id, rid) {
+  const o = window._ordenAbierta;
+  const r = (_rpCache[id] || []).find(x => x.id === rid);
+  if(!o || o.id !== id || !r) { showToast('Abre la orden de nuevo e intenta otra vez'); return; }
+  rpAbrirWA(rpMensaje(o, [r]));
+  const { error } = await db.from('repuestos_pedidos').update({ enviado_at: new Date().toISOString() }).eq('id', rid);
+  if(!error) r.enviado_at = new Date().toISOString();
+}
+async function rpCambiarEstado(id, rid, estado) {
+  const r = (_rpCache[id] || []).find(x => x.id === rid);
+  if(!r || r.estado === estado) return;
+  const antes = r.estado;
+  r.estado = estado; rpRender(id);
+  const { data, error } = await db.from('repuestos_pedidos').update({ estado, cambiado_por: usuarioActual ? usuarioActual.nombre : null }).eq('id', rid).select().single();
+  if(error) { r.estado = antes; rpRender(id); showToast('⚠️ No se pudo cambiar: ' + (error.message || 'error')); return; }
+  Object.assign(r, data); rpRender(id);
+  if(estado === 'cotizado' && !r.precio) { const inp = document.getElementById('om-rp-precio-'+rid); if(inp) inp.focus(); }
+}
+async function rpGuardarPrecio(id, rid, val) {
+  const r = (_rpCache[id] || []).find(x => x.id === rid);
+  if(!r) return;
+  const precio = val === '' ? null : Number(val);
+  const { error } = await db.from('repuestos_pedidos').update({ precio, cambiado_por: usuarioActual ? usuarioActual.nombre : null }).eq('id', rid);
+  if(error) { showToast('⚠️ No se guardó el precio'); return; }
+  r.precio = precio; rpRender(id); showToast('✅ Precio guardado');
+}
+// Enlace del taller ?ver=1858: después de entrar, abre esa orden (lo usa Dario desde el WhatsApp)
+function abrirOrdenDelEnlace() {
+  let q; try { q = new URLSearchParams(location.search); } catch(e) { return; }
+  const v = q.get('ver');
+  if(!v || !usuarioActual) return;
+  try { history.replaceState(null, '', location.pathname); } catch(e) {}
+  const n = String(v).trim().toUpperCase();
+  const oid = /^ORD-/.test(n) ? n : 'ORD-' + n;
+  setTimeout(() => { abrirModalTecnico(oid).then(() => { const sec = document.getElementById('om-rp-sec-'+oid); if(sec) sec.open = true; }); }, 400);
 }
 
 // ===== REENVIAR WHATSAPP =====
