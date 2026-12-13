@@ -747,6 +747,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .vt-rapido small{font-weight:600;font-size:12px;color:#94a3b8!important;margin-left:auto}
 .vt-rapido:hover{border-style:solid}
 @media(max-width:600px){.pos-cab{display:none!important}.pos-fila{grid-template-columns:auto 1fr auto auto!important;row-gap:8px!important}.pos-fila>div:first-child{grid-column:1/-1}.pos-fila>div:nth-child(4){text-align:right}}
+.sr-libre{flex-wrap:wrap}.sr-libre #sr-l-nom{flex:1 1 100%}
 .vt-libre{border-color:rgba(56,189,248,.6)!important;color:#38bdf8!important;margin-top:8px}
 .vl-tipo{display:flex;gap:8px;margin:4px 0 2px}.vl-tipo .iv-chip.on{border-color:#38bdf8;color:#38bdf8!important;background:rgba(56,189,248,.12)!important}
 .vt-res-libre{padding:12px 14px;font-size:13px;font-weight:700;color:#38bdf8;cursor:pointer;border-top:1px dashed rgba(56,189,248,.45);background:rgba(56,189,248,.06)}
@@ -7406,7 +7407,6 @@ async function renderVentas(el) {
   </div>
 
   <button class="vt-rapido" onclick="servicioRapido()"><span>⚡</span> Servicio rápido sin orden <small>calibración, ajuste, revisión…</small></button>
-  <button class="vt-rapido vt-libre" onclick="ventaLibre()"><span>✍️</span> Otro producto o servicio <small>no está en el inventario: escribe nombre y precio</small></button>
   <button class="vt-rapido vt-acc" onclick="ventaAccesorios()"><span>🏷️</span> Venta de accesorios <small>stickers, infladores, cascos… (va aparte)</small></button>
 
   <!-- Tabla productos -->
@@ -7548,7 +7548,7 @@ function servicioRapido() {
   h += '<div class="iv-form"><label class="iv-full">¿Qué se hizo?<input id="sr-que" class="iv-in" maxlength="80" placeholder="Ej: Calibración de llantas y ajuste de freno trasero"></label>';
   h += '<label>Mano de obra (valor)<input id="sr-valor" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="0"></label>';
   h += '<label>Técnico que lo hizo<select id="sr-tec" class="iv-in"><option value="">Elegir…</option>'+tecs.map(t=>'<option>'+_escA(t)+'</option>').join('')+(tecs.includes(usuarioActual?.nombre)?'':'<option>'+_escA(usuarioActual?.nombre||'Recepción')+'</option>')+'</select></label></div>';
-  h += '<div class="sr-rep"><div class="sr-rep-t">¿Usó algún repuesto? <small>(se descuenta del inventario)</small></div>';
+  h += '<div class="sr-rep"><div class="sr-rep-t">¿Usó algún repuesto? <small>(los del inventario se descuentan; si no está, escríbalo con su precio)</small></div>';
   h += '<div class="iv-fila"><input id="sr-buscar" class="iv-in" placeholder="Buscar repuesto por nombre o código…" autocomplete="off" oninput="srBuscarRep(this.value)">'
      + '<button type="button" class="ad-btn2" title="Escanear" onclick="invEscanear(srCodigoRep)">📷</button></div>';
   h += '<div id="sr-res" class="iv-asig"></div><div id="sr-lista"></div></div>';
@@ -7567,7 +7567,28 @@ function srBuscarRep(q) {
   const el = document.getElementById('sr-res'); if(!el) return;
   q = q.trim().toLowerCase(); if(q.length < 2) { el.innerHTML = ''; return; }
   const l = inventarioCache.filter(p => !p.es_servicio && ((p.nombre||'').toLowerCase().includes(q) || (p.codigo_barras||'') === q)).slice(0,6);
-  el.innerHTML = l.map(p => '<div class="iv-asig-f" onclick="srAgregarRep(\''+p.id+'\')"><b>'+_escA(p.nombre)+'</b><small>'+_pesos(p.precio_venta)+' · hay '+Number(p.stock||0)+'</small></div>').join('') || '<div class="ad-vacio">Sin resultados</div>';
+  const qA = _escA(document.getElementById('sr-buscar')?.value.trim()||'');
+  el.innerHTML = l.map(p => '<div class="iv-asig-f" onclick="srAgregarRep(\''+p.id+'\')"><b>'+_escA(p.nombre)+'</b><small>'+_pesos(p.precio_venta)+' · hay '+Number(p.stock||0)+'</small></div>').join('')
+    + (l.length ? '' : '<div class="ad-vacio">No está en el inventario</div>')
+    + '<div class="vt-res-libre" data-n="'+qA+'" onclick="srLibreForm(this.dataset.n)">✍️ Agregar «'+qA+'» escribiendo el precio</div>';
+}
+// Repuesto que no está en el inventario: se escribe nombre y precio (no descuenta stock)
+function srLibreForm(n) {
+  const el = document.getElementById('sr-res'); if(!el) return;
+  el.innerHTML = '<div class="iv-fila sr-libre"><input id="sr-l-nom" class="iv-in" maxlength="80" placeholder="Nombre del repuesto" value="'+_escA(n||'')+'">'
+    + '<input id="sr-l-pre" class="iv-in" type="number" inputmode="numeric" min="0" placeholder="Precio" style="max-width:120px">'
+    + '<button type="button" class="ad-btn2" onclick="srAgregarLibre()">Agregar</button></div>';
+  setTimeout(() => document.getElementById(n ? 'sr-l-pre' : 'sr-l-nom')?.focus(), 30);
+}
+function srAgregarLibre() {
+  const nombre = (document.getElementById('sr-l-nom')?.value||'').trim();
+  const pr = Math.round(Number(document.getElementById('sr-l-pre')?.value||0));
+  if(!nombre) { showToast('⚠ Escribe el nombre del repuesto'); return; }
+  if(!(pr > 0)) { showToast('⚠ Escribe el precio'); return; }
+  _srRepuestos.push({id:'libre_'+Date.now(), nombre, tipo:'repuesto', libre:true, codigo_barras:'', cantidad:1, precio_venta:pr, precio_unitario:pr});
+  const b = document.getElementById('sr-buscar'); if(b) b.value = '';
+  const r = document.getElementById('sr-res'); if(r) r.innerHTML = '';
+  srPintar();
 }
 function srAgregarRep(id) {
   const p = inventarioCache.find(x => x.id === id); if(!p) return;
