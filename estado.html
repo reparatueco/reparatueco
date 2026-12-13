@@ -557,8 +557,9 @@ function pintarOrden(o, abonos, calif) {
   const presupuesto = Number(o.presupuesto || 0);
   const total = presupuesto + repuestos.reduce((s, r) => s + Number(r.precio || 0), 0);
   const abonado = (abonos || []).reduce((s, a) => s + Number(a.valor || 0), 0);
-  if(terminado && total > 0) {
-    html += `<section class="card" style="${delay()}"><div class="titulo">${ic('billete')} Cuenta</div>`;
+  // La cuenta se muestra desde que el taller anota repuestos o mano de obra (antes solo al estar listo)
+  if(total > 0 && o.estado !== 'cancelada') {
+    html += `<section class="card" style="${delay()}"><div class="titulo">${ic('billete')} ${terminado ? 'Cuenta' : 'Cuenta hasta ahora'}</div>`;
     if(presupuesto > 0) html += `<div class="fila"><span>Mano de obra</span><span>${pesos(presupuesto)}</span></div>`;
     repuestos.forEach(r => { html += `<div class="fila"><span>${esc(r.nombre)}</span><span>${pesos(r.precio)}</span></div>`; });
     if(o.estado === 'entregada') {
@@ -570,11 +571,11 @@ function pintarOrden(o, abonos, calif) {
       }
       const falta = Math.max(0, total - abonado);
       html += falta > 0
-        ? `<div class="total"><small>${abonado > 0 ? 'Saldo por pagar' : 'Total a pagar'}</small><b>${pesos(falta)}</b></div><div class="nota">Puedes pagar al recoger tu vehículo.</div>`
+        ? `<div class="total"><small>${abonado > 0 ? 'Saldo por pagar' : (terminado ? 'Total a pagar' : 'Total hasta ahora')}</small><b>${pesos(falta)}</b></div><div class="nota">${terminado ? 'Puedes pagar al recoger tu vehículo.' : 'El trabajo sigue en curso: este valor puede cambiar si encontramos algo más. Pagas al recoger tu vehículo.'}</div>`
         : `<div class="total pagado"><small>Saldo</small><b>${ic('check')} Pagado</b></div>`;
     }
     html += `</section>`;
-  } else if(!terminado && abonado > 0) {
+  } else if(!terminado && abonado > 0 && o.estado !== 'cancelada') {
     html += `<section class="card" style="${delay()}"><div class="titulo">${ic('billete')} Pagos</div>
       <div class="fila abono"><span>Ya abonaste</span><span>${pesos(abonado)}</span></div>
       <div class="nota">Cuando el trabajo esté listo verás aquí el valor total y el saldo.</div></section>`;
