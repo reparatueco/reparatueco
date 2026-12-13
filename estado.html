@@ -101,7 +101,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .tab{border:1px solid var(--line2);background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .tab.on{background:var(--grad);color:#fff;border-color:transparent}
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gal button{border:1px solid var(--line);background:#020617;border-radius:12px;overflow:hidden;aspect-ratio:3/4;padding:0;cursor:zoom-in;opacity:0;animation:entra .4s ease forwards}
+.gal .gi{display:flex;flex-direction:column;gap:5px;min-width:0;opacity:0;animation:entra .4s ease forwards}
+.gal button{border:1px solid var(--line);background:#020617;border-radius:12px;overflow:hidden;aspect-ratio:3/4;padding:0;cursor:zoom-in;width:100%}
+.gal .gi p{margin:0;font-size:12px;line-height:1.35;color:#cbd5e1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.gal.con-notas{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+@media(min-width:560px){.gal.con-notas{grid-template-columns:repeat(3,1fr)}}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .gal button:active img{transform:scale(.96)}
 
@@ -191,10 +195,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .visor .cerrar{top:12px;right:12px}
 .visor .ant{left:10px;top:50%;margin-top:-22px}
 .visor .sig{right:10px;top:50%;margin-top:-22px}
+.visor .nota{position:absolute;bottom:52px;left:16px;right:16px;margin:0 auto;max-width:560px;text-align:center;font-size:15px;line-height:1.45;font-weight:600;color:#f1f5f9;background:rgba(15,23,42,.85);border:1px solid var(--line2);border-radius:12px;padding:9px 14px;white-space:pre-line}
+.visor .nota:empty{display:none}
 .visor .cuenta{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);font-weight:700}
-body.quieto .card,body.quieto .gal button{animation:none;opacity:1;transform:none}
+body.quieto .card,body.quieto .gal .gi{animation:none;opacity:1;transform:none}
 body.quieto .barra div{transition:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card,.gal button{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card,.gal .gi{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -225,6 +231,7 @@ body.quieto .barra div{transition:none}
   <button class="ant" onclick="moverVisor(-1)" aria-label="Anterior"></button>
   <img id="visor-img" alt="Foto">
   <button class="sig" onclick="moverVisor(1)" aria-label="Siguiente"></button>
+  <div class="nota" id="visor-nota"></div>
   <div class="cuenta" id="visor-cuenta"></div>
 </div>
 
@@ -313,10 +320,14 @@ const telIntl = () => '57' + TALLER.tel.replace(/\D/g,'').replace(/^57/,'');
 
 // ===== Visor de fotos =====
 let VISOR = [], VISOR_I = 0;
+// Descripción que el taller escribió en cada foto (opcional): { url: "texto" }
+let NOTAS = {};
+const notaFoto = u => String((NOTAS && NOTAS[u]) || '').trim();
 function abrirVisor(lista, i) { VISOR = lista; VISOR_I = i; pintarVisor(); $('visor').classList.add('on'); document.body.style.overflow='hidden'; }
 function pintarVisor() {
   $('visor-img').src = VISOR[VISOR_I];
   $('visor-cuenta').textContent = (VISOR_I+1) + ' de ' + VISOR.length;
+  $('visor-nota').textContent = notaFoto(VISOR[VISOR_I]);
   const varias = VISOR.length > 1;
   document.querySelector('.visor .ant').style.display = varias ? '' : 'none';
   document.querySelector('.visor .sig').style.display = varias ? '' : 'none';
@@ -473,6 +484,7 @@ function pintarOrden(o, abonos, calif) {
   const fotosIngreso = (o.fotos_ingreso || []).filter(Boolean);
   const fotosProceso = (o.fotos_proceso || []).filter(Boolean);
   const fotoPrincipal = fotosIngreso[0] || fotosProceso[0] || '';
+  NOTAS = (o.fotos_notas && typeof o.fotos_notas === 'object') ? o.fotos_notas : {};
   const terminado = o.estado === 'listo' || o.estado === 'entregada';
   const servicio = String(o.servicio || '').replace(/^Otro:\s*/i, '');
   let n = 0; const delay = () => 'animation-delay:' + (n++ * .08) + 's';
@@ -643,7 +655,12 @@ async function enviarCalificacion() {
 function verFotos(cual, btn) {
   const lista = (window._FOTOS || {})[cual] || [];
   if(btn) document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === btn));
-  $('gal').innerHTML = lista.map((u, i) => `<button style="animation-delay:${i*.04}s" onclick="abrirVisor(window._FOTOS['${cual}'],${i})"><img src="${esc(u)}" alt="Foto ${i+1}" loading="lazy"></button>`).join('');
+  const hayNotas = lista.some(u => notaFoto(u));
+  $('gal').classList.toggle('con-notas', hayNotas);
+  $('gal').innerHTML = lista.map((u, i) => {
+    const nota = notaFoto(u);
+    return `<div class="gi" style="animation-delay:${i*.04}s"><button onclick="abrirVisor(window._FOTOS['${cual}'],${i})"><img src="${esc(u)}" alt="${esc(nota || 'Foto ' + (i+1))}" loading="lazy"></button>${nota ? `<p>${esc(nota)}</p>` : ''}</div>`;
+  }).join('');
 }
 
 async function refrescar(btn) {
