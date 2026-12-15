@@ -5002,6 +5002,8 @@ async function _guardarAbonoOrdenInterno(id) {
   if(error) { showToast('❌ Error al registrar abono'); return; }
   showToast('✓ Abono registrado');
   abrirModalTecnico(id);
+  // Si detrás está abierta Caja → Abonos y encargos, se actualiza para que salga el abono nuevo
+  if(document.getElementById('abg-lista')) renderAbonos().catch(()=>{});
 }
 async function borrarAbonoOrden(abonoId, ordenId) {
   if(bloqueadoSiNoAdmin()) return;
@@ -10364,7 +10366,10 @@ async function renderAbonos(el) {
   h += '<div class="abg-partes"><div><span>Encargos de repuestos</span><b>'+_pesos(guardEnc)+'</b><small>'+activos.length+' activos</small></div><div><span>Órdenes de taller</span><b>'+_pesos(guardOrd)+'</b><small>'+_encOrdenes.length+' con abono</small></div></div>';
   if(viejos) h += '<div class="abg-alerta">⚠️ '+viejos+(viejos===1?' abono lleva':' abonos llevan')+' más de 30 días guardado'+(viejos===1?'':'s')+'</div>';
   h += '</div>';
-  if(puedeCobrar) h += '<button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="abrirFormEncargo()">+ Nuevo encargo con abono</button>';
+  if(puedeCobrar) {
+    h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="abrirAbonoAOrden()">+ Abono a una orden (bici en el taller)</button>';
+    h += '<button class="btn btn-ghost" style="width:100%;margin-bottom:14px;" onclick="abrirFormEncargo()">+ Nuevo encargo con abono (repuesto pedido)</button>';
+  }
 
   h += '<div class="abg-busca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>'
     + '<input type="search" id="abg-busca-input" placeholder="Buscar: nombre, orden, encargo o teléfono" autocomplete="off" value="'+_escH(_abBusca)+'" oninput="_abBusca=this.value;pintarListaAbonos()">'
@@ -10593,9 +10598,57 @@ function mixAbPartes(pref, valor) {
 }
 function _nombreMetAb(m) { const x = _METODOS_AB.find(y=>y[0]===m); return x ? x[1] : m; }
 
+// ===== Abono a una orden desde Caja → Abonos y encargos =====
+// Busca la orden (número, nombre o teléfono) y la abre con el formulario de abono listo,
+// así el abono queda DENTRO de la orden (caja tipo 'abono_orden') y no como encargo aparte.
+function abrirAbonoAOrden() {
+  let h = '<div class="abg-box-tit">Abono a una orden</div>';
+  h += '<div class="abg-box-nota" style="margin-bottom:10px;">Busca la orden de la bici. El abono queda guardado dentro de esa orden.</div>';
+  h += '<div class="field"><input type="search" id="abo-busca" placeholder="Número de orden, nombre o teléfono" autocomplete="off" oninput="buscarOrdenParaAbono(this.value)"></div>';
+  h += '<div id="abo-res" style="max-height:50vh;overflow:auto;margin-bottom:10px;"><div style="font-size:13px;color:var(--text3);text-align:center;padding:10px;">Escribe para buscar</div></div>';
+  h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
+  _overlayAbg(h);
+  setTimeout(() => { const i = document.getElementById('abo-busca'); if(i) i.focus(); }, 50);
+}
+let _aboBuscaTimer = null, _aboBuscaN = 0;
+function buscarOrdenParaAbono(q) {
+  clearTimeout(_aboBuscaTimer);
+  _aboBuscaTimer = setTimeout(() => _buscarOrdenParaAbono(q), 300);
+}
+async function _buscarOrdenParaAbono(q) {
+  const box = document.getElementById('abo-res'); if(!box) return;
+  q = String(q||'').trim().replace(/[,()*%"\\.:]/g,' ').replace(/\s+/g,' ').trim();
+  const dig = q.replace(/\D/g,'');
+  if(q.length < 2) { box.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:10px;">Escribe para buscar</div>'; return; }
+  const n = ++_aboBuscaN;
+  box.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:10px;">Buscando…</div>';
+  const filtros = ['nombre.ilike.*'+q+'*'];
+  if(dig.length >= 2) filtros.push('id.ilike.*'+dig+'*');
+  if(dig.length >= 4) filtros.push('tel.ilike.*'+dig+'*');
+  const { data, error } = await db.from('ordenes').select('id,nombre,tel,estado,marca,referencia,fecha')
+    .not('estado','in','(entregada,cancelada)').or(filtros.join(',')).order('fecha',{ascending:false}).limit(15);
+  if(n !== _aboBuscaN || !document.getElementById('abo-res')) return;
+  if(error) { box.innerHTML = '<div style="font-size:13px;color:var(--red);text-align:center;padding:10px;">No se pudo buscar. Revisa el internet.</div>'; return; }
+  if(!data || !data.length) { box.innerHTML = '<div style="font-size:13px;color:var(--text3);text-align:center;padding:10px;">No hay órdenes abiertas con ese dato.</div>'; return; }
+  box.innerHTML = data.map(o => '<div class="abg-card" style="cursor:pointer;margin-bottom:8px;" data-oid="'+_escH(o.id)+'" onclick="elegirOrdenParaAbono(this.dataset.oid,this)">'
+    + '<div class="abg-top"><span class="abg-num">'+_escH(o.id)+'</span>'+(estadoBadge(o.estado)||'')+'</div>'
+    + '<div class="abg-nombre">'+_escH(o.nombre||'')+'</div>'
+    + '<div class="abg-prod">'+_escH([o.marca, o.referencia, o.tel].filter(Boolean).join(' · '))+'</div></div>').join('');
+}
+async function elegirOrdenParaAbono(oid, el) {
+  const ov = el && el.closest('.abg-ov'); if(ov) ov.remove();
+  await abrirModalTecnico(String(oid));
+  const form = document.getElementById('abono-form-'+oid);
+  if(!form) { showToast('⚠ Esta orden no permite abonos'); return; }
+  form.style.display = 'block';
+  const det = form.closest('details'); if(det) det.open = true;
+  setTimeout(() => { form.scrollIntoView({behavior:'smooth', block:'center'}); const v = document.getElementById('abono-'+oid+'-valor'); if(v) v.focus(); }, 120);
+}
+
 function abrirFormEncargo(i) {
   const e = (i===undefined || i===null) ? null : _encLista[i];
   let h = '<div class="abg-box-tit">'+(e ? 'Nuevo abono · '+(e.num||'encargo anterior') : 'Nuevo encargo con abono')+'</div>';
+  if(!e) h += '<div class="abg-box-nota" style="margin-bottom:10px;">Solo para repuestos que el cliente encarga. Si la bici está en el taller, usa <a href="#" onclick="event.preventDefault();this.closest(\'.abg-ov\').remove();abrirAbonoAOrden();" style="color:var(--accent,#38bdf8);font-weight:600;">Abono a una orden</a>.</div>';
   if(e) {
     h += '<div class="abg-box-info"><b>'+_escH(e.datos.nombre||'')+'</b><br>'+_escH(e.datos.producto||'')+'<div class="abg-nums" style="margin-top:8px;"><div><small>Total</small><b>'+_pesos(e.total)+'</b></div><div><small>Abonado</small><b class="v">'+_pesos(e.abonado)+'</b></div><div><small>Falta</small><b class="a">'+_pesos(e.saldo)+'</b></div></div></div>';
   } else {
