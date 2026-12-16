@@ -1536,7 +1536,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <!-- Buscador global -->
       <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid rgba(99,102,241,0.2);border-radius:12px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(99,102,241,0.07);transition:border-color .18s;" onfocusin="this.style.borderColor='#6366f1'" onfocusout="this.style.borderColor='rgba(99,102,241,0.2)'">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="panel-search-global" placeholder="Buscar por número, nombre, servicio o marca..." oninput="buscarEnPanel(this.value)" style="background:none;border:none;outline:none;color:#1e1b4b;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;flex:1;font-weight:500;" autocomplete="off">
+        <input type="text" id="panel-search-global" placeholder="Buscar por nombre, número, teléfono o marca (también antiguas)..." oninput="buscarEnPanel(this.value)" style="background:none;border:none;outline:none;color:#1e1b4b;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;flex:1;font-weight:500;" autocomplete="off">
         <button onclick="document.getElementById('panel-search-global').value='';buscarEnPanel('')" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:18px;padding:0;line-height:1;display:none;" id="panel-search-clear">✕</button>
       </div>
       <!-- Resultado búsqueda global -->
@@ -1627,7 +1627,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <div class="stats-grid" id="stats-grid"></div>
       <div class="search-bar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input type="text" id="search-input" placeholder="Buscar por nombre o número..." oninput="renderHistorial()">
+        <input type="text" id="search-input" placeholder="Buscar por nombre, número o teléfono..." oninput="renderHistorial()">
       </div>
       <div id="lista-historial"></div>
     </div>
@@ -5198,14 +5198,16 @@ async function uploadVideo(input, id) {
 }
 let allOrdenes = [];
 async function renderHistorial() {
-  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const q=_sinTilde((document.getElementById('search-input')?.value||'').trim());
+  const qd=q.replace(/\D/g,'');
+  const coincide=o=>!q||_sinTilde(o.nombre).includes(q)||_sinTilde(o.id).includes(q)||(qd.length>=3&&(o.tel||'').replace(/\D/g,'').includes(qd));
   const el=document.getElementById('lista-historial');
   if(allOrdenes.length===0) {
     const cached=localStorage.getItem('vt_all_ordenes');
     if(cached) allOrdenes=JSON.parse(cached);
   }
   if(allOrdenes.length>0) {
-    const filtered=allOrdenes.filter(o=>!q||o.nombre.toLowerCase().includes(q)||o.id.toLowerCase().includes(q));
+    const filtered=allOrdenes.filter(coincide);
     el.innerHTML=filtered.length ? renderOrdenCards(filtered,'abrirModalHistorial') : '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No hay órdenes</div></div>';
   } else {
     el.innerHTML='<div class="loading"><div class="spinner"></div>Cargando...</div>';
@@ -5214,7 +5216,7 @@ async function renderHistorial() {
   if(!data) return;
   allOrdenes=data;
   localStorage.setItem('vt_all_ordenes', JSON.stringify(data));
-  const filtered=data.filter(o=>!q||o.nombre.toLowerCase().includes(q)||o.id.toLowerCase().includes(q));
+  const filtered=data.filter(coincide);
   el.innerHTML=filtered.length ? renderOrdenCards(filtered,'abrirModalHistorial') : '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No hay órdenes</div></div>';
 }
 
@@ -6135,12 +6137,18 @@ function filtrarTabPanel(q) {
   renderPanelCards(resultado, estado);
 }
 
+// Buscador de la pantalla Órdenes: primero muestra las activas que coinciden y luego
+// busca en la base también las órdenes viejas (entregadas o canceladas), por nombre, número o teléfono.
+let _panelBuscaTimer = null, _panelBuscaSeq = 0;
+function _sinTilde(x) { return (x||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 function buscarEnPanel(q) {
   const clearBtn = document.getElementById('panel-search-clear');
   if(clearBtn) clearBtn.style.display = q ? 'block' : 'none';
   const resultadoEl = document.getElementById('panel-search-resultado');
   const tabsWrap = document.getElementById('panel-tabs-wrap');
   if(!resultadoEl || !tabsWrap) return;
+  clearTimeout(_panelBuscaTimer);
+  const miSeq = ++_panelBuscaSeq;
 
   if(!q.trim()) {
     resultadoEl.style.display = 'none';
@@ -6151,35 +6159,52 @@ function buscarEnPanel(q) {
   tabsWrap.style.display = 'none';
   resultadoEl.style.display = '';
 
-  const term = q.trim().toLowerCase();
-  const encontradas = _panelOrdenes.filter(o =>
-    (o.nombre||'').toLowerCase().includes(term) ||
-    (o.id||'').toLowerCase().includes(term) ||
-    (o.servicio||'').toLowerCase().includes(term) ||
-    (o.marca||'').toLowerCase().includes(term));
+  const t = q.trim(), term = _sinTilde(t), dig = t.replace(/\D/g,'');
+  const activas = _panelOrdenes.filter(o =>
+    _sinTilde(o.nombre).includes(term) ||
+    _sinTilde(o.id).includes(term) ||
+    _sinTilde(o.servicio).includes(term) ||
+    _sinTilde(o.marca).includes(term) ||
+    (dig.length >= 3 && (o.tel||'').replace(/\D/g,'').includes(dig)));
 
-  if(!encontradas.length) {
-    resultadoEl.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Sin resultados para "${q}"</div></div>`;
-    return;
-  }
+  const pintar = (lista, nota) => {
+    const qEsc = t.replace(/</g,'&lt;');
+    if(!lista.length) {
+      resultadoEl.innerHTML = nota ? `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-weight:600;">${nota}</div>`
+        : `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Sin resultados para "${qEsc}"</div></div>`;
+      return;
+    }
+    const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada',cancelada:'Cancelada'};
+    const estadoColor = {pendiente:'#d97706',en_proceso:'#2563eb',pendiente_admin:'#ea580c',listo:'#16a34a',entregada:'#6366f1',cancelada:'#dc2626'};
+    let html = `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-weight:600;">${lista.length} resultado${lista.length!==1?'s':''} para "<span style="color:#4f46e5;">${qEsc}</span>"${nota ? ' · ' + nota : ''}</div>`;
+    lista.forEach(o => {
+      const col = estadoColor[o.estado] || '#6366f1';
+      const lbl = estadoLabel[o.estado] || o.estado;
+      const fecha = o.fecha ? new Date(o.fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}) : '';
+      html += `<div onclick="abrirModalTecnico('${o.id}')" style="background:#fff;border:1.5px solid rgba(99,102,241,0.15);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,0.06);" onmouseover="this.style.borderColor='#6366f1';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='rgba(99,102,241,0.15)';this.style.transform=''">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#4f46e5;">${o.id}</span>
+          <span style="background:${col}20;color:${col};border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px;">${lbl}</span>
+        </div>
+        <div style="font-size:15px;font-weight:600;color:#1e1b4b;margin-bottom:3px;">${o.nombre||''}</div>
+        <div style="font-size:12px;color:#94a3b8;">${o.servicio||''}${o.marca?' · '+o.marca:''}${o.tecnico?' · '+o.tecnico:''}${fecha?' · 📅 '+fecha:''}</div>
+      </div>`;
+    });
+    resultadoEl.innerHTML = html;
+  };
 
-  const estadoLabel = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Terminada',entregada:'Entregada',cancelada:'Cancelada'};
-  const estadoColor = {pendiente:'#d97706',en_proceso:'#2563eb',pendiente_admin:'#ea580c',listo:'#16a34a',entregada:'#6366f1',cancelada:'#dc2626'};
-
-  let html = `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-weight:600;">${encontradas.length} resultado${encontradas.length!==1?'s':''} para "<span style="color:#4f46e5;">${q}</span>"</div>`;
-  encontradas.forEach(o => {
-    const col = estadoColor[o.estado] || '#6366f1';
-    const lbl = estadoLabel[o.estado] || o.estado;
-    html += `<div onclick="abrirModalTecnico('${o.id}')" style="background:#fff;border:1.5px solid rgba(99,102,241,0.15);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,0.06);" onmouseover="this.style.borderColor='#6366f1';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='rgba(99,102,241,0.15)';this.style.transform=''">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#4f46e5;">${o.id}</span>
-        <span style="background:${col}20;color:${col};border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px;">${lbl}</span>
-      </div>
-      <div style="font-size:15px;font-weight:600;color:#1e1b4b;margin-bottom:3px;">${o.nombre}</div>
-      <div style="font-size:12px;color:#94a3b8;">${o.servicio||''}${o.marca?' · '+o.marca:''}${o.tecnico?' · '+o.tecnico:''}</div>
-    </div>`;
-  });
-  resultadoEl.innerHTML = html;
+  if(t.length < 2) { pintar(activas, ''); return; }
+  pintar(activas, 'buscando también órdenes antiguas…');
+  _panelBuscaTimer = setTimeout(async () => {
+    try {
+      const viejas = await buscarOrdenesEnBase(t, 50);
+      if(miSeq !== _panelBuscaSeq) return;
+      const ya = new Set(activas.map(o => o.id));
+      pintar(activas.concat(viejas.filter(o => !ya.has(o.id))), '');
+    } catch(e) {
+      if(miSeq === _panelBuscaSeq) pintar(activas, 'no se pudo buscar en las órdenes antiguas (revisa la conexión)');
+    }
+  }, 300);
 }
 
 // Hora en que se registró la orden (la del servidor; 'fecha' viene del reloj del celular y a veces está corrido)
@@ -6279,9 +6304,8 @@ function buscarOrdenHome(q) {
   if(res) res.innerHTML = '<div class="hb-msg">Buscando…</div>';
   _buscaHomeTimer = setTimeout(() => _buscarOrdenHome(t), 300);
 }
-async function _buscarOrdenHome(t) {
-  const miSeq = ++_buscaHomeSeq;
-  const res = document.getElementById('home-busca-res'); if(!res) return;
+// Busca en la base TODAS las órdenes (activas, entregadas y canceladas) por nombre (con o sin tilde), número o teléfono
+async function buscarOrdenesEnBase(t, limite) {
   const limpio = t.replace(/[(),*%]/g, ' ').trim();
   const digitos = limpio.replace(/\D/g, '');
   // En el nombre, las vocales valen con o sin tilde ("maria" encuentra "María"): búsqueda con patrón (imatch)
@@ -6291,11 +6315,16 @@ async function _buscarOrdenHome(t) {
   const conds = ['nombre.imatch.' + patron, 'id.ilike.*' + limpio + '*'];
   if(digitos.length >= 3) { conds.push('tel.ilike.*' + digitos + '*'); conds.push('id.ilike.*' + digitos + '*'); }
   const url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,marca,referencia,color_vehiculo,tel,fotos_ingreso,fotos_proceso'
-    + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=created_at.desc&limit=30';
+    + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=created_at.desc&limit=' + (limite || 30);
+  const r = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+async function _buscarOrdenHome(t) {
+  const miSeq = ++_buscaHomeSeq;
+  const res = document.getElementById('home-busca-res'); if(!res) return;
   try {
-    const r = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const rows = await r.json();
+    const rows = await buscarOrdenesEnBase(t, 30);
     if(miSeq !== _buscaHomeSeq) return;
     if(!rows.length) { res.innerHTML = '<div class="hb-msg">No encontré órdenes con "' + t.replace(/</g,'&lt;') + '"</div>'; return; }
     const lbl = {pendiente:'Pendiente',en_proceso:'En proceso',pendiente_admin:'Por aprobar',listo:'Lista ✓',entregada:'Entregada',cancelada:'Cancelada'};
