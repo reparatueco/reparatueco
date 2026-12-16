@@ -9888,11 +9888,19 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   if(totAbonos>0 || totAplic>0) {
     h += '<div class="dash"></div>';
     if(totAbonos>0) {
-      h += fila('ABONOS RECIBIDOS'+cant(numAbonos), $(totAbonos), 'b');
+      h += fila('ABONOS RECIBIDOS'+cant(numAbonos), '', 'b');
       abonosD.forEach(a => {
         h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
         if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
       });
+      // Total de abonos con su suma por medio de pago (no entra al cajón ni a lo vendido).
+      h += '<div class="box"><div>TOTAL ABONOS'+cant(numAbonos)+'</div><div class="big">'+$(totAbonos)+'</div></div>';
+      const abMet = {};
+      abonosD.forEach(a => { const k = a.m || 'efectivo'; abMet[k] = (abMet[k]||0) + Number(a.v||0); });
+      const abMets = Object.entries(abMet).filter(kv => kv[1] > 0);
+      if(abMets.length > 1 || (abMets.length === 1 && abMets[0][0] !== 'efectivo')) {
+        abMets.forEach(kv => { h += fila('<span class="sub">'+nomMet(kv[0])+'</span>', $(kv[1])); });
+      }
       h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
     }
     if(totAplic>0) {
