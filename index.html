@@ -1718,13 +1718,12 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 // La llave vive solo en memoria: al recargar la página hay que entrar otra vez.
 let SESION = null;           // {token, expira(ms)}
 let _sesionAvisada = false;
-let _sinCabeceraSesion = false;
 (function instalarLlave(){
   const _fetch = window.fetch.bind(window);
   const BASE = 'hetnortmjclryromohpq.supabase.co';
   window.fetch = async function(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || String(input || '');
-    if(!SESION || !SESION.token || _sinCabeceraSesion || url.indexOf(BASE) < 0) return _fetch(input, init);
+    if(!SESION || !SESION.token || url.indexOf(BASE) < 0) return _fetch(input, init);
     const metodo = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     // Fotos: subir y ver no necesitan llave; solo borrar fotos la usa
     if(url.indexOf('/storage/v1/') >= 0 && metodo !== 'DELETE') return _fetch(input, init);
@@ -1736,10 +1735,11 @@ let _sinCabeceraSesion = false;
     try {
       r = await _fetch(input, conLlave);
     } catch(e) {
-      // Si el servidor rechazara la cabecera, seguir como antes para no frenar el taller
+      // Un corte de internet de un segundo NO debe quitar la llave: se reintenta una vez CON la llave.
+      // (Antes aquí se seguía sin llave para siempre, y luego la app sacaba a la persona.)
       if(e && e.name === 'TypeError') {
-        try { r = await _fetch(input, init); _sinCabeceraSesion = true; console.warn('[llave] el servidor no aceptó la cabecera x-sesion; se sigue sin ella'); return r; }
-        catch(e2) { throw e; }
+        await new Promise(ok => setTimeout(ok, 1500));
+        return _fetch(input, conLlave);
       }
       throw e;
     }
@@ -1753,12 +1753,26 @@ function _llaveVencida() { return !!(SESION && SESION.expira && Date.now() > SES
 async function revisarSesion() {
   if(!SESION || _sesionAvisada) return;
   if(_llaveVencida()) { sesionTerminada(); return; }
+  // Solo se saca a la persona si el servidor dice DOS veces seguidas que la llave no sirve
+  // (una respuesta suelta durante un corte de internet no basta).
+  const preguntar = async () => {
+    try {
+      const r = await fetch(SUPA_URL+'/rest/v1/rpc/sesion_activa', {method:'POST',
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'}, body:'{}'});
+      if(!r.ok) return null;
+      const j = await r.json();
+      return j ? j.ok : null;
+    } catch(e) { return null; }
+  };
+  if(_revisando) return;
+  _revisando = true;
   try {
-    const r = await fetch(SUPA_URL+'/rest/v1/rpc/sesion_activa', {method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'}, body:'{}'});
-    if(r.ok) { const j = await r.json(); if(j && j.ok === false) sesionTerminada(); }
-  } catch(e) {}
+    if(await preguntar() !== false) return;
+    await new Promise(ok => setTimeout(ok, 3000));
+    if(SESION && await preguntar() === false) sesionTerminada();
+  } finally { _revisando = false; }
 }
+let _revisando = false;
 function sesionTerminada() {
   if(_sesionAvisada) return;
   _sesionAvisada = true;
@@ -1877,7 +1891,9 @@ async function intentarLogin() {
   }
   const u = resp.usuario;
   // Llave de esta persona para todo su turno
-  SESION = resp.token ? {token: resp.token, expira: Date.parse(resp.expira) || (Date.now() + 14*3600*1000)} : null;
+  // El vencimiento se cuenta con el reloj de ESTE equipo (14 h desde ahora), así un reloj
+  // de computador mal puesto no saca a la persona antes de tiempo.
+  SESION = resp.token ? {token: resp.token, expira: Date.now() + 14*3600*1000 - 60000} : null;
   _sesionAvisada = false;
   if(errEl) errEl.style.color = '';
 
