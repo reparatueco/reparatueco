@@ -5447,10 +5447,12 @@ function hojaReciboPago(op) {
   if(op.sub) h += '<div class="cd-hoja-sub" style="text-align:center">'+op.sub+'</div>';
   h += '<div class="rp-pregunta">¿Qué hacemos con el recibo?</div>';
   h += '<div class="cd-hoja-bts" style="margin-top:8px">';
-  h += '<button class="cd-hb" id="rp-imp">'+CD_ICO.imp+'Imprimir recibo</button>';
-  h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">WhatsApp del cliente</label>';
-  h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(op.tel||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
-  h += '<button class="cd-hb cd-hb-wa" id="rp-wa" style="margin-top:8px">'+_ICO_WA+'Enviar recibo por WhatsApp</button></div>';
+  h += '<button class="cd-hb" id="rp-imp">'+CD_ICO.imp+(op.impTxt||'Imprimir recibo')+'</button>';
+  let telIni = op.tel;
+  if(op.telKey && !telIni) { try { telIni = localStorage.getItem(op.telKey) || ''; } catch(e) {} }
+  h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
+  h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
+  h += '<button class="cd-hb cd-hb-wa" id="rp-wa" style="margin-top:8px">'+_ICO_WA+(op.waBtn||'Enviar recibo por WhatsApp')+'</button></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
   ov.innerHTML = h;
@@ -5459,7 +5461,8 @@ function hojaReciboPago(op) {
   bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
   bWa.onclick = async () => {
     const tel = _cotTel(ov.querySelector('#rp-tel').value);
-    if(tel.length < 12) { showToast('⚠ Escribe el número de WhatsApp del cliente (10 dígitos)'); ov.querySelector('#rp-tel').focus(); return; }
+    if(tel.length < 12) { showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); ov.querySelector('#rp-tel').focus(); return; }
+    if(op.telKey) { try { localStorage.setItem(op.telKey, ov.querySelector('#rp-tel').value.replace(/\D/g,'')); } catch(e) {} }
     let w = null;
     if(msgListo == null) { w = window.open('', '_blank'); bWa.disabled = true; await pMsg; bWa.disabled = false; }
     const url = 'https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msgListo||'');
@@ -10023,8 +10026,8 @@ async function cierreCajaTurno() {
     showToast('Error al guardar cierre');
   }
 
-  // Imprimir y actualizar vista
-  imprimirCierreTurno(resumenCorto, ventas, ordenes, movs);
+  // Preguntar: imprimir el recibo del cierre o enviarlo por WhatsApp
+  hojaReciboCierre(resumenCorto, true);
   actualizarHeaderHorarioCaja();
   // Recargar caja del dia — mostrará estado cerrado automáticamente
   const cajaCont = document.getElementById('caja-contenido');
@@ -10033,6 +10036,68 @@ async function cierreCajaTurno() {
     showToast('Error en cierre: '+(err.message||err));
     console.error('cierreCajaTurno error:', err);
   }
+}
+
+// Al cerrar caja (o desde Historial de cierres): imprimir el recibo del cierre o enviarlo por WhatsApp.
+function hojaReciboCierre(r, recienCerrado) {
+  hojaReciboPago({
+    ok: recienCerrado,
+    titulo: recienCerrado ? 'Caja cerrada' : 'Recibo del cierre',
+    sub: _escH(r.fecha_dia||'')+'<br>Efectivo en el cajón <b>'+_pesos(r.efectivo_en_caja)+'</b>',
+    impTxt: 'Imprimir recibo del cierre',
+    waLbl: 'Enviar a este WhatsApp',
+    waBtn: 'Enviar cierre por WhatsApp',
+    telKey: 'rp_tel_cierre',
+    imprimir: () => imprimirCierreTurno(r, [], [], []),
+    mensaje: msgCierre(r)
+  });
+}
+function msgCierre(r) {
+  const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
+  const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
+  const totM = Number(r.tot_ventas_mostrador||0), totS = Number(r.tot_ventas_servicios||0);
+  const totV = Number(r.tot_ventas || (totM+totS)), totI = Number(r.tot_ingresos||0), totG = Number(r.tot_gastos||0);
+  const totAb = Number(r.tot_abonos||0), totAp = Number(r.tot_abonos_aplicados||0);
+  let m = '🧾 *CIERRE DE CAJA* · '+EMPRESA.nombre+'\n';
+  if(r.fecha_dia) m += '📅 '+r.fecha_dia+'\n';
+  m += '🕐 '+(r.desde||'—')+' → '+(r.hasta||'—')+'\n';
+  if(r.cerrado_por) m += '👤 Cerró: '+r.cerrado_por+'\n';
+  m += '\n*LO VENDIDO*\n';
+  m += '• Ventas mostrador'+cant(r.num_mostrador)+': '+$(totM)+'\n';
+  m += '• Servicios entregados'+cant(r.num_servicios)+': '+$(totS)+'\n';
+  if(totI > 0) m += '• Otros ingresos: '+$(totI)+'\n';
+  m += '💰 *Total vendido: '+$(totV+totI)+'*\n';
+  const mets = Object.entries(r.por_metodo||{}).filter(kv => Number(kv[1]) > 0);
+  if(mets.length) { m += '\n*Cómo pagaron*\n'; mets.forEach(kv => { m += '• '+nomMet(kv[0])+': '+$(kv[1])+'\n'; }); }
+  const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
+  m += '\n*GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : gastosD.length)+': '+(totG > 0 ? '-' : '')+$(totG)+'*\n';
+  gastosD.forEach(g => { m += '• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+': -'+$(g.v)+'\n'; });
+  m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(r.efectivo_en_caja)+'*\n';
+  if(totAb > 0 || totAp > 0) {
+    m += '\n━━━━━━━━━━━━\n*ABONOS*\n_La plata de abonos se guarda aparte: no está en el cajón._\n';
+    if(totAb > 0) {
+      m += '\n1️⃣ *Dejaron abono hoy'+cant(r.num_abonos)+': '+$(totAb)+'*\n_Pagaron una parte antes de recoger. No suma a lo vendido hoy._\n';
+      (r.abonos_det||[]).forEach(a => { m += '• '+a.c+' · '+nomMet(a.m)+': '+$(a.v)+'\n'; if(a.p) m += '   _Por: '+a.p+'_\n'; });
+    }
+    if(totAp > 0) {
+      const pagD = r.pagados_det || [];
+      m += '\n2️⃣ *Entregados hoy que ya habían abonado'+(pagD.length ? cant(pagD.length) : '')+'*\n_Lo que abonaron antes sale de la plata guardada de abonos. En lo vendido hoy solo está lo que pagaron hoy._\n';
+      pagD.forEach(x => {
+        m += '\n*'+x.o+(x.c ? ' · '+x.c : '')+'*'+(x.p ? '\n'+x.p : '')+'\n';
+        m += 'Valor total: '+$(x.t)+'\nYa había abonado:\n';
+        (x.ab||[]).forEach(a => { m += '   • '+a.t+': '+$(a.v)+'\n'; });
+        if(Number(x.h) > 0) m += 'Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+': '+$(x.h)+'\n';
+        m += '✅ Pagado completo\n';
+      });
+      m += '\n↩️ *Salió de los abonos guardados: '+$(totAp)+'*\n';
+    }
+  }
+  if(Number(r.tot_accesorios||0) > 0) {
+    m += '\n━━━━━━━━━━━━\n*ACCESORIOS (aparte)'+cant(r.num_accesorios)+': '+$(r.tot_accesorios)+'*\n';
+    (r.acc_det||[]).forEach(d => { m += '• '+d.c+' x '+d.n+': '+$(d.v)+'\n'; });
+    m += '_Ingreso aparte, no está en el cajón del taller._\n';
+  }
+  return m;
 }
 
 function imprimirCierreTurno(r, ventas, ordenes, movs) {
@@ -10082,39 +10147,40 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(efectivoEnCaja)+'</div></div>';
   const abonosD = r.abonos_det || [];
   if(totAbonos>0 || totAplic>0) {
-    h += '<div class="dash"></div>';
+    // Abonos en dos partes, con palabras simples (Leidy no entendía "abonos recibidos" vs "abonos usados").
+    h += '<div class="dash"></div><div class="c b" style="font-size:13px;">ABONOS</div>';
+    h += '<div class="nota c">La plata de abonos se guarda aparte: no está en el cajón.</div>';
     if(totAbonos>0) {
-      h += fila('ABONOS RECIBIDOS'+cant(numAbonos), '', 'b');
+      h += '<div class="dash"></div>';
+      h += fila('1. DEJARON ABONO HOY'+cant(numAbonos), '', 'b');
+      h += '<div class="nota">Pagaron una parte antes de recoger. No suma a lo vendido hoy.</div>';
       abonosD.forEach(a => {
         h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
         if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
       });
-      // Total de abonos con su suma por medio de pago (no entra al cajón ni a lo vendido).
-      h += '<div class="box"><div>TOTAL ABONOS'+cant(numAbonos)+'</div><div class="big">'+$(totAbonos)+'</div></div>';
+      h += '<div class="box"><div>ABONOS QUE ENTRARON HOY'+cant(numAbonos)+'</div><div class="big">'+$(totAbonos)+'</div></div>';
       const abMet = {};
       abonosD.forEach(a => { const k = a.m || 'efectivo'; abMet[k] = (abMet[k]||0) + Number(a.v||0); });
       const abMets = Object.entries(abMet).filter(kv => kv[1] > 0);
       if(abMets.length > 1 || (abMets.length === 1 && abMets[0][0] !== 'efectivo')) {
         abMets.forEach(kv => { h += fila('<span class="sub">'+nomMet(kv[0])+'</span>', $(kv[1])); });
       }
-      h += '<div class="nota">Guardados aparte, no están en el cajón.</div>';
     }
     if(totAplic>0) {
       const pagD = r.pagados_det || [];
-      if(!pagD.length) h += fila('Abonos usados hoy', $(totAplic));
-      else {
-        if(totAbonos>0) h += '<div class="dash"></div>';
-        h += fila('TERMINARON DE PAGAR'+cant(pagD.length), '', 'b');
-        h += '<div class="nota">Abonos usados hoy: '+$(totAplic)+' (no suman a lo vendido hoy)</div>';
-        pagD.forEach(x => {
-          h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
-          if(x.p) h += '<div class="nota">'+x.p+'</div>';
-          (x.ab||[]).forEach(a => { h += fila('<span class="sub">'+a.t+'</span>', $(a.v)); });
-          if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
-          h += fila('<span class="sub b">Total</span>', '<b>'+$(x.t)+'</b>');
-          h += '<div class="sub b">PAGADO COMPLETO ✓</div>';
-        });
-      }
+      h += '<div class="dash"></div>';
+      h += fila('2. ENTREGADOS HOY QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : ''), '', 'b');
+      h += '<div class="nota">Lo que abonaron antes sale de la plata guardada de abonos. En lo vendido hoy solo está lo que pagaron hoy.</div>';
+      pagD.forEach(x => {
+        h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
+        if(x.p) h += '<div class="nota">'+x.p+'</div>';
+        h += fila('<span class="sub">Valor total</span>', $(x.t));
+        h += '<div class="sub">Ya había abonado:</div>';
+        (x.ab||[]).forEach(a => { h += fila('<span class="sub">&nbsp;&nbsp;'+a.t+'</span>', $(a.v)); });
+        if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
+        h += '<div class="sub b">✓ PAGADO COMPLETO</div>';
+      });
+      h += '<div class="box"><div>SALIÓ DE LOS ABONOS GUARDADOS</div><div class="big">'+$(totAplic)+'</div></div>';
     }
   }
   if(Number(r.tot_accesorios||0) > 0) {
@@ -10214,7 +10280,7 @@ function pintarCierresMes() {
       const mets = Object.entries(r.por_metodo||{}).filter(kv => Number(kv[1]) > 0);
       if(mets.length && !c._dup) h += '<div class="hc-mets"><span class="hc-mets-l">Por método:</span>'+mets.map(kv=>'<span class="hc-chip">'+(metN[kv[0]]||kv[0])+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
       h += '<div class="hc-acc"><button id="btn-'+tid+'" class="hc-btn prim" data-desde="'+c._desde+'" data-hasta="'+c.fecha+'" onclick="verMovimientosCierre(\''+tid+'\',this)">Ver todos los movimientos</button>';
-      h += '<button class="hc-btn" data-cid="'+c.id+'" onclick="reimprimir(this.dataset.cid)">Reimprimir</button></div>';
+      h += '<button class="hc-btn" data-cid="'+c.id+'" onclick="reimprimir(this.dataset.cid)">Recibo (imprimir o WhatsApp)</button></div>';
       h += '<div id="'+tid+'" style="display:none"><div class="cm-movs" id="movs-'+tid+'"></div></div>';
       h += '</div>';
     });
@@ -10232,7 +10298,7 @@ async function reimprimir(id) {
   let resumen = {};
   try { const raw = rows[0].concepto||''; resumen = JSON.parse(raw.startsWith('CIERRE:') ? raw.slice(7) : raw); } catch(e) {}
   if(!resumen.cerrado_por) resumen.cerrado_por = rows[0].created_by || '';
-  imprimirCierreTurno(resumen, [], [], []);
+  hojaReciboCierre(resumen, false);
 }
 
 // ===== ABONOS =====
