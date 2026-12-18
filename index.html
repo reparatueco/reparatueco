@@ -1050,6 +1050,11 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-hb-gris{background:none!important;border-color:rgba(255,255,255,.12);color:#94a3b8!important;font-weight:600}
 .cd-hb-ok{background:linear-gradient(135deg,#22c55e,#0ea5e9)!important;border:none;color:#fff!important}
 .cd-hb:disabled{opacity:.6}
+.cd-hb-wa{background:rgba(37,211,102,.12)!important;border-color:rgba(37,211,102,.45);color:#4ade80!important}.cd-hb-wa svg{stroke:#4ade80}
+.rp-ok{width:54px;height:54px;border-radius:50%;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:rgba(34,197,94,.15)!important;color:#4ade80!important;border:2px solid rgba(74,222,128,.5)}
+.rp-pregunta{font-size:13px;font-weight:700;color:#cbd5e1!important;text-align:center;margin-top:4px}
+.rp-wa-caja{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.rp-mini{background:none;border:1px solid rgba(56,189,248,.35);border-radius:8px;color:#7dd3fc;font-size:11px;font-weight:600;padding:3px 7px;cursor:pointer;font-family:var(--sans)}
 .cd-chips{display:flex;flex-wrap:wrap;gap:6px}
 .cd-chip{font-family:var(--sans);font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;cursor:pointer;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.12);color:#cbd5e1!important}
 .cd-chip.on{border-color:#67e8f9;background:rgba(103,232,249,.14)!important;color:#67e8f9!important}
@@ -3837,6 +3842,7 @@ async function abrirModalTecnico(id) {
   // Abonos registrados a esta orden
   const { data: abonosOrdenData } = await db.from('caja').select('*').eq('tipo','abono_orden').ilike('concepto', '%"orden_id":"'+id+'"%').order('fecha',{ascending:true});
   const abonosOrden = abonosOrdenData || [];
+  window._ordenAbonos = abonosOrden;
   const totalAbonadoOrden = abonosOrden.reduce((s,a)=>s+Number(a.valor||0),0);
 
   // Repuestos HTML (solo los que no son servicios extra)
@@ -4079,6 +4085,7 @@ async function abrirModalTecnico(id) {
     else html += '<div class="om-info om-info-verde">Lista. La administradora avisará al cliente</div>';
   } else if(o.estado === 'entregada') {
     html += '<div class="om-info">Esta orden ya fue entregada al cliente</div>';
+    if(puedeCobrar) html += '<button class="om-btn2 om-btn-ancho" onclick="reimprimirReciboOrden(\''+id+'\')">🧾 Recibo de pago (imprimir o WhatsApp)</button>';
     if(esAdmin) html += '<div id="om-calif-'+id+'" class="om-calif"></div>';
   }
   if(puedeCobrar && telDig) {
@@ -4173,6 +4180,7 @@ async function abrirModalTecnico(id) {
         html += '<div data-abid="'+_escH(a.id)+'" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">';
         html += '<div>'+(detalleAb?'<div style="color:var(--text);margin-bottom:1px;">'+detalleAb+'</div>':'')+'<span style="color:var(--text2);">'+fechaTxt+'</span>'+(a.metodo_pago?' · <span style="color:var(--text3);text-transform:capitalize;">'+a.metodo_pago+'</span>':'')+(mixAb?' <span style="color:var(--amber);font-size:11px;">(mixto)</span>':'')+'</div>';
         html += '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-weight:600;color:var(--green);">$'+Number(a.valor||0).toLocaleString('es-CO')+'</span>';
+        if(puedeAsignarTec) html += '<button class="rp-mini" data-abid="'+_escH(a.id)+'" onclick="hojaReciboAbonoOrden(this.dataset.abid,false)" title="Imprimir o enviar el recibo de este abono">🧾 Recibo</button>';
         if(puedeAbonar && esAdmin) html += '<button onclick="borrarAbonoOrden(\''+a.id+'\',\''+id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;" title="Borrar abono">×</button>';
         html += '</div></div>';
       });
@@ -5029,16 +5037,19 @@ async function _guardarAbonoOrdenInterno(id) {
   const fechaISO = fechaInput ? new Date(fechaInput+':00-05:00').toISOString() : new Date().toISOString();
   // Pago mixto: una fila por medio con la misma marca "mixto" (se guardan juntas o ninguna).
   const mx = partes.length > 1 ? 'MX-'+Date.now().toString(36) : null;
-  const { error } = await db.from('caja').insert(partes.map(([met, v]) => ({
+  const { data: filasNuevas, error } = await db.from('caja').insert(partes.map(([met, v]) => ({
     tipo: 'abono_orden',
     valor: v,
     metodo_pago: met,
     fecha: fechaISO,
     concepto: JSON.stringify(mx ? {orden_id: id, detalle: detalle, mixto: mx} : {orden_id: id, detalle: detalle})
-  })));
+  }))).select('id');
   if(error) { showToast('❌ Error al registrar abono'); return; }
   showToast('✓ Abono registrado');
-  abrirModalTecnico(id);
+  await abrirModalTecnico(id);
+  // Recibo del abono: imprimirlo o enviarlo por WhatsApp (busca la fila recién guardada)
+  const idNuevo = filasNuevas && filasNuevas[0] && filasNuevas[0].id;
+  if(idNuevo) hojaReciboAbonoOrden(idNuevo, true);
   // Si detrás está abierta Caja → Abonos y encargos, se actualiza para que salga el abono nuevo
   if(document.getElementById('abg-lista')) renderAbonos().catch(()=>{});
 }
@@ -5368,14 +5379,133 @@ async function abrirModalHistorial(id) {
     ${o.repuestos&&o.repuestos.length?`<div style="margin-bottom:12px;"><div class="card-title">Repuestos</div>${o.repuestos.map(r=>`<div style="font-size:13px;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>${r.nombre}</span><span style="color:var(--green);font-family:var(--mono);">${r.precio?'$'+Number(r.precio).toLocaleString('es-CO'):''}</span></div>`).join('')}</div>`:''}
     ${fotos.length?`<div style="margin-bottom:14px;"><div class="card-title">Fotos</div><div class="photo-grid">${fotos.map(u=>`<img class="photo-thumb" src="${u}" onclick="window.open('${u}','_blank')">`).join('')}</div></div>`:''}
     ${o.estado==='listo'?`<button class="btn btn-wa" style="width:100%;margin-bottom:8px;" onclick="enviarWA('lista',${JSON.stringify(o).replace(/"/g,'&quot;')})">WhatsApp — listo para recoger</button>`:''}
-    ${o.estado==='entregada'?`<button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="reimprimirReciboOrden('${o.id}')">🖨️ Reimprimir recibo</button>`:''}
+    ${o.estado==='entregada'?`<button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="reimprimirReciboOrden('${o.id}')">🧾 Recibo de pago (imprimir o WhatsApp)</button>`:''}
     <button class="btn btn-ghost" style="width:100%;" onclick="closeModal()">Cerrar</button>`;
 }
 async function reimprimirReciboOrden(ordenId) {
   const { data: ventasOrden } = await db.from('ventas').select('*').eq('orden_id', ordenId).eq('tipo','servicio_entregado').order('fecha',{ascending:false}).limit(1);
   const venta = ventasOrden && ventasOrden[0];
   if(!venta) { showToast('❌ No se encontró el recibo de esta orden'); return; }
-  imprimirReciboCaja(venta);
+  hojaReciboVenta(venta, false);
+}
+
+// ===== Recibo de pago: imprimir o enviar por WhatsApp =====
+// Sale al guardar el pago final de una orden, al guardar un abono, y desde la orden ya entregada.
+// Solo muestra/envía el recibo: no cambia ningún valor guardado.
+function _fechaHoraCO(f) {
+  const d = new Date(f || Date.now());
+  return d.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric',timeZone:'America/Bogota'})+' · '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
+}
+function _medioTxt(partes) {
+  if(!partes || !partes.length) return '';
+  return partes.map(x => nombreMetodo(x[0]) + (partes.length > 1 ? ' '+_pesos(x[1]) : '')).join(' + ');
+}
+function _pieMsgRecibo() {
+  return '\n¡Gracias por confiar en nosotros! 🚲⚡\n*'+EMPRESA.nombre+'*\n📍 '+EMPRESA.direccion+' · 📞 '+EMPRESA.tel+'\nNIT '+EMPRESA.nit;
+}
+function msgReciboVenta(v, lineasAb) {
+  const nombre = String(v.cliente_nombre||'').trim().split(/\s+/)[0] || '';
+  let m = 'Hola'+(nombre?' *'+nombre+'*':'')+' 👋\nEste es tu *recibo de pago* de '+EMPRESA.nombre+' 🧾\n\n';
+  if(v.orden_id) m += '📋 Orden: *'+v.orden_id+'*\n';
+  m += '📅 '+_fechaHoraCO(v.fecha)+'\n\n*Detalle:*\n';
+  (v.items||[]).forEach(i => { const c = Number(i.cantidad||1); m += '• '+(c>1?c+' × ':'')+(i.nombre||'')+': '+_pesos(c*Number(i.precio_unitario||0))+'\n'; });
+  m += '\n💰 *Total: '+_pesos(v.total)+'*\n';
+  const partes = partesPagoVenta(v);
+  if(abonoAplicadoVenta(v) > 0) {
+    m += '\n*Abonos anteriores:*\n';
+    (lineasAb||[]).forEach(a => { m += '• '+a.t+': '+_pesos(a.v)+'\n'; });
+    m += '💵 Pagado hoy: *'+_pesos(pagadoVenta(v))+'*'+(partes.length?' ('+_medioTxt(partes)+')':'')+'\n';
+  } else if(partes.length) {
+    m += '💵 Forma de pago: '+_medioTxt(partes)+'\n';
+  }
+  m += '✅ *PAGADO COMPLETO*\n';
+  return m + _pieMsgRecibo();
+}
+function msgReciboAbono(d) {
+  const nombre = String(d.nombre||'').trim().split(/\s+/)[0] || '';
+  let m = 'Hola'+(nombre?' *'+nombre+'*':'')+' 👋\nRecibimos tu *abono* 🧾\n\n';
+  if(d.orden) m += '📋 Orden: *'+d.orden+'*'+(d.servicio?' · '+d.servicio:'')+'\n';
+  m += '📅 '+_fechaHoraCO(d.fecha)+'\n\n';
+  m += '💵 Abono: *'+_pesos(d.abono)+'*'+(d.partes&&d.partes.length?' ('+_medioTxt(d.partes)+')':'')+'\n';
+  if(d.total > 0) m += 'Valor del servicio: '+_pesos(d.total)+'\n';
+  m += 'Total abonado: '+_pesos(d.totalAbonado)+'\n';
+  if(d.total > 0) m += (d.pendiente > 0 ? '⏳ *Saldo pendiente: '+_pesos(d.pendiente)+'*' : '✅ *PAGADO COMPLETO*')+'\n';
+  return m + _pieMsgRecibo();
+}
+const _ICO_WA = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+// op: {ok, titulo, sub, tel, imprimir(), mensaje (texto o promesa)}
+function hojaReciboPago(op) {
+  document.querySelectorAll('.rp-fondo').forEach(x => x.remove());
+  let msgListo = null;
+  const pMsg = Promise.resolve(op.mensaje).then(t => (msgListo = t || '')).catch(() => (msgListo = ''));
+  const ov = document.createElement('div');
+  ov.className = 'cd-hoja-fondo rp-fondo';
+  ov.onclick = e => { if(e.target === ov) ov.remove(); };
+  let h = '<div class="cd-hoja"><div class="cd-hoja-asa"></div>';
+  if(op.ok) h += '<div class="rp-ok">✓</div>';
+  h += '<div class="cd-hoja-tit" style="text-align:center">'+_escH(op.titulo)+'</div>';
+  if(op.sub) h += '<div class="cd-hoja-sub" style="text-align:center">'+op.sub+'</div>';
+  h += '<div class="rp-pregunta">¿Qué hacemos con el recibo?</div>';
+  h += '<div class="cd-hoja-bts" style="margin-top:8px">';
+  h += '<button class="cd-hb" id="rp-imp">'+CD_ICO.imp+'Imprimir recibo</button>';
+  h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">WhatsApp del cliente</label>';
+  h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(op.tel||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
+  h += '<button class="cd-hb cd-hb-wa" id="rp-wa" style="margin-top:8px">'+_ICO_WA+'Enviar recibo por WhatsApp</button></div>';
+  h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
+  h += '</div></div>';
+  ov.innerHTML = h;
+  document.body.appendChild(ov);
+  const bImp = ov.querySelector('#rp-imp'), bWa = ov.querySelector('#rp-wa');
+  bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
+  bWa.onclick = async () => {
+    const tel = _cotTel(ov.querySelector('#rp-tel').value);
+    if(tel.length < 12) { showToast('⚠ Escribe el número de WhatsApp del cliente (10 dígitos)'); ov.querySelector('#rp-tel').focus(); return; }
+    let w = null;
+    if(msgListo == null) { w = window.open('', '_blank'); bWa.disabled = true; await pMsg; bWa.disabled = false; }
+    const url = 'https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msgListo||'');
+    if(w) w.location.href = url; else window.open(url, '_blank');
+    bWa.lastChild.textContent = 'Enviar otra vez por WhatsApp';
+  };
+  ov.querySelector('#rp-cerrar').onclick = () => ov.remove();
+}
+// Recibo del pago final de una orden (venta tipo servicio_entregado)
+function hojaReciboVenta(venta, recienGuardado) {
+  const mensaje = (abonoAplicadoVenta(venta) > 0
+    ? abonosPreviosDeVentas([venta]).then(mp => lineasAbonosVenta(venta, mp[venta.id || venta.orden_id])).catch(() => lineasAbonosVenta(venta, []))
+    : Promise.resolve([])).then(l => msgReciboVenta(venta, l));
+  const hoy = pagadoVenta(venta);
+  hojaReciboPago({
+    ok: recienGuardado,
+    titulo: recienGuardado ? 'Pago guardado' : 'Recibo de pago',
+    sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
+    tel: venta.cliente_tel,
+    imprimir: () => imprimirReciboCaja(venta),
+    mensaje
+  });
+}
+// Recibo de un abono de la orden abierta. abId = id de una fila del abono (si fue mixto, junta todas sus filas).
+function hojaReciboAbonoOrden(abId, recienGuardado) {
+  const o = window._ordenAbierta || {}, todos = window._ordenAbonos || [];
+  const idx = todos.findIndex(a => String(a.id) === String(abId));
+  if(idx < 0) { showToast('No se encontró ese abono'); return; }
+  const mx = _jsonSeguro(todos[idx].concepto).mixto;
+  const grupo = mx ? todos.filter(a => _jsonSeguro(a.concepto).mixto === mx) : [todos[idx]];
+  const ultimo = Math.max(...grupo.map(a => todos.indexOf(a)));
+  const abono = grupo.reduce((s,a) => s+Number(a.valor||0), 0);
+  const totalAbonado = todos.slice(0, ultimo+1).reduce((s,a) => s+Number(a.valor||0), 0);
+  const total = Number(o.presupuesto||0) + (o.repuestos||[]).filter(r => !r._tipo).reduce((s,r) => s+Number(r.precio||0), 0);
+  const pendiente = Math.max(0, total - totalAbonado);
+  const partes = grupo.map(a => [a.metodo_pago||'efectivo', Number(a.valor||0)]);
+  const det = _jsonSeguro(todos[idx].concepto).detalle || '';
+  const d = {nombre:o.nombre, tel:o.tel, orden:o.id, servicio:o.servicio, fecha:todos[idx].fecha, abono, totalAbonado, total, pendiente, partes};
+  hojaReciboPago({
+    ok: recienGuardado,
+    titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
+    sub: _escA(o.nombre||'Cliente')+' · '+_escH(o.id||'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
+    tel: o.tel,
+    imprimir: () => imprimirReciboAbono({nombre:(o.nombre||'')+' · '+(o.id||''), tel:o.tel, producto:(o.servicio||'Servicio')+(det?' — '+det:''), total}, abono, totalAbonado, total>0?pendiente:0, partes),
+    mensaje: msgReciboAbono(d)
+  });
 }
 
 // ===== CONFIG SCREEN =====
@@ -6532,7 +6662,7 @@ function mostrarModalEntrega(o, venta, items, total, totalAbonado) {
     </div>
 
     <button onclick="finalizarEntrega('${o.id}','${venta?.id||''}',window._entregaTotal||${total},this.closest('div[style*=fixed]'))" style="width:100%;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:12px;padding:14px;font-family:var(--sans);font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 14px rgba(22,163,74,0.3);">
-      🖨️ Guardar pago e imprimir recibo
+      ✅ Guardar pago
     </button>
     <button onclick="if(confirm('¿Seguro? El pago NO se registrará y la orden seguirá como \\'Lista para entrega\\'.'))this.closest('div[style*=fixed]').remove();" style="width:100%;background:none;border:1.5px solid rgba(99,102,241,0.15);border-radius:12px;padding:11px;font-family:var(--sans);font-size:13px;color:#6366f1;cursor:pointer;">
       Cancelar — no registrar pago
@@ -6662,7 +6792,7 @@ async function _finalizarEntregaInterno(ordenId, ventaId, total, overlay) {
 
   try {
     const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
-    const restaurarBtn = () => { if(btn){ btn.textContent='🖨️ Guardar pago e imprimir recibo'; btn.disabled=false; } };
+    const restaurarBtn = () => { if(btn){ btn.textContent='✅ Guardar pago'; btn.disabled=false; } };
 
     // 0. No cobrar dos veces la misma orden
     const rPrev = await fetch(SUPA_URL+'/rest/v1/ventas?orden_id=eq.'+encodeURIComponent(ordenId)+'&tipo=eq.servicio_entregado&select=id,total,fecha&limit=1', {headers:H});
@@ -6711,13 +6841,13 @@ async function _finalizarEntregaInterno(ordenId, ventaId, total, overlay) {
     if(!rOrd || !rOrd.ok) showToast('⚠ El pago quedó guardado, pero la orden no cambió a entregada. Márcala a mano.');
 
     overlay.remove();
-    imprimirReciboCaja(venta || {items:itemsFinal, total:Math.max(valorTotalOrden, totalFinal), metodo_pago:metodoPagoEntrega, tipo:'servicio_entregado', fecha:new Date().toISOString(), ...pagos});
     actualizarBadge();
     renderPanel();
-    showToast('✅ Entrega completada y recibo generado');
+    // Preguntar qué hacer con el recibo: imprimirlo o enviarlo por WhatsApp
+    hojaReciboVenta(venta || {items:itemsFinal, total:Math.max(valorTotalOrden, totalFinal), metodo_pago:metodoPagoEntrega, tipo:'servicio_entregado', fecha:new Date().toISOString(), orden_id:ordenId, cliente_nombre:oData.nombre||'', cliente_tel:oData.tel||'', ...pagos}, true);
   } catch(e) {
     showToast('❌ Error: '+e.message);
-    if(btn){ btn.textContent='🖨️ Guardar pago e imprimir recibo'; btn.disabled=false; }
+    if(btn){ btn.textContent='✅ Guardar pago'; btn.disabled=false; }
   }
 }
 
@@ -10864,6 +10994,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
   const fecha = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
   const hora = new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   const w = window.open('','_blank','width=380,height=520');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
   w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
   '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:16px;}'+
   '.center{text-align:center;}.bold{font-weight:bold;}.line{border-top:1px dashed #000;margin:8px 0;}'+
