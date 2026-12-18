@@ -1715,9 +1715,30 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 // Al entrar con nombre y PIN, el servidor entrega una llave que dura el turno (14 h).
 // Toda petición a la base de datos lleva esa llave en la cabecera "x-sesion";
 // la base de datos revisa la llave antes de dejar ver o cambiar algo.
-// La llave vive solo en memoria: al recargar la página hay que entrar otra vez.
+// La llave se guarda en este equipo (localStorage) hasta que termina el turno (14 h) o la
+// persona toca "Salir": así, si se cierra la pestaña, el navegador la recarga o se abre
+// la app otra vez, no hay que volver a poner el PIN.
 let SESION = null;           // {token, expira(ms)}
 let _sesionAvisada = false;
+const LLAVE_GUARDADA = 'rte_sesion';
+function guardarSesionLocal() {
+  try {
+    if(SESION && SESION.token && usuarioActual) localStorage.setItem(LLAVE_GUARDADA, JSON.stringify({sesion: SESION, usuario: usuarioActual}));
+  } catch(e) {}
+}
+function borrarSesionLocal() { try { localStorage.removeItem(LLAVE_GUARDADA); } catch(e) {} }
+function leerSesionLocal() {
+  try {
+    const g = JSON.parse(localStorage.getItem(LLAVE_GUARDADA) || 'null');
+    if(!g || !g.sesion || !g.sesion.token || !g.usuario || !g.usuario.rol) return null;
+    if(!g.sesion.expira || Date.now() > g.sesion.expira) { borrarSesionLocal(); return null; }
+    return g;
+  } catch(e) { return null; }
+}
+// Si en otra pestaña de este equipo tocan "Salir", aquí también se cierra
+window.addEventListener('storage', ev => {
+  if(ev.key === LLAVE_GUARDADA && !ev.newValue && SESION) { SESION = null; cerrarSesion(true); }
+});
 (function instalarLlave(){
   const _fetch = window.fetch.bind(window);
   const BASE = 'hetnortmjclryromohpq.supabase.co';
@@ -1856,7 +1877,7 @@ function cerrarSesion(porVencimiento) {
   } else { SESION = null; }
   usuarioActual = null;
   document.body.classList.remove('recepcion-mode');
-  sessionStorage.removeItem('rte_user');
+  borrarSesionLocal();
   mostrarLogin();
 }
 async function intentarLogin() {
@@ -1901,7 +1922,7 @@ async function intentarLogin() {
   if(btnEl) btnEl.textContent = 'Ingresando...';
   userEl.value = ''; pinEl.value = '';
   usuarioActual = Object.assign({}, u, {id: u.nombre});
-  try { sessionStorage.setItem('rte_user', JSON.stringify(usuarioActual)); } catch(e) {}
+  guardarSesionLocal();
   const lov=document.getElementById('login-overlay'); if(lov){lov.style.display='none';lov.classList.add('login-oculto');}
   // Con la llave ya se pueden leer los usuarios (técnicos para asignar) y los contadores
   cargarUsuariosDB().catch(() => {});
@@ -11617,11 +11638,25 @@ async function toggleActivoUsuario(id, activo) {
 // ===== INIT =====
 aplicarConfig();
   if(typeof actualizarBadgePanel === "function") setTimeout(actualizarBadgePanel, 1500);
-// Siempre pedir login al abrir
+// Al abrir: si en este equipo hay un turno abierto (no ha tocado "Salir" y no han pasado 14 h),
+// se entra directo; si no, se pide usuario y PIN.
 (async () => {
-  sessionStorage.removeItem('rte_user');
-  await cargarUsuariosDB();
-  mostrarLogin();
+  const guardada = leerSesionLocal();
+  if(guardada) {
+    // La pantalla de entrada está más abajo en la página: esperar a que exista
+    if(document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, {once:true}));
+    SESION = guardada.sesion;
+    usuarioActual = guardada.usuario;
+    _sesionAvisada = false;
+    const lov=document.getElementById('login-overlay'); if(lov){lov.style.display='none';lov.classList.add('login-oculto');}
+    await cargarUsuariosDB().catch(() => {});
+    try { await aplicarRol(); } catch(e) { console.warn('aplicarRol', e); }
+    // Confirmar con el servidor que la llave sigue sirviendo (si no hay internet, se sigue dentro)
+    revisarSesion();
+  } else {
+    await cargarUsuariosDB();
+    mostrarLogin();
+  }
   try {
     const { error } = await db.from('ordenes').select('id', { count: 'exact', head: true });
     if(error) { showToast('Sin conexion a la base de datos'); }
