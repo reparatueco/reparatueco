@@ -1682,11 +1682,20 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
         <div id="config-usuarios-contenido"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
       </div>
       <div class="card" id="card-limpieza-fotos" style="display:none;">
-        <div class="card-title" style="margin-bottom:8px;">Limpieza de fotos</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5;">Elimina del almacenamiento las fotos de órdenes ya entregadas hace más de cierto tiempo, para reducir el espacio usado en Supabase. Esta acción no se puede deshacer.</div>
-        <div class="field"><label>Eliminar fotos de órdenes entregadas hace más de (días)</label><input type="number" id="limpieza-dias" min="7" value="90" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>
-        <button onclick="limpiarFotosAntiguas()" class="btn btn-primary" style="width:100%;background:var(--red,#dc2626);">🗑 Eliminar fotos antiguas</button>
+        <div class="card-title" style="margin-bottom:8px;">Espacio de fotos</div>
+        <div id="espacio-fotos" style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Calculando espacio usado...</div>
+
+        <div style="font-size:13px;font-weight:600;margin:6px 0;">1. Borrar fotos viejas</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Borra las fotos y videos de órdenes <b>entregadas o canceladas</b> hace más de los días que pongas, los videos de bicis ya entregadas (después de 7 días) y las fotos sueltas que no son de ninguna orden. <b>Las órdenes NO se borran</b>: quedan con todos sus datos, solo sin esas fotos. Las fotos borradas no se pueden recuperar.</div>
+        <div class="field"><label>Fotos de órdenes entregadas hace más de (días)</label><input type="number" id="limpieza-dias" min="30" value="60" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 12px;outline:none;"></div>
+        <button onclick="limpiarFotosAntiguas()" class="btn btn-primary" style="width:100%;background:var(--red,#dc2626);">🗑 Ver y borrar fotos viejas</button>
         <div id="limpieza-resultado" style="font-size:12px;margin-top:10px;text-align:center;color:var(--text2);"></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:6px;line-height:1.5;">Después de la primera vez, la app hace esta limpieza sola cada mes cuando entra el Administrador.</div>
+
+        <div style="font-size:13px;font-weight:600;margin:16px 0 6px;">2. Achicar fotos pesadas</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Vuelve a guardar las fotos grandes en tamaño liviano (se siguen viendo bien en el celular). No borra ninguna foto. Hazlo desde el computador y deja la pantalla abierta: puede tardar un buen rato. Si se interrumpe, vuelve a tocar el botón y sigue donde iba.</div>
+        <button id="btn-achicar-fotos" onclick="achicarFotosGuardadas()" class="btn btn-primary" style="width:100%;">🗜 Achicar fotos pesadas</button>
+        <div id="achicar-resultado" style="font-size:12px;margin-top:10px;text-align:center;color:var(--text2);"></div>
       </div>
     </div>
   </div>
@@ -1997,6 +2006,8 @@ async function aplicarRol() {
     filtroTecnico = 'todos';
     // La caja se abre automaticamente al registrar la primera venta del dia
     goScreen('home', document.getElementById('nav-home'));
+    // Limpieza de fotos automática una vez al mes (solo si ya se hizo la primera a mano)
+    setTimeout(() => { limpiezaFotosMensual().catch(e => console.warn('limpieza mensual', e)); }, 15000);
   }
   abrirOrdenDelEnlace();
 }
@@ -2778,9 +2789,10 @@ async function comprimirFoto(file, maxW=1024) {
   });
 }
 
-// Achica una foto antes de subirla: lado mayor máx. 1280 px, JPEG calidad 0.7 (~150 KB).
+// Achica una foto antes de subirla: lado mayor máx. 1080 px, JPEG calidad 0.65 (~100 KB).
+// (Más liviana para que el taller quepa en el plan gratis de Supabase.)
 // Si algo falla, o si la versión achicada no pesa menos, devuelve la foto original.
-async function achicarFotoParaSubir(file, maxLado=1280, calidad=0.7) {
+async function achicarFotoParaSubir(file, maxLado=1080, calidad=0.65) {
   try {
     if(!file || !file.type || !file.type.startsWith('image/')) return file;
     const img = await new Promise((res, rej) => {
@@ -5536,6 +5548,7 @@ async function cargarConfig() {
   const cardLimpieza = document.getElementById('card-limpieza-fotos');
   if(cardLimpieza) {
     cardLimpieza.style.display = (usuarioActual && usuarioActual.rol === 'admin') ? '' : 'none';
+    if(usuarioActual && usuarioActual.rol === 'admin') cargarEspacioFotos();
   }
 }
 
@@ -11195,43 +11208,136 @@ function extraerPathStorage(url) {
   return decodeURIComponent(url.substring(idx + marcador.length));
 }
 
-async function limpiarFotosAntiguas() {
-  const dias = Number(document.getElementById('limpieza-dias')?.value || 90);
-  const resultEl = document.getElementById('limpieza-resultado');
-  if(dias < 7) { showToast('Mínimo 7 días por seguridad'); return; }
-  const conf = confirm('¿Eliminar todas las fotos de órdenes entregadas hace más de '+dias+' días? Esta acción no se puede deshacer.');
-  if(!conf) return;
+// ===== Espacio de fotos (para caber en el plan gratis de Supabase: 1 GB) =====
+// Funciones de la base de datos: supabase/13_limpieza_fotos.sql
+// Nunca se borra una orden: solo archivos de fotos/videos y sus enlaces dentro de la orden.
+const FOTOS_LIMITE_GRATIS = 1024 * 1024 * 1024;
+function _tamano(b) {
+  b = Number(b) || 0;
+  if(b >= 1024*1024*1024) return (b/1024/1024/1024).toFixed(2).replace('.', ',') + ' GB';
+  return Math.round(b/1024/1024) + ' MB';
+}
+async function cargarEspacioFotos() {
+  const el = document.getElementById('espacio-fotos');
+  if(!el) return;
+  const { data, error } = await db.rpc('fotos_espacio');
+  if(error || !data) { el.textContent = 'No se pudo calcular el espacio (¿ya se pegó el código 13 en Supabase?).'; return; }
+  const pct = Math.round(data.bytes / FOTOS_LIMITE_GRATIS * 100);
+  const color = pct > 100 ? 'var(--red,#dc2626)' : (pct > 80 ? '#f59e0b' : 'var(--green,#16a34a)');
+  el.innerHTML = 'Fotos y videos guardados: <b style="color:'+color+'">'+_tamano(data.bytes)+'</b> de 1 GB del plan gratis ('+pct+'%).'
+    + '<br>' + data.archivos + ' archivos, ' + data.pesadas + ' fotos pesadas por achicar.'
+    + (data.ultima_limpieza ? '<br>Última limpieza: ' + new Date(data.ultima_limpieza).toLocaleDateString('es-CO') : '');
+}
 
-  if(resultEl) resultEl.textContent = 'Buscando órdenes...';
-  try {
-    const limiteMs = Date.now() - dias*24*60*60*1000;
-    const limiteISO = new Date(limiteMs).toISOString();
-
-    // Traer órdenes entregadas con fecha_entrega anterior al límite, que aún tengan fotos
-    const {data: ordenes, error} = await dbTodo(() => db.from('ordenes')
-      .select('id,fotos_ingreso,fotos_proceso,fecha_entrega,fecha,estado')
-      .eq('estado','entregada')
-      .lt('fecha_entrega', limiteISO));
+// Borra en Supabase los archivos de la lista y quita sus enlaces de las órdenes.
+async function _borrarArchivosFotos(lista, alAvanzar) {
+  const rutas = lista.map(f => f.ruta);
+  let borrados = 0, bytes = 0;
+  const porRuta = {}; lista.forEach(f => porRuta[f.ruta] = f.bytes || 0);
+  for(let i = 0; i < rutas.length; i += 100) {
+    const lote = rutas.slice(i, i + 100);
+    const { data, error } = await db.storage.from('fotos-bicicletas').remove(lote);
     if(error) throw error;
-
-    const candidatas = (ordenes||[]).filter(o => (o.fotos_ingreso&&o.fotos_ingreso.length) || (o.fotos_proceso&&o.fotos_proceso.length));
-    if(!candidatas.length) { if(resultEl) resultEl.textContent = 'No hay fotos antiguas para eliminar.'; return; }
-
-    let totalFotos = 0;
-    for(const o of candidatas) {
-      const urls = [...(o.fotos_ingreso||[]), ...(o.fotos_proceso||[])];
-      const paths = urls.map(extraerPathStorage).filter(Boolean);
-      if(paths.length) {
-        await db.storage.from('fotos-bicicletas').remove(paths);
-      }
-      totalFotos += urls.length;
-      await db.from('ordenes').update({fotos_ingreso:[], fotos_proceso:[]}).eq('id', o.id);
+    const ok = (data || []).map(d => d.name);
+    if(ok.length) {
+      const r = await db.rpc('fotos_quitar_de_ordenes', { p_rutas: ok });
+      if(r.error) throw r.error;
     }
-    if(resultEl) resultEl.textContent = '✅ Se eliminaron '+totalFotos+' fotos de '+candidatas.length+' órdenes.';
-    showToast('✅ Limpieza completada');
-  } catch(e) {
-    if(resultEl) resultEl.textContent = '❌ Error: '+e.message;
+    borrados += ok.length;
+    ok.forEach(n => bytes += porRuta[n] || 0);
+    if(alAvanzar) alAvanzar(Math.min(i + 100, rutas.length), rutas.length);
   }
+  await db.rpc('limpieza_anotar');
+  return { borrados, bytes };
+}
+
+async function limpiarFotosAntiguas() {
+  const dias = Number(document.getElementById('limpieza-dias')?.value || 60);
+  const resultEl = document.getElementById('limpieza-resultado');
+  if(dias < 30) { showToast('Mínimo 30 días por seguridad'); return; }
+  if(resultEl) resultEl.textContent = 'Buscando fotos viejas...';
+  try {
+    const { data: lista, error } = await db.rpc('fotos_limpieza_lista', { p_dias: dias });
+    if(error) throw error;
+    if(!lista || !lista.length) { if(resultEl) resultEl.textContent = 'No hay fotos viejas para borrar.'; return; }
+    const suma = m => lista.filter(f => f.motivo === m).reduce((a, f) => a + (Number(f.bytes) || 0), 0);
+    const cuenta = m => lista.filter(f => f.motivo === m).length;
+    const total = lista.reduce((a, f) => a + (Number(f.bytes) || 0), 0);
+    const ordenes = new Set(lista.filter(f => f.orden_id).map(f => f.orden_id)).size;
+    const msg = 'Se van a borrar ' + lista.length + ' archivos (' + _tamano(total) + '):\n\n'
+      + '• Fotos/videos de órdenes entregadas hace más de ' + dias + ' días: ' + cuenta('vieja') + ' (' + _tamano(suma('vieja')) + ')\n'
+      + '• Videos de bicis ya entregadas: ' + cuenta('video') + ' (' + _tamano(suma('video')) + ')\n'
+      + '• Fotos sueltas que no son de ninguna orden: ' + cuenta('suelta') + ' (' + _tamano(suma('suelta')) + ')\n\n'
+      + 'Las ' + ordenes + ' órdenes NO se borran, solo quedan sin esas fotos.\n'
+      + 'Las fotos borradas NO se pueden recuperar. ¿Borrar?';
+    if(!confirm(msg)) { if(resultEl) resultEl.textContent = 'No se borró nada.'; return; }
+    const r = await _borrarArchivosFotos(lista, (n, t) => { if(resultEl) resultEl.textContent = 'Borrando... ' + n + ' de ' + t; });
+    if(resultEl) resultEl.textContent = '✅ Se borraron ' + r.borrados + ' archivos (' + _tamano(r.bytes) + '). Las órdenes siguen ahí.';
+    showToast('✅ Limpieza completada');
+    cargarEspacioFotos();
+  } catch(e) {
+    if(resultEl) resultEl.textContent = '❌ Error: ' + (e.message || e);
+  }
+}
+
+// Una vez al mes, al entrar el Administrador, se repite la limpieza sola (60 días).
+// Solo corre si la primera limpieza ya se hizo a mano desde Configuración.
+async function limpiezaFotosMensual() {
+  if(!usuarioActual || usuarioActual.rol !== 'admin') return;
+  const { data, error } = await db.rpc('fotos_espacio');
+  if(error || !data || !data.ultima_limpieza) return;
+  if(Date.now() - Date.parse(data.ultima_limpieza) < 30 * 24 * 3600 * 1000) return;
+  const { data: lista, error: e2 } = await db.rpc('fotos_limpieza_lista', { p_dias: 60 });
+  if(e2 || !lista) return;
+  if(!lista.length) { await db.rpc('limpieza_anotar'); return; }
+  const r = await _borrarArchivosFotos(lista);
+  showToast('🧹 Limpieza del mes: se borraron ' + r.borrados + ' fotos viejas (' + _tamano(r.bytes) + ')');
+}
+
+// Vuelve a guardar las fotos pesadas en tamaño liviano, con el mismo nombre (los enlaces no cambian).
+let _achicando = false;
+async function achicarFotosGuardadas() {
+  const btn = document.getElementById('btn-achicar-fotos');
+  const out = document.getElementById('achicar-resultado');
+  if(_achicando) { _achicando = false; if(btn) btn.textContent = 'Deteniendo...'; return; }
+  _achicando = true;
+  if(btn) btn.textContent = '⏸ Detener';
+  const saltar = [];
+  let hechas = 0, ahorro = 0;
+  try {
+    const ini = await db.rpc('fotos_espacio');
+    const total = ini.data ? ini.data.pesadas : 0;
+    while(_achicando) {
+      const { data: lote, error } = await db.rpc('fotos_para_achicar', { p_min_bytes: 400000, p_limite: 50, p_saltar: saltar });
+      if(error) throw error;
+      if(!lote || !lote.length) break;
+      for(const f of lote) {
+        if(!_achicando) break;
+        try {
+          const { data: pub } = db.storage.from('fotos-bicicletas').getPublicUrl(f.ruta);
+          const resp = await fetch(pub.publicUrl + '?a=' + Date.now());
+          if(!resp.ok) throw new Error('no se pudo descargar');
+          const original = await resp.blob();
+          const chica = await achicarFotoParaSubir(original);
+          if(chica === original || chica.size >= original.size) throw new Error('no se pudo achicar');
+          const { error: eUp } = await db.storage.from('fotos-bicicletas').upload(f.ruta, chica, { upsert: true, contentType: 'image/jpeg' });
+          if(eUp) throw eUp;
+          hechas++; ahorro += original.size - chica.size;
+        } catch(e) {
+          console.warn('No se achicó', f.ruta, e);
+          saltar.push(f.ruta);
+        }
+        if(out) out.textContent = 'Achicando... ' + hechas + ' de ' + total + ' listas (ahorro ' + _tamano(ahorro) + '). No cierres esta pantalla.';
+      }
+    }
+    if(out) out.textContent = (_achicando ? '✅ Listo: ' : '⏸ Detenido: ') + hechas + ' fotos achicadas, ahorro ' + _tamano(ahorro) + '.'
+      + (saltar.length ? ' ' + saltar.length + ' no se pudieron achicar y quedan igual.' : '');
+  } catch(e) {
+    if(out) out.textContent = '❌ Error: ' + (e.message || e) + '. Vuelve a tocar el botón para seguir.';
+  }
+  _achicando = false;
+  if(btn) btn.textContent = '🗜 Achicar fotos pesadas';
+  cargarEspacioFotos();
 }
 
 async function borrarFotoProceso(ordenId, url, wrap) {
