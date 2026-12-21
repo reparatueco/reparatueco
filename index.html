@@ -1053,6 +1053,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-hb-wa{background:rgba(37,211,102,.12)!important;border-color:rgba(37,211,102,.45);color:#4ade80!important}.cd-hb-wa svg{stroke:#4ade80}
 .rp-ok{width:54px;height:54px;border-radius:50%;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:rgba(34,197,94,.15)!important;color:#4ade80!important;border:2px solid rgba(74,222,128,.5)}
 .rp-pregunta{font-size:13px;font-weight:700;color:#cbd5e1!important;text-align:center;margin-top:4px}
+.rp-wa-off{opacity:.6}.rp-wa-ayuda{font-size:12.5px;line-height:1.45;color:#cbd5e1!important;margin-top:8px;text-align:center}
 .rp-wa-caja{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
 .rp-mini{background:none;border:1px solid rgba(56,189,248,.35);border-radius:8px;color:#7dd3fc;font-size:11px;font-weight:600;padding:3px 7px;cursor:pointer;font-family:var(--sans)}
 .cd-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -5452,22 +5453,32 @@ function hojaReciboPago(op) {
   if(op.telKey && !telIni) { try { telIni = localStorage.getItem(op.telKey) || ''; } catch(e) {} }
   h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
   h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
-  h += '<button class="cd-hb cd-hb-wa" id="rp-wa" style="margin-top:8px">'+_ICO_WA+(op.waBtn||'Enviar recibo por WhatsApp')+'</button></div>';
+  h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando el recibo…</span></a>';
+  h += '<div class="rp-wa-ayuda" id="rp-wa-ayuda" style="display:none"></div></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
   ov.innerHTML = h;
   document.body.appendChild(ov);
-  const bImp = ov.querySelector('#rp-imp'), bWa = ov.querySelector('#rp-wa');
+  const bImp = ov.querySelector('#rp-imp'), bWa = ov.querySelector('#rp-wa'), inTel = ov.querySelector('#rp-tel');
   bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
-  bWa.onclick = async () => {
-    const tel = _cotTel(ov.querySelector('#rp-tel').value);
-    if(tel.length < 12) { showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); ov.querySelector('#rp-tel').focus(); return; }
-    if(op.telKey) { try { localStorage.setItem(op.telKey, ov.querySelector('#rp-tel').value.replace(/\D/g,'')); } catch(e) {} }
-    let w = null;
-    if(msgListo == null) { w = window.open('', '_blank'); bWa.disabled = true; await pMsg; bWa.disabled = false; }
-    const url = 'https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msgListo||'');
-    if(w) w.location.href = url; else window.open(url, '_blank');
-    bWa.lastChild.textContent = 'Enviar otra vez por WhatsApp';
+  // El botón de WhatsApp es un enlace de verdad (no window.open), así el iPhone y la app instalada no lo bloquean.
+  const txtWa = op.waBtn || 'Enviar recibo por WhatsApp';
+  const urlWa = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value)+'&text='+encodeURIComponent(msgListo||'');
+  const pintarWa = () => { if(msgListo != null) bWa.href = urlWa(); };
+  inTel.addEventListener('input', pintarWa);
+  pMsg.then(() => { bWa.classList.remove('rp-wa-off'); bWa.lastChild.textContent = txtWa; pintarWa(); });
+  bWa.onclick = e => {
+    if(msgListo == null) { e.preventDefault(); showToast('Un momento, preparando el recibo…'); return; }
+    const tel = _cotTel(inTel.value);
+    if(tel.length < 12) { e.preventDefault(); showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return; }
+    bWa.href = urlWa();
+    if(op.telKey) { try { localStorage.setItem(op.telKey, inTel.value.replace(/\D/g,'')); } catch(err) {} }
+    // Copia el texto por si WhatsApp abre sin el mensaje: se puede pegar.
+    try { if(navigator.clipboard) navigator.clipboard.writeText(msgListo).catch(() => {}); } catch(err) {}
+    const ay = ov.querySelector('#rp-wa-ayuda');
+    ay.style.display = '';
+    ay.innerHTML = 'Se abrió WhatsApp con el recibo. <b>Allá toca la flecha de Enviar</b> para que le llegue al cliente.<br>Si el mensaje sale vacío, mantén el dedo en la caja de texto y elige <b>Pegar</b>.';
+    bWa.lastChild.textContent = 'Abrir WhatsApp otra vez';
   };
   ov.querySelector('#rp-cerrar').onclick = () => ov.remove();
 }
