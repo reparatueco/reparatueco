@@ -441,6 +441,7 @@ async function cargarOrden(ordenIdParam, silencioso) {
     }
     if(listo && !['listo','pendiente_admin','en_proceso','pendiente'].includes(o.estado)) abonos = [];
     pintarOrden(o, abonos, calif);
+    if(!silencioso) contarApertura();
   } catch(e) {
     if(silencioso) return;
     $('contenido').innerHTML = `
@@ -455,6 +456,25 @@ async function cargarOrden(ordenIdParam, silencioso) {
       </div>` + tarjetaContacto(null, 1);
   }
 }
+
+// ===== Contar que el cliente abrió su orden (el taller lo ve en la app) =====
+// No cuenta: equipos donde ya se usa la app del taller, la actualización automática,
+// ni volver a cargar la página antes de 10 minutos.
+function contarApertura() {
+  if(!_ordenActual || !_estadoActual || document.hidden) return;
+  const clave = 'rte_visto_' + _ordenActual;
+  try {
+    if(localStorage.getItem('rte_equipo')) return;
+    if(Date.now() - Number(localStorage.getItem(clave) || 0) < 10 * 60000) return;
+    localStorage.setItem(clave, Date.now());
+  } catch(e) {}
+  fetch(SUPA_URL + '/rest/v1/rpc/registrar_apertura', {
+    method: 'POST', keepalive: true, headers: Object.assign({'Content-Type': 'application/json'}, H),
+    body: JSON.stringify({p_id: _ordenActual})
+  }).catch(() => { try { localStorage.removeItem(clave); } catch(e) {} });
+}
+// Volver a la página que quedó abierta en el celular también es mirarla otra vez
+document.addEventListener('visibilitychange', contarApertura);
 
 function pintarOrden(o, abonos, calif) {
   _estadoActual = o.estado;
