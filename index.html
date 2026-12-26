@@ -492,6 +492,21 @@ input::placeholder,textarea::placeholder{color:#64748b!important}
 .om-cancel-m{font-size:14px;color:#fecaca;margin-top:6px;line-height:1.4}
 .om-cancel-q{font-size:12px;color:#94a3b8;margin-top:6px}
 .om-cancel-q b{color:#cbd5e1}
+.om-gar{border-radius:14px;padding:12px 14px;margin:4px 0 12px;background:rgba(251,146,60,.09);border:1.5px solid rgba(251,146,60,.45);font-size:13px;color:#e2e8f0;line-height:1.45}
+.om-gar-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:800;color:#fdba74}
+.om-gar-ir{background:none;border:1px solid rgba(103,232,249,.4);border-radius:8px;color:#67e8f9;font-family:var(--mono);font-size:12.5px;font-weight:700;padding:3px 9px;cursor:pointer}
+.om-gar-s{margin-top:5px;color:#cbd5e1}
+.om-gar-p{margin:11px 0 7px;font-size:12px;font-weight:700;color:#94a3b8}
+.om-gar-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.om-gar-b{border:1px solid rgba(255,255,255,.16);background:#111827;color:#e2e8f0;border-radius:10px;padding:10px 8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer}
+.om-gar-b.on{border-color:#fb923c;background:rgba(251,146,60,.2);color:#fed7aa}
+.om-gar-n{margin-top:8px;font-size:12px;color:#94a3b8}
+.gar-tag{display:inline-block;font-size:11px;font-weight:800;color:#fdba74!important;background:rgba(251,146,60,.14)!important;border:1px solid rgba(251,146,60,.45);border-radius:999px;padding:2px 9px}
+.gar-tec{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.gar-tec b{font-size:15px;color:#e2e8f0!important}.gar-tec .n{grid-row:1/3;grid-column:2;font-family:var(--mono);font-size:26px;font-weight:800;color:#fdba74!important}
+.gar-tec small{font-size:12px;color:#94a3b8!important}
+.gar-box{border-color:rgba(251,146,60,.45)}.gar-box .canc-t{color:#fdba74}
+.canc-box .gar-ok{background:#16a34a}
 .canc-ov{position:fixed;inset:0;background:rgba(2,6,23,.65);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
 .canc-box{background:var(--bg2);border:1px solid rgba(248,113,113,.35);border-radius:18px;width:100%;max-width:400px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .canc-t{font-size:17px;font-weight:800;color:#f87171;margin-bottom:6px}
@@ -699,6 +714,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cal-barras{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
 .cal-bar{display:grid;grid-template-columns:34px 1fr 28px;gap:8px;align-items:center;font-size:12px;color:#94a3b8!important}.cal-bar div{height:9px;border-radius:9px;background:#0b1222!important;overflow:hidden}.cal-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)!important;border-radius:9px}.cal-bar b{color:#e2e8f0!important;text-align:right}
 .cal-filtros{display:flex;gap:6px;flex-wrap:wrap}.cal-filtros .ad-btn2{padding:6px 12px;font-size:12px}.cal-filtros .ad-btn2.on{background:rgba(103,232,249,.15)!important}
+.gar-mes{background:#0b1222!important;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#e2e8f0!important;font-family:var(--sans);font-size:14px;padding:7px 10px;color-scheme:dark}
 .cal-lista{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .cal-item{background:#0b1222!important;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
 .cal-item.baja{border-color:rgba(248,113,113,.5);background:rgba(127,29,29,.18)!important}
@@ -1191,6 +1207,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       </button>
       <button class="sidebar-nav-item solo-admin" id="nav-calificaciones" onclick="irAdmin('calificaciones',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>Calificaciones <span class="sb-pronto" id="cal-badge" style="display:none"></span>
+      </button>
+      <button class="sidebar-nav-item solo-admin" id="nav-garantias" onclick="irAdmin('garantias',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>Garantías
       </button>
       <button class="sidebar-nav-item solo-admin" id="nav-cierres" onclick="irCaja('cierres',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Cierres de caja
@@ -2160,14 +2179,15 @@ const _hoyCO = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0,10);
 const _escA = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function irAdmin(vista, el) {
   if(esRecepcionActual()) { showToast('🔒 Solo el administrador puede entrar aquí'); return; }
-  _adminVista = vista; goScreen('admin', el || document.getElementById(({gastos:'nav-misgastos', calificaciones:'nav-calificaciones', ganancias:'nav-ganancias'})[vista] || 'nav-resumen'));
+  _adminVista = vista; goScreen('admin', el || document.getElementById(({gastos:'nav-misgastos', calificaciones:'nav-calificaciones', garantias:'nav-garantias', ganancias:'nav-ganancias'})[vista] || 'nav-resumen'));
 }
 function renderAdmin() {
   const t = document.getElementById('admin-titulo');
-  if(t) t.textContent = ({gastos:'Mis gastos', calificaciones:'Calificaciones de clientes', ganancias:'Ingresos y gastos'})[_adminVista] || 'Resumen del día';
+  if(t) t.textContent = ({gastos:'Mis gastos', calificaciones:'Calificaciones de clientes', garantias:'Garantías', ganancias:'Ingresos y gastos'})[_adminVista] || 'Resumen del día';
   if(_adminVista === 'gastos') renderMisGastos();
   else if(_adminVista === 'calificaciones') renderCalificaciones();
   else if(_adminVista === 'ganancias') renderGanancias();
+  else if(_adminVista === 'garantias') renderGarantias();
   else renderResumenDia();
 }
 function _leerGasto(m) { let c = {}; try { c = JSON.parse(m.concepto||'{}') || {}; } catch(e) { c = {concepto:m.concepto}; } return {id:m.id, fecha:m.fecha, valor:Number(m.valor||0), metodo:m.metodo_pago, concepto:c.concepto||'', categoria:c.categoria||'Otros'}; }
@@ -2895,7 +2915,7 @@ function linkOrden(id) {
   return 'https://reparatueco.github.io/reparatueco/?o=' + encodeURIComponent(n);
 }
 const WA_LINEA = '━━━━━━━━━━━━━━';
-function msgOrdenRegistrada(nombre, taller, id, vehiculo, servicio) {
+function msgOrdenRegistrada(nombre, taller, id, vehiculo, servicio, garantiaDe) {
   return '¡Hola ' + (nombre || '') + '! 👋\n\n'
     + 'Gracias por confiar en *' + taller + '* ⚡\n\n'
     + '✅ *Tu vehículo quedó registrado*\n'
@@ -2903,6 +2923,7 @@ function msgOrdenRegistrada(nombre, taller, id, vehiculo, servicio) {
     + '🧾 *Orden:* ' + id + '\n'
     + (vehiculo ? '🛴 *Vehículo:* ' + vehiculo + '\n' : '')
     + (servicio ? '🔧 *Servicio:* ' + servicio + '\n' : '')
+    + (garantiaDe ? '🛡️ *Revisión por garantía* de la orden ' + garantiaDe + '\n' : '')
     + WA_LINEA + '\n\n'
     + 'Te avisaremos apenas esté listo. 🙌\n\n'
     + '📲 *Sigue tu orden aquí* para que veas las fotos y el estado de lo que le estamos realizando a tu vehículo:\n' + linkOrden(id);
@@ -2995,7 +3016,7 @@ async function recepcionP2() {
     const tecnico=document.getElementById('r-tecnico').value;
     document.getElementById('conf-tecnico').textContent=tecnico||'Sin asignar';
     // WA usa solo el nombre (sin apellido)
-    const msg=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,referencia,color].filter(Boolean).join(' · '), serv);
+    const msg=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,referencia,color].filter(Boolean).join(' · '), serv, _garantiaOrig?.id);
     document.getElementById('msg-cliente').innerHTML=msg.replace(/\n/g,'<br>').replace(/[*]([^*]+)[*]/g,'<b>$1</b>');
     document.getElementById('rec-p1').style.display='none';
     document.getElementById('rec-p2').style.display='';
@@ -3053,6 +3074,7 @@ async function guardarOrden() {
   };
   const cotOrigen = _cotizParaOrden; // si la orden viene de una cotización, hereda precios y repuestos
   if(cotOrigen) Object.assign(orden, cotDatosOrden(cotOrigen));
+  if(_garantiaOrig) orden.cambios = [garantiaRegistro(_garantiaOrig)]; // orden nueva unida a la anterior
   try {
     let { error } = await db.from('ordenes').insert(orden);
     // Si el número ya existe (otra persona guardó una orden al mismo tiempo), tomar el siguiente y reintentar
@@ -3067,6 +3089,7 @@ async function guardarOrden() {
     // Registrar cliente — silencioso, nunca bloquea el guardado
     try { await registrarCliente({nombre, apellido, tel, documento}); } catch(e) { console.warn('Cliente:', e.message); }
     if(cotOrigen) { await cotMarcarOrden(cotOrigen, ordenNum); _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
+    document.querySelector('#rec-gar-aviso .ad-x')?.remove(); // ya quedó unida: no se puede quitar
     actualizarBadge();
     prog.style.display='none';
     setStep(3);
@@ -3080,7 +3103,7 @@ async function guardarOrden() {
     const ref=document.getElementById('r-referencia').value.trim();
     const color=document.getElementById('r-color').value.trim();
     const taller=cfg.nombre||'ReparaTuEco';
-    const msgCompleto=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,ref,color].filter(Boolean).join(' · '), serv);
+    const msgCompleto=msgOrdenRegistrada(nombre, taller, ordenNum, [marca,ref,color].filter(Boolean).join(' · '), serv, _garantiaOrig?.id);
     // Guardar mensaje en elemento oculto para uso del botón WA
     let msgStore = document.getElementById('wa-msg-store');
     if(!msgStore){ msgStore = document.createElement('div'); msgStore.id='wa-msg-store'; msgStore.style.display='none'; document.body.appendChild(msgStore); }
@@ -3570,6 +3593,7 @@ function mostrarBadgeServicio(val) {
 
 function resetRecepcion() {
   if(typeof _cotizParaOrden !== 'undefined') { _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
+  _garantiaOrig = null; document.getElementById('rec-gar-aviso')?.remove();
   ['r-nombre','r-apellido','r-tel','r-documento','r-marca','r-referencia','r-color','r-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const badgeCli = document.getElementById('r-cliente-encontrado'); if(badgeCli) badgeCli.style.display='none';
   document.getElementById('r-tecnico').value='';
@@ -3688,7 +3712,7 @@ function enviarWADesdeStore() {
   const ref = document.getElementById('r-referencia')?.value.trim() || '';
   const color = document.getElementById('r-color')?.value.trim() || '';
   const numOrden = ordenNum || document.getElementById('conf-num-ok')?.textContent.trim() || document.getElementById('conf-num')?.textContent.trim() || '';
-  const msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv);
+  const msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv, _garantiaOrig?.id);
   tel = tel.replace(/\D/g,'');
   if(!tel.startsWith('57')) tel = '57'+tel;
   window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg), '_blank');
@@ -3706,7 +3730,7 @@ function enviarWA(tipo, orden) {
     const color=document.getElementById('r-color')?.value.trim()||'';
     // Asegurar que tenemos el número de orden
     const numOrden = ordenNum || document.getElementById('conf-num-ok')?.textContent.trim() || document.getElementById('conf-num')?.textContent.trim() || '';
-    msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv);
+    msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv, _garantiaOrig?.id);
     tel=tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
   } else if(tipo==='lista'&&orden){
     hojaAvisoLista(orden.id, orden.nombre, orden.tel); return;
@@ -3726,7 +3750,7 @@ async function renderTecnico(estado, intento) {
   try {
     // Cada estado se consulta por separado sin mezclas
     let url;
-    url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tel,descripcion,marca,referencia,color_vehiculo,presupuesto,diagnostico,repuestos,fotos_ingreso,fotos_proceso,tecnico&estado=eq.' + estado + '&order=created_at.desc';
+    url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tel,descripcion,marca,referencia,color_vehiculo,presupuesto,diagnostico,repuestos,fotos_ingreso,fotos_proceso,tecnico,cambios&estado=eq.' + estado + '&order=created_at.desc';
     if(filtroTecnico === 'sin_asignar') url += '&tecnico=is.null';
     else if(filtroTecnico !== 'todos') url += '&tecnico=eq.' + encodeURIComponent(filtroTecnico);
 
@@ -3819,6 +3843,7 @@ function renderOrdenCards(data, fn, conFoto) {
     else html += '<div style="font-size:11px;color:var(--text3);flex-shrink:0;">⏱ ' + tiempo + '</div>';
     html += '</div>';
     html += '<div style="font-size:13px;color:var(--text2);margin-bottom:8px;">' + o.servicio + (o.marca ? ' · ' + o.marca : '') + (conFoto && o.referencia ? ' ' + o.referencia : '') + (o.color_vehiculo ? ' · ' + o.color_vehiculo : '') + '</div>';
+    if(garantiaInfo(o)) html += '<div style="margin-bottom:8px;">' + garantiaTag(o) + '</div>';
     const canc = o.estado === 'cancelada' ? ordenCancelInfo(o) : null;
     if(canc) html += '<div style="font-size:12px;color:#fca5a5;margin-bottom:8px;">🚫 ' + _escA(String(canc.despues || '').replace(/^Motivo:\s*/,'')) + (canc.por ? ' · ' + _escA(canc.por) : '') + '</div>';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
@@ -4001,6 +4026,7 @@ async function abrirModalTecnico(id) {
     ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
     undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     box:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
+    escudo:GAR_ICO,
     lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
   };
   let html = '<div class="om">';
@@ -4070,6 +4096,10 @@ async function abrirModalTecnico(id) {
   }
   if(puedeCorregir) html += '</div>';
 
+  // --- Garantía: de cuál orden viene, y a cuáles volvió ---
+  html += omGarantiaHTML(o, puedeCorregir);
+  html += '<div id="om-gar-vino-'+id+'"></div>';
+
   // --- Lo que pidió el cliente ---
   html += '<div class="om-pidio">';
   html += '<div class="om-pidio-tit">'+ico(IC.note,15)+'Lo que pidió el cliente</div>';
@@ -4112,8 +4142,10 @@ async function abrirModalTecnico(id) {
     else if(puedeCobrar) html += '<button class="om-main" onclick="cambiarEstadoOrden(\''+id+'\',\'entregada\')">'+ico(IC.flag,18)+'Entregar y cobrar</button>';
     else html += '<div class="om-info om-info-verde">Lista. La administradora avisará al cliente</div>';
   } else if(o.estado === 'entregada') {
-    html += '<div class="om-info">Esta orden ya fue entregada al cliente</div>';
-    if(puedeCobrar) html += '<button class="om-btn2 om-btn-ancho" onclick="reimprimirReciboOrden(\''+id+'\')">🧾 Recibo de pago (imprimir o WhatsApp)</button>';
+    const garSinCobro = garantiaInfo(o) && !Number(o.valor_pagado||0);
+    html += '<div class="om-info">'+(garSinCobro ? 'Garantía entregada al cliente sin cobro' : 'Esta orden ya fue entregada al cliente')+'</div>';
+    if(puedeCobrar) html += '<button class="om-btn2 om-btn-ancho" onclick="garantiaIniciar(\''+id+'\',this)">'+ico(IC.escudo,16)+'Entró por garantía</button>';
+    if(puedeCobrar && !garSinCobro) html += '<button class="om-btn2 om-btn-ancho" onclick="reimprimirReciboOrden(\''+id+'\')">🧾 Recibo de pago (imprimir o WhatsApp)</button>';
     if(esAdmin) html += '<div id="om-calif-'+id+'" class="om-calif"></div>';
   }
   if(puedeCobrar && telDig) {
@@ -4253,6 +4285,7 @@ async function abrirModalTecnico(id) {
   mb.innerHTML = html;
   _omPreciosAlAbrir = {id, estado: o.estado, txt: omResumenPrecios(repsArr)};
   if(esAdmin && o.estado === 'entregada') cargarCalifOrden(id);
+  if(o.estado === 'entregada') garantiaCargarVueltas(id);
   rpCargar(id);
   // Guardado automático del diagnóstico y los repuestos mientras se escribe
   mb.oninput = function(ev){
@@ -4416,7 +4449,7 @@ function omResumenPrecios(reps) {
     .map(r => r.nombre.trim() + (Number(r.precio) ? ' $'+Number(r.precio).toLocaleString('es-CO') : ' (sin precio)')).join(', ') || 'Sin precios';
 }
 function omCambiosHTML(o) {
-  const lista = (o && Array.isArray(o.cambios) ? o.cambios : []).slice().reverse();
+  const lista = (o && Array.isArray(o.cambios) ? o.cambios : []).filter(c => c && c.que !== 'garantia').reverse();
   const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   let h = '<div id="om-cambios-'+o.id+'">';
   if(lista.length) {
@@ -4453,6 +4486,195 @@ async function omAnotarCambio(id, que, antes, despues) {
     if(cont) cont.outerHTML = omCambiosHTML({id, cambios: lista});
   } catch(e) { console.warn('cambios', e); }
 }
+// ===== Garantías =====
+// La orden entregada NO se devuelve ni se toca (ya está cobrada). Se crea una orden nueva con los datos del cliente,
+// unida a la anterior por una línea en ordenes.cambios de la NUEVA:
+//   {que:'garantia', orden:'ORD-1993', tecnico, servicio, entregada, resultado:'' | 'nuestra' | 'nuevo', por, fecha}
+// "tecnico" es quien hizo el trabajo anterior: a esa persona se le cuenta la garantía. No necesita SQL.
+const GAR_ICO = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>';
+const GAR_RES = {nuestra:'Garantía', nuevo:'Daño nuevo'};
+let _garantiaOrig = null; // orden anterior, mientras se llena Nueva orden
+let _garMes = '', _garTodo = false;
+function garantiaInfo(o) {
+  const l = (o && Array.isArray(o.cambios)) ? o.cambios : [];
+  return l.find(c => c && c.que === 'garantia') || null;
+}
+function garantiaTag(o) { return '<span class="gar-tag">Garantía de '+_escA(garantiaInfo(o).orden)+'</span>'; }
+function garantiaRegistro(o) {
+  return {que:'garantia', orden:o.id, tecnico:o.tecnico||'', servicio:o.servicio||'', entregada:o.fecha_entrega||null, resultado:'', por:(usuarioActual&&usuarioActual.nombre)||'', fecha:new Date().toISOString()};
+}
+// Órdenes de garantía que salieron de una orden (sin contar las canceladas)
+async function garantiasDe(id) {
+  // El filtro va como texto: con un arreglo, supabase-js lo manda en un formato que no sirve para columnas jsonb
+  const { data, error } = await db.from('ordenes').select('id,estado,fecha,cambios').contains('cambios', JSON.stringify([{que:'garantia', orden:id}])).order('created_at', {ascending:false});
+  if(error) throw new Error(error.message);
+  return (data || []).filter(g => g.estado !== 'cancelada');
+}
+async function garantiaIniciar(id, btn) {
+  if(!usuarioActual || !['admin','recepcion'].includes(usuarioActual.rol)) { showToast('Solo administración o recepción pueden recibir garantías'); return; }
+  if(btn) btn.disabled = true;
+  try {
+    const abierta = (await garantiasDe(id)).find(g => g.estado !== 'entregada');
+    if(abierta) { showToast('Ya tiene la garantía '+abierta.id+' abierta'); abrirModalTecnico(abierta.id); return; }
+    const { data: o, error } = await db.from('ordenes').select('id,nombre,tel,marca,referencia,color_vehiculo,servicio,tecnico,estado,fecha_entrega').eq('id', id).single();
+    if(error || !o) { showToast('❌ No se pudo leer la orden'); return; }
+    if(o.estado !== 'entregada') { showToast('Esta orden todavía no se ha entregado'); return; }
+    const r = await cliBuscarPorTel(o.tel).catch(() => null);
+    const cli = r && r.cli && r.cli.nombre ? r.cli : {nombre:o.nombre};
+    closeModal();
+    resetRecepcion();
+    _garantiaOrig = o;
+    const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+    set('r-tel', o.tel); set('r-nombre', cli.nombre); set('r-apellido', cli.apellido); set('r-documento', cli.documento);
+    set('r-marca', o.marca); set('r-referencia', o.referencia); set('r-color', o.color_vehiculo);
+    set('r-tecnico', o.tecnico);
+    const sel = document.getElementById('r-servicio'), otro = servicioOtroCual(o.servicio);
+    if(otro === null && [...sel.options].some(x => x.value === o.servicio)) sel.value = o.servicio;
+    else if(o.servicio) { sel.value = 'Otro'; set('r-servicio-otro', otro === null ? o.servicio : otro); }
+    mostrarBadgeServicio(sel.value);
+    set('r-desc', 'GARANTÍA de '+o.id+'. ');
+    garantiaAvisoRecepcion();
+    goScreen('recepcion', document.getElementById('nav-recepcion'));
+    pintarColoresRec(); revisarFaltantesRec();
+    window.scrollTo(0, 0);
+    showToast('Escribe qué le pasó, toma las fotos y guarda la orden');
+  } catch(e) { showToast('❌ No se pudo abrir la garantía. Revisa el internet.'); console.warn('garantia', e); }
+  finally { if(btn) btn.disabled = false; }
+}
+function garantiaAvisoRecepcion() {
+  document.getElementById('rec-gar-aviso')?.remove();
+  const o = _garantiaOrig, p1 = document.getElementById('rec-p1'); if(!o || !p1) return;
+  const d = document.createElement('div');
+  d.id = 'rec-gar-aviso'; d.className = 'ct-aviso';
+  d.innerHTML = '<span>Entra por garantía de <b>'+_escA(o.id)+'</b> · '+_escA(o.nombre)+'. Escribe en la descripción qué le pasó y toma fotos de cómo llegó.</span><button type="button" class="ad-x" onclick="_garantiaOrig=null;this.parentNode.remove()">Quitar</button>';
+  p1.parentNode.insertBefore(d, p1);
+}
+// Recuadro en la orden de garantía: de dónde viene y qué se encontró
+function omGarantiaHTML(o, puedeMarcar) {
+  const g = garantiaInfo(o); if(!g) return '';
+  let h = '<div class="om-gar" id="om-gar-'+o.id+'"><div class="om-gar-t">Garantía de <button class="om-gar-ir" onclick="abrirModalTecnico(\''+_escA(g.orden)+'\')">'+_escA(g.orden)+'</button></div>';
+  h += '<div class="om-gar-s">Antes se hizo: <b>'+_escA(String(g.servicio||'Sin servicio').replace(/^Otro:\s*/,''))+'</b>'+(g.tecnico?' · lo hizo <b>'+_escA(g.tecnico)+'</b>':'')+(g.entregada?' · entregada el '+_escA(formatFecha(g.entregada)):'')+'</div>';
+  if(puedeMarcar) {
+    h += '<div class="om-gar-p">¿Qué se encontró al revisarla?</div><div class="om-gar-bts">'
+      + Object.keys(GAR_RES).map(k => '<button class="om-gar-b'+(g.resultado===k?' on':'')+'" onclick="garantiaResultado(\''+o.id+'\',\''+k+'\')">'+GAR_RES[k]+'</button>').join('') + '</div>';
+    h += '<div class="om-gar-n">'+(g.resultado==='nuestra' ? 'Déjala sin precios: se entrega en $0 y no suma en caja.'
+      : g.resultado==='nuevo' ? 'No es garantía. Acuerda el precio con el cliente antes de arreglarla.'
+      : 'Márcalo cuando el técnico la revise. Así se cuentan bien las garantías de cada técnico.')+'</div>';
+  } else if(g.resultado) h += '<div class="om-gar-n">Se encontró: <b>'+GAR_RES[g.resultado]+'</b></div>';
+  return h + '</div>';
+}
+async function garantiaResultado(id, res) {
+  document.querySelectorAll('#om-gar-'+id+' .om-gar-b').forEach(b => b.disabled = true);
+  const { data, error } = await db.from('ordenes').select('id,cambios').eq('id', id).single();
+  const g = garantiaInfo(data);
+  let err = error;
+  if(g) {
+    g.resultado = res;
+    err = (await db.from('ordenes').update({cambios:data.cambios}).eq('id', id)).error;
+  }
+  if(err || !g) showToast('❌ No se pudo guardar. Revisa el internet.');
+  else { showToast('✓ Marcada: '+GAR_RES[res]); if(window._ordenAbierta && window._ordenAbierta.id === id) window._ordenAbierta.cambios = data.cambios; }
+  const caja = document.getElementById('om-gar-'+id);
+  if(caja && window._ordenAbierta && window._ordenAbierta.id === id) caja.outerHTML = omGarantiaHTML(window._ordenAbierta, true);
+}
+// En la orden anterior: avisa que volvió por garantía
+async function garantiaCargarVueltas(id) {
+  try {
+    const l = await garantiasDe(id), el = document.getElementById('om-gar-vino-'+id);
+    if(!el || !l.length) return;
+    el.innerHTML = '<div class="om-gar"><div class="om-gar-t">Volvió por garantía</div>' + l.map(g => {
+      const res = GAR_RES[garantiaInfo(g).resultado];
+      return '<div class="om-gar-s"><button class="om-gar-ir" onclick="abrirModalTecnico(\''+_escA(g.id)+'\')">'+_escA(g.id)+'</button> '+_escA(formatFecha(g.fecha))+' · '+_escA(CLI_EST[g.estado]||g.estado)+(res?' · '+res:'')+'</div>';
+    }).join('') + '</div>';
+  } catch(e) { console.warn('garantia', e.message); }
+}
+// Entrega de una garantía sin precios ni abonos: se entrega en $0, sin venta ni recibo.
+// Devuelve true si se encargó de la entrega; false para seguir con el cobro normal.
+async function garantiaEntregaSinCobro(id) {
+  let o;
+  try {
+    const { data } = await db.from('ordenes').select('id,nombre,estado,presupuesto,repuestos,cambios').eq('id', id).single();
+    const g = garantiaInfo(data);
+    if(!g || g.resultado === 'nuevo' || data.estado === 'entregada' || data.estado === 'cancelada') return false;
+    const total = Number(data.presupuesto||0) + (data.repuestos||[]).reduce((s,r) => s+Number(r.precio||0), 0);
+    if(total > 0) return false;
+    const { data: ab, error } = await db.from('caja').select('id').eq('tipo','abono_orden').ilike('concepto', '%"orden_id":"'+id+'"%').limit(1);
+    if(error || (ab && ab.length)) return false;
+    o = data;
+  } catch(e) { return false; }
+  const ov = document.createElement('div');
+  ov.className = 'canc-ov';
+  ov.innerHTML = '<div class="canc-box gar-box"><div class="canc-t">Entregar garantía '+_escA(id)+'</div>'
+    + '<div class="canc-s">'+_escA(o.nombre)+' no paga nada. La orden queda entregada en <b>$0</b> y no suma en caja.</div>'
+    + '<button class="canc-ok gar-ok">Entregar sin cobro</button>'
+    + '<button class="canc-no gar-cobrar" style="margin-bottom:8px">Sí hay algo por cobrar</button>'
+    + '<button class="canc-no gar-volver">Volver</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if(e.target === ov) ov.remove(); });
+  ov.querySelector('.gar-volver').onclick = () => ov.remove();
+  ov.querySelector('.gar-cobrar').onclick = () => { ov.remove(); _procederEntrega(id); };
+  ov.querySelector('.gar-ok').onclick = async function() {
+    this.disabled = true; this.textContent = 'Guardando…';
+    const { error } = await db.from('ordenes').update({estado:'entregada', aviso_admin_listo:false, fecha_entrega:new Date().toISOString(), valor_pagado:0}).eq('id', id);
+    if(error) { showToast('❌ No se guardó. Revisa el internet e intenta de nuevo.'); this.disabled = false; this.textContent = 'Entregar sin cobro'; return; }
+    ov.remove();
+    ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
+    allOrdenes = [];
+    showToast('✅ Garantía '+id+' entregada sin cobro');
+    actualizarBadge(); renderPanel();
+  };
+  return true;
+}
+// Administración › Garantías: cuántas hay por técnico (cuenta para quien hizo el trabajo anterior)
+async function renderGarantias() {
+  const el = document.getElementById('admin-contenido'); if(!el) return;
+  if(!_garMes) _garMes = _hoyCO().slice(0,7);
+  const clave = _garTodo ? 'todo' : _garMes;
+  el.innerHTML = '<div class="ad-card"><div class="ad-fila-t"><div class="ad-card-t">Garantías por técnico</div><div class="cal-filtros" style="align-items:center">'
+    + '<input type="month" id="gar-mes" class="gar-mes" value="'+_garMes+'" max="'+_hoyCO().slice(0,7)+'" onchange="if(this.value){_garMes=this.value;_garTodo=false;renderGarantias()}">'
+    + '<button class="ad-btn2'+(_garTodo?' on':'')+'" onclick="_garTodo=!_garTodo;renderGarantias()">Todas</button></div></div><div id="gar-cont"><div class="ad-vacio">Cargando…</div></div></div>';
+  const cont = document.getElementById('gar-cont');
+  try {
+    const [y,m] = _garMes.split('-').map(Number);
+    const desde = new Date(Date.UTC(y,m-1,1,5)).toISOString(), hasta = new Date(Date.UTC(y,m,1,5)).toISOString();
+    const rango = (q, col) => _garTodo ? q : q.gte(col, desde).lt(col, hasta);
+    const [rg, re] = await Promise.all([
+      dbTodo(() => rango(db.from('ordenes').select('id,nombre,servicio,estado,fecha,cambios').contains('cambios', JSON.stringify([{que:'garantia'}])).neq('estado','cancelada'), 'fecha').order('created_at',{ascending:false})),
+      dbTodo(() => rango(db.from('ordenes').select('id,tecnico').eq('estado','entregada'), 'fecha_entrega').order('created_at',{ascending:false}))
+    ]);
+    if(rg.error || !rg.data) throw new Error(rg.error ? rg.error.message : 'sin datos');
+    if(clave !== (_garTodo ? 'todo' : _garMes) || !cont.isConnected) return; // cambió el mes mientras cargaba
+    const lista = rg.data;
+    if(!lista.length) { cont.innerHTML = '<div class="ad-vacio">'+(_garTodo?'Todavía no hay garantías registradas.':'No entró ninguna garantía en '+_nomMes(_garMes)+'.')+'</div>'; return; }
+    // Si después corrigieron el técnico de la orden anterior, vale el corregido
+    const ids = [...new Set(lista.map(g => garantiaInfo(g).orden))], tecDe = {};
+    for(let i = 0; i < ids.length; i += 100) {
+      const { data } = await db.from('ordenes').select('id,tecnico').in('id', ids.slice(i, i+100));
+      (data||[]).forEach(o => tecDe[o.id] = o.tecnico || '');
+    }
+    const tecnicoDe = g => { const i = garantiaInfo(g); return (i.orden in tecDe ? tecDe[i.orden] : i.tecnico) || 'Sin técnico'; };
+    const esGar = new Set(lista.map(g => g.id)), entregadas = {};
+    (re.data||[]).forEach(o => { if(!esGar.has(o.id)) { const t = o.tecnico || 'Sin técnico'; entregadas[t] = (entregadas[t]||0) + 1; } });
+    const porTec = {}; lista.forEach(g => { const t = tecnicoDe(g); (porTec[t] = porTec[t] || []).push(g); });
+    const n = (arr, res) => arr.filter(g => (garantiaInfo(g).resultado||'') === res).length;
+    let h = '<div class="ad-nota">Se le cuentan a quien hizo el trabajo anterior. El número grande son las marcadas como <b>Garantía</b>.</div>';
+    Object.entries(porTec).sort((a,b) => n(b[1],'nuestra')-n(a[1],'nuestra') || b[1].length-a[1].length).forEach(([t,arr]) => {
+      const pend = n(arr,'');
+      h += '<div class="gar-tec"><b>'+_escA(t)+'</b><span class="n">'+n(arr,'nuestra')+'</span><small>Volvieron '+arr.length+': '
+        + [n(arr,'nuestra')+' garantía', n(arr,'nuevo')+' daño nuevo', pend ? pend+' sin marcar' : ''].filter(Boolean).join(' · ')
+        + (re.data ? '<br>Entregó '+(entregadas[t]||0)+' órdenes '+(_garTodo?'en total':'en el mes') : '') + '</small></div>';
+    });
+    h += '<div class="ad-card-t" style="margin-top:16px">Una por una</div><div class="cal-lista">';
+    lista.forEach(g => {
+      const i = garantiaInfo(g);
+      h += '<div class="cal-item"><div class="cal-item-top"><button class="cal-orden" onclick="abrirModalTecnico(\''+_escA(g.id)+'\')">'+_escA(g.id)+'</button>'
+        + '<span class="cal-quien">'+_escA(g.nombre||'')+' · Técnico: '+_escA(tecnicoDe(g))+'</span><span class="cal-fecha">'+_escA(formatFecha(g.fecha))+'</span></div>'
+        + '<div class="cal-com sin">Viene de '+_escA(i.orden)+' ('+_escA(String(i.servicio||'').replace(/^Otro:\s*/,''))+') · '+(GAR_RES[i.resultado]||'Sin marcar')+' · '+_escA(CLI_EST[g.estado]||g.estado)+'</div></div>';
+    });
+    cont.innerHTML = h + '</div>';
+  } catch(e) { console.warn('garantias', e.message); cont.innerHTML = '<div class="ad-vacio">No se pudieron leer las garantías. Revisa el internet.</div>'; }
+}
+
 // ===== Cancelar orden (el cliente no trajo el vehículo o ya no quiere el servicio) =====
 // La orden NO se borra: pasa a estado "cancelada", sale de pendientes/conteos/técnicos y queda en el Historial.
 // El motivo, quién y cuándo quedan en ordenes.cambios (que:'cancelada'). Se puede reabrir.
@@ -4819,7 +5041,7 @@ function reenviarWARecepcion(ordenId) {
   if(!o || o.id !== ordenId) { showToast('Abre la orden de nuevo e intenta otra vez'); return; }
   const taller = cfg.nombre || 'ReparaTuEco';
   const nombre = String(o.nombre || '').split(' ')[0];
-  const msg = msgOrdenRegistrada(nombre, taller, ordenId, [o.marca, o.referencia, o.color_vehiculo].filter(Boolean).join(' · '), o.servicio);
+  const msg = msgOrdenRegistrada(nombre, taller, ordenId, [o.marca, o.referencia, o.color_vehiculo].filter(Boolean).join(' · '), o.servicio, garantiaInfo(o)?.orden);
   let t = String(o.tel || '').replace(/\D/g,'');
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
@@ -5431,6 +5653,7 @@ async function abrirModalHistorial(id) {
       <div style="font-size:18px;font-weight:600;margin-top:3px;">${o.nombre}</div>
       <div style="margin-top:6px;">${estadoBadge(o.estado)}</div>
     </div>
+    ${omGarantiaHTML(o, false)}<div id="om-gar-vino-${o.id}"></div>
     ${o.estado==='cancelada' ? omCanceladaHTML(o, usuarioActual && ['admin','recepcion'].includes(usuarioActual.rol)) : ''}
     <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2);margin-bottom:14px;">
       <div>📱 ${o.tel}</div>
@@ -5443,8 +5666,10 @@ async function abrirModalHistorial(id) {
     ${o.repuestos&&o.repuestos.length?`<div style="margin-bottom:12px;"><div class="card-title">Repuestos</div>${o.repuestos.map(r=>`<div style="font-size:13px;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>${r.nombre}</span><span style="color:var(--green);font-family:var(--mono);">${r.precio?'$'+Number(r.precio).toLocaleString('es-CO'):''}</span></div>`).join('')}</div>`:''}
     ${fotos.length?`<div style="margin-bottom:14px;"><div class="card-title">Fotos</div><div class="photo-grid">${fotos.map(u=>`<img class="photo-thumb" src="${u}" onclick="window.open('${u}','_blank')">`).join('')}</div></div>`:''}
     ${o.estado==='listo'?`<button class="btn btn-wa" style="width:100%;margin-bottom:8px;" onclick="enviarWA('lista',${JSON.stringify(o).replace(/"/g,'&quot;')})">WhatsApp — listo para recoger</button>`:''}
-    ${o.estado==='entregada'?`<button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="reimprimirReciboOrden('${o.id}')">🧾 Recibo de pago (imprimir o WhatsApp)</button>`:''}
+    ${o.estado==='entregada'?`<button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="garantiaIniciar('${o.id}',this)">Entró por garantía</button>`:''}
+    ${o.estado==='entregada'&&!(garantiaInfo(o)&&!Number(o.valor_pagado||0))?`<button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="reimprimirReciboOrden('${o.id}')">🧾 Recibo de pago (imprimir o WhatsApp)</button>`:''}
     <button class="btn btn-ghost" style="width:100%;" onclick="closeModal()">Cerrar</button>`;
+  if(o.estado === 'entregada') garantiaCargarVueltas(o.id);
 }
 async function reimprimirReciboOrden(ordenId) {
   const { data: ventasOrden } = await db.from('ventas').select('*').eq('orden_id', ordenId).eq('tipo','servicio_entregado').order('fecha',{ascending:false}).limit(1);
@@ -6198,7 +6423,7 @@ async function renderPanel() {
   listaEl.innerHTML = '';
 
   try {
-    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,created_at,fechas_estado,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=created_at.desc', {
+    const resp = await fetchTodo(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,created_at,fechas_estado,tecnico,checklist,marca,autorizaciones,aviso_admin_listo,tel,color_vehiculo,referencia,presupuesto,repuestos,fotos_ingreso,fotos_proceso,cambios&estado=in.(pendiente,en_proceso,pendiente_admin,listo)&order=created_at.desc', {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
     });
     const ordenes = await resp.json();
@@ -6513,7 +6738,7 @@ function renderPanelCards(filtradas, estado) {
           ${demorada ? `<span class="pord-demora" title="Lleva 3 días o más">⚠️ ${tiempo}</span>` : `<span class="pord-tiempo">⏱ ${tiempo}</span>`}
         </div>
         <div class="pord-nombre">${o.nombre}</div>
-        <div class="pord-serv">${o.servicio||''}</div>
+        <div class="pord-serv">${o.servicio||''}</div>${garantiaInfo(o) ? `<div>${garantiaTag(o)}</div>` : ''}
         ${vehiculo.trim() ? `<div class="pord-veh">${vehiculo}</div>` : ''}
         <div class="pord-bottom">
           ${o.tecnico ? `<span class="pord-tec"><span class="pord-av">${o.tecnico[0]}</span>${o.tecnico}</span>` : `<span class="pord-sintec">⚠️ Sin técnico</span>`}
@@ -6575,7 +6800,7 @@ async function buscarOrdenesEnBase(t, limite) {
     .split('').map(ch => V[ch] || ch).join('');
   const conds = ['nombre.imatch.' + patron, 'id.ilike.*' + limpio + '*'];
   if(digitos.length >= 3) { conds.push('tel.ilike.*' + digitos + '*'); conds.push('id.ilike.*' + digitos + '*'); }
-  const url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,marca,referencia,color_vehiculo,tel,fotos_ingreso,fotos_proceso'
+  const url = SUPA_URL + '/rest/v1/ordenes?select=id,nombre,servicio,estado,fecha,tecnico,marca,referencia,color_vehiculo,tel,fotos_ingreso,fotos_proceso,cambios'
     + '&or=(' + encodeURIComponent(conds.join(',')) + ')&order=created_at.desc&limit=' + (limite || 30);
   const r = await fetch(url, {headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}});
   if(!r.ok) throw new Error('HTTP '+r.status);
@@ -6600,7 +6825,7 @@ async function _buscarOrdenHome(t) {
         <div class="pord-info">
           <div class="pord-top"><span class="pord-id">${o.id}</span><span class="hb-est" style="color:${c};border-color:${c}">${lbl[o.estado]||o.estado}</span></div>
           <div class="pord-nombre">${o.nombre||''}</div>
-          <div class="pord-serv">${o.servicio||''}</div>
+          <div class="pord-serv">${o.servicio||''}</div>${garantiaInfo(o) ? `<div>${garantiaTag(o)}</div>` : ''}
           ${veh.trim() ? `<div class="pord-veh">${veh}</div>` : ''}
           <div class="pord-veh">📅 ${fecha}${o.tecnico ? ' · 👤 ' + o.tecnico : ''}</div>
         </div>
@@ -6613,6 +6838,7 @@ async function _buscarOrdenHome(t) {
 }
 
 async function marcarEntregada(ordenId) {
+  if(await garantiaEntregaSinCobro(ordenId)) return; // garantía en $0: no pasa por caja
   // Mostrar confirmación con advertencia de pago
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.5);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
