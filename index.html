@@ -4464,7 +4464,7 @@ async function omAnotarCambio(id, que, antes, despues) {
 //   {que:'garantia', orden:'ORD-1993', tecnico, servicio, entregada, resultado:'' | 'nuestra' | 'nuevo', por, fecha}
 // "tecnico" es quien hizo el trabajo anterior: a esa persona se le cuenta la garantía. No necesita SQL.
 const GAR_ICO = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>';
-const GAR_RES = {nuestra:'Falla nuestra', nuevo:'Daño nuevo'};
+const GAR_RES = {nuestra:'Garantía', nuevo:'Daño nuevo'};
 let _garantiaOrig = null; // orden anterior, mientras se llena Nueva orden
 let _garMes = '', _garTodo = false;
 function garantiaInfo(o) {
@@ -4629,11 +4629,11 @@ async function renderGarantias() {
     (re.data||[]).forEach(o => { if(!esGar.has(o.id)) { const t = o.tecnico || 'Sin técnico'; entregadas[t] = (entregadas[t]||0) + 1; } });
     const porTec = {}; lista.forEach(g => { const t = tecnicoDe(g); (porTec[t] = porTec[t] || []).push(g); });
     const n = (arr, res) => arr.filter(g => (garantiaInfo(g).resultado||'') === res).length;
-    let h = '<div class="ad-nota">Se le cuentan a quien hizo el trabajo anterior. Las de <b>falla nuestra</b> son las que hay que revisar con el técnico.</div>';
+    let h = '<div class="ad-nota">Se le cuentan a quien hizo el trabajo anterior. El número grande son las marcadas como <b>Garantía</b>.</div>';
     Object.entries(porTec).sort((a,b) => n(b[1],'nuestra')-n(a[1],'nuestra') || b[1].length-a[1].length).forEach(([t,arr]) => {
       const pend = n(arr,'');
-      h += '<div class="gar-tec"><b>'+_escA(t)+'</b><span class="n">'+arr.length+'</span><small>'
-        + [n(arr,'nuestra')+' falla nuestra', n(arr,'nuevo')+' daño nuevo', pend ? pend+' sin marcar' : ''].filter(Boolean).join(' · ')
+      h += '<div class="gar-tec"><b>'+_escA(t)+'</b><span class="n">'+n(arr,'nuestra')+'</span><small>Volvieron '+arr.length+': '
+        + [n(arr,'nuestra')+' garantía', n(arr,'nuevo')+' daño nuevo', pend ? pend+' sin marcar' : ''].filter(Boolean).join(' · ')
         + (re.data ? '<br>Entregó '+(entregadas[t]||0)+' órdenes '+(_garTodo?'en total':'en el mes') : '') + '</small></div>';
     });
     h += '<div class="ad-card-t" style="margin-top:16px">Una por una</div><div class="cal-lista">';
