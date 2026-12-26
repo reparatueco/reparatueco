@@ -1068,6 +1068,10 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-hb:disabled{opacity:.6}
 .cd-hb-wa{background:rgba(37,211,102,.12)!important;border-color:rgba(37,211,102,.45);color:#4ade80!important}.cd-hb-wa svg{stroke:#4ade80}
 .rp-ok{width:54px;height:54px;border-radius:50%;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:rgba(34,197,94,.15)!important;color:#4ade80!important;border:2px solid rgba(74,222,128,.5)}
+.al-cuenta .al-total{border-top:1px solid rgba(255,255,255,.1);margin-top:4px;padding-top:7px;font-weight:800;color:#4ade80!important}.al-cuenta .al-total span{color:#4ade80!important}
+.al-cuenta .al-falta span:last-child{color:#fbbf24!important}
+.al-aviso{font-size:12.5px;line-height:1.45;color:#fde68a!important;background:rgba(251,191,36,.1)!important;border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:8px 10px;margin-top:8px}
+.al-cuenta + .rp-pregunta,.al-aviso + .rp-pregunta{margin-top:12px}
 .rp-pregunta{font-size:13px;font-weight:700;color:#cbd5e1!important;text-align:center;margin-top:4px}
 .rp-wa-off{opacity:.6}.rp-wa-ayuda{font-size:12.5px;line-height:1.45;color:#cbd5e1!important;margin-top:8px;text-align:center}
 .rp-wa-caja{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
@@ -2924,13 +2928,37 @@ function msgOrdenRegistrada(nombre, taller, id, vehiculo, servicio, garantiaDe) 
     + 'Te avisaremos apenas esté listo. 🙌\n\n'
     + '📲 *Sigue tu orden aquí* para que veas las fotos y el estado de lo que le estamos realizando a tu vehículo:\n' + linkOrden(id);
 }
-function msgOrdenLista(nombre, taller, id) {
+// Cuenta de una orden para el cliente: cada repuesto / mano de obra, total, abonos y lo que falta por pagar.
+// Mismo cálculo de la orden y de estado.html: presupuesto + repuestos (sin servicios extra) - abonos.
+function cuentaDeOrden(o, abonos) {
+  const items = [];
+  if(Number(o.presupuesto||0) > 0) items.push({nombre: o.servicio || 'Servicio', valor: Number(o.presupuesto)});
+  (o.repuestos||[]).filter(r => !r._tipo).forEach(r => {
+    const nombre = String(r.nombre||'').trim(), valor = Number(r.precio||0);
+    if(nombre || valor > 0) items.push({nombre: nombre || 'Repuesto', valor});
+  });
+  const total = items.reduce((s,i) => s+i.valor, 0);
+  const abonado = (abonos||[]).reduce((s,a) => s+Number(a.valor||0), 0);
+  return {items, total, abonado, saldo: Math.max(0, total-abonado), sinPrecio: items.filter(i => !i.valor).length};
+}
+function msgCuentaOrden(c) {
+  if(!c || !(c.total > 0)) return ''; // sin precios anotados: el mensaje sale sin cuenta
+  let m = '🔧 *Lo que le hicimos a tu vehículo:*\n';
+  c.items.forEach(i => { m += '• ' + i.nombre + (i.valor > 0 ? ': ' + _pesos(i.valor) : '') + '\n'; });
+  m += '\n💰 *TOTAL: ' + _pesos(c.total) + '*\n';
+  if(c.abonado > 0) {
+    m += '💵 Ya abonaste: ' + _pesos(c.abonado) + '\n';
+    m += (c.saldo > 0 ? '⏳ *Te falta pagar: ' + _pesos(c.saldo) + '*' : '✅ *PAGADO COMPLETO*') + '\n';
+  }
+  return m + WA_LINEA + '\n\n';
+}
+function msgOrdenLista(nombre, taller, id, cuenta) {
   return '¡Hola ' + (nombre || '') + '! 🎉\n\n'
     + 'Tu vehículo ya está *LISTO* para recoger ✅\n'
     + WA_LINEA + '\n'
     + '🧾 *Orden:* ' + id + '\n'
     + '🏪 *Taller:* ' + taller + '\n'
-    + WA_LINEA + '\n\n'
+    + WA_LINEA + '\n' + (msgCuentaOrden(cuenta) || '\n')
     + 'Puedes pasar dentro de nuestro horario de atención o escribirnos para coordinar la entrega. 🛵⚡\n\n'
     + '¡Te esperamos! 😊\n\n'
     + '📲 *Ver tu orden:*\n' + linkOrden(id);
@@ -3705,8 +3733,7 @@ function enviarWA(tipo, orden) {
     msg = msgOrdenRegistrada(nombre, taller, numOrden, [marca,ref,color].filter(Boolean).join(' · '), serv, _garantiaOrig?.id);
     tel=tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
   } else if(tipo==='lista'&&orden){
-    msg = msgOrdenLista(orden.nombre, taller, orden.id);
-    tel=orden.tel.replace(/\D/g,''); if(!tel.startsWith('57')) tel='57'+tel;
+    hojaAvisoLista(orden.id, orden.nombre, orden.tel); return;
   }
   window.open(`https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`, '_blank');
 }
@@ -4297,10 +4324,11 @@ async function omAprobarLista(id, nombre, tel, btn) {
   abrirModalTecnico(id);
 }
 async function omAvisarLista(id, nombre, tel) {
-  await adminAvisarListoCliente(id, nombre, tel);
-  ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
-  allOrdenes = [];
-  abrirModalTecnico(id);
+  await adminAvisarListoCliente(id, nombre, tel, () => {
+    ['vt_tec_pendiente','vt_tec_en_proceso','vt_tec_listo','vt_all_ordenes'].forEach(k=>localStorage.removeItem(k));
+    allOrdenes = [];
+    abrirModalTecnico(id);
+  });
 }
 async function cambiarEstado(id, estado) {
   await guardarDiagRepuestos(id);
@@ -5018,12 +5046,47 @@ function reenviarWARecepcion(ordenId) {
   if(!t.startsWith('57')) t='57'+t;
   window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
 }
-function reenviarWAListo(ordenId, nombre, tel) {
-  const taller = cfg.nombre || 'ReparaTuEco';
-  const msg = msgOrdenLista(nombre, taller, ordenId);
-  let t = tel.replace(/\D/g,'');
-  if(!t.startsWith('57')) t='57'+t;
-  window.open('https://api.whatsapp.com/send?phone='+t+'&text='+encodeURIComponent(msg),'_blank');
+function reenviarWAListo(ordenId, nombre, tel) { return hojaAvisoLista(ordenId, nombre, tel); }
+// Aviso "tu vehículo está listo" con la cuenta. Lee la orden y los abonos en el momento (los precios pudieron
+// cambiar), muestra la cuenta para revisarla y deja el botón de WhatsApp. alEnviar: al abrir WhatsApp.
+let _avisoListaOcupado = false;
+async function hojaAvisoLista(ordenId, nombre, tel, alEnviar) {
+  if(_avisoListaOcupado) return;
+  _avisoListaOcupado = true;
+  try {
+    await omGuardarPendiente(); // si acaban de escribir un precio, primero se guarda
+    const [ro, ra] = await Promise.all([
+      db.from('ordenes').select('servicio,presupuesto,repuestos').eq('id', ordenId).single(),
+      db.from('caja').select('valor').eq('tipo','abono_orden').ilike('concepto', '%"orden_id":"'+ordenId+'"%')
+    ]);
+    // Sin los abonos el saldo saldría mal: mejor no enviar nada
+    if(ro.error || !ro.data || ra.error) throw new Error('sin datos');
+    const c = cuentaDeOrden(ro.data, ra.data);
+    let det = '';
+    if(c.total > 0) {
+      const fila = (t, v, cls) => '<div'+(cls?' class="'+cls+'"':'')+'><span>'+_escH(t)+'</span><span>'+v+'</span></div>';
+      det += '<div class="cd-hoja-items al-cuenta">';
+      c.items.forEach(i => { det += fila(i.nombre, i.valor > 0 ? _pesos(i.valor) : 'sin precio', i.valor > 0 ? '' : 'al-falta'); });
+      det += fila('Total', _pesos(c.total), 'al-total');
+      if(c.abonado > 0) det += fila('Ya abonó', '− '+_pesos(c.abonado)) + fila('Falta por pagar', _pesos(c.saldo), 'al-total');
+      det += '</div>';
+    }
+    if(!(c.total > 0)) det += '<div class="al-aviso">⚠️ Esta orden no tiene precios. El mensaje saldrá sin el total. Si quieres que salga, anota los valores en la orden primero.</div>';
+    else if(c.sinPrecio) det += '<div class="al-aviso">⚠️ Hay algo sin precio y no suma en el total.</div>';
+    hojaReciboPago({
+      titulo: 'Avisar que está lista',
+      sub: _escH(nombre||'Cliente')+' · '+_escH(ordenId),
+      detalle: det,
+      pregunta: c.total > 0 ? 'Esto le llega al cliente. ¿Está bien?' : '',
+      tel,
+      waBtn: 'Enviar por WhatsApp',
+      waQue: 'el mensaje',
+      alEnviar,
+      mensaje: msgOrdenLista(nombre, cfg.nombre || 'ReparaTuEco', ordenId, c)
+    });
+  } catch(e) {
+    showToast('❌ No se pudo cargar la cuenta. Revisa el internet e intenta otra vez');
+  } finally { _avisoListaOcupado = false; }
 }
 
 function pedirCalificacionWA(ordenId, nombre, tel) {
@@ -5661,9 +5724,10 @@ function msgReciboAbono(d) {
 }
 const _ICO_WA = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
 // op: {ok, titulo, sub, tel, imprimir(), mensaje (texto o promesa)}
+// Opcionales: detalle (html), pregunta, waQue (qué se envía), alEnviar(). Sin imprimir() no sale el botón de imprimir.
 function hojaReciboPago(op) {
   document.querySelectorAll('.rp-fondo').forEach(x => x.remove());
-  let msgListo = null;
+  let msgListo = null, enviado = false;
   const pMsg = Promise.resolve(op.mensaje).then(t => (msgListo = t || '')).catch(() => (msgListo = ''));
   const ov = document.createElement('div');
   ov.className = 'cd-hoja-fondo rp-fondo';
@@ -5672,21 +5736,23 @@ function hojaReciboPago(op) {
   if(op.ok) h += '<div class="rp-ok">✓</div>';
   h += '<div class="cd-hoja-tit" style="text-align:center">'+_escH(op.titulo)+'</div>';
   if(op.sub) h += '<div class="cd-hoja-sub" style="text-align:center">'+op.sub+'</div>';
-  h += '<div class="rp-pregunta">¿Qué hacemos con el recibo?</div>';
+  if(op.detalle) h += op.detalle;
+  const pregunta = op.pregunta == null ? '¿Qué hacemos con el recibo?' : op.pregunta;
+  if(pregunta) h += '<div class="rp-pregunta">'+pregunta+'</div>';
   h += '<div class="cd-hoja-bts" style="margin-top:8px">';
-  h += '<button class="cd-hb" id="rp-imp">'+CD_ICO.imp+(op.impTxt||'Imprimir recibo')+'</button>';
+  if(op.imprimir) h += '<button class="cd-hb" id="rp-imp">'+CD_ICO.imp+(op.impTxt||'Imprimir recibo')+'</button>';
   let telIni = op.tel;
   if(op.telKey && !telIni) { try { telIni = localStorage.getItem(op.telKey) || ''; } catch(e) {} }
   h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
   h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
-  h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando el recibo…</span></a>';
+  h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando '+(op.waQue||'el recibo')+'…</span></a>';
   h += '<div class="rp-wa-ayuda" id="rp-wa-ayuda" style="display:none"></div></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
   ov.innerHTML = h;
   document.body.appendChild(ov);
   const bImp = ov.querySelector('#rp-imp'), bWa = ov.querySelector('#rp-wa'), inTel = ov.querySelector('#rp-tel');
-  bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
+  if(bImp) bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
   // El botón de WhatsApp es un enlace de verdad (no window.open), así el iPhone y la app instalada no lo bloquean.
   const txtWa = op.waBtn || 'Enviar recibo por WhatsApp';
   const urlWa = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value)+'&text='+encodeURIComponent(msgListo||'');
@@ -5694,7 +5760,7 @@ function hojaReciboPago(op) {
   inTel.addEventListener('input', pintarWa);
   pMsg.then(() => { bWa.classList.remove('rp-wa-off'); bWa.lastChild.textContent = txtWa; pintarWa(); });
   bWa.onclick = e => {
-    if(msgListo == null) { e.preventDefault(); showToast('Un momento, preparando el recibo…'); return; }
+    if(msgListo == null) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
     const tel = _cotTel(inTel.value);
     if(tel.length < 12) { e.preventDefault(); showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return; }
     bWa.href = urlWa();
@@ -5703,8 +5769,9 @@ function hojaReciboPago(op) {
     try { if(navigator.clipboard) navigator.clipboard.writeText(msgListo).catch(() => {}); } catch(err) {}
     const ay = ov.querySelector('#rp-wa-ayuda');
     ay.style.display = '';
-    ay.innerHTML = 'Se abrió WhatsApp con el recibo. <b>Allá toca la flecha de Enviar</b> para que le llegue al cliente.<br>Si el mensaje sale vacío, mantén el dedo en la caja de texto y elige <b>Pegar</b>.';
+    ay.innerHTML = 'Se abrió WhatsApp con '+(op.waQue||'el recibo')+'. <b>Allá toca la flecha de Enviar</b> para que le llegue al cliente.<br>Si el mensaje sale vacío, mantén el dedo en la caja de texto y elige <b>Pegar</b>.';
     bWa.lastChild.textContent = 'Abrir WhatsApp otra vez';
+    if(op.alEnviar && !enviado) { enviado = true; Promise.resolve(op.alEnviar()).catch(() => {}); }
   };
   ov.querySelector('#rp-cerrar').onclick = () => ov.remove();
 }
@@ -7187,21 +7254,17 @@ Esperamos tu respuesta. 🚲⚡`;
   abrirModalTecnico(ordenId);
 }
 
-async function adminAvisarListoCliente(ordenId, nombreCliente, telCliente) {
-  const cfg2 = JSON.parse(localStorage.getItem('vt_config') || '{}');
-  const taller = cfg2.nombre || 'ReparaTuEco';
-  const msg = msgOrdenLista(nombreCliente, taller, ordenId);
-  let tel = telCliente.replace(/\D/g,'');
-  if(!tel.startsWith('57')) tel='57'+tel;
-  window.open('https://api.whatsapp.com/send?phone='+tel+'&text='+encodeURIComponent(msg),'_blank');
-  // Quitar flag de aviso pendiente
-  await fetch(SUPA_URL+'/rest/v1/ordenes?id=eq.'+ordenId, {
-    method:'PATCH',
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-    body: JSON.stringify({aviso_admin_listo: false})
+async function adminAvisarListoCliente(ordenId, nombreCliente, telCliente, despues) {
+  await hojaAvisoLista(ordenId, nombreCliente, telCliente, async () => {
+    // Quitar flag de aviso pendiente (solo cuando de verdad se abrió WhatsApp)
+    await fetch(SUPA_URL+'/rest/v1/ordenes?id=eq.'+ordenId, {
+      method:'PATCH',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({aviso_admin_listo: false})
+    });
+    actualizarBadge();
+    if(despues) despues();
   });
-  actualizarBadge();
-  showToast('✅ WhatsApp enviado al cliente');
 }
 
 
