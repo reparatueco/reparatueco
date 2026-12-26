@@ -5426,9 +5426,10 @@ function msgReciboAbono(d) {
   const nombre = String(d.nombre||'').trim().split(/\s+/)[0] || '';
   let m = 'Hola'+(nombre?' *'+nombre+'*':'')+' 👋\nRecibimos tu *abono* 🧾\n\n';
   if(d.orden) m += '📋 Orden: *'+d.orden+'*'+(d.servicio?' · '+d.servicio:'')+'\n';
+  if(d.producto) m += '📦 Encargo: '+(d.encargo?'*'+d.encargo+'* · ':'')+d.producto+'\n';
   m += '📅 '+_fechaHoraCO(d.fecha)+'\n\n';
   m += '💵 Abono: *'+_pesos(d.abono)+'*'+(d.partes&&d.partes.length?' ('+_medioTxt(d.partes)+')':'')+'\n';
-  if(d.total > 0) m += 'Valor del servicio: '+_pesos(d.total)+'\n';
+  if(d.total > 0) m += (d.producto ? 'Valor total: ' : 'Valor del servicio: ')+_pesos(d.total)+'\n';
   m += 'Total abonado: '+_pesos(d.totalAbonado)+'\n';
   if(d.total > 0) m += (d.pendiente > 0 ? '⏳ *Saldo pendiente: '+_pesos(d.pendiente)+'*' : '✅ *PAGADO COMPLETO*')+'\n';
   return m + _pieMsgRecibo();
@@ -5482,19 +5483,31 @@ function hojaReciboPago(op) {
   };
   ov.querySelector('#rp-cerrar').onclick = () => ov.remove();
 }
-// Recibo del pago final de una orden (venta tipo servicio_entregado)
-function hojaReciboVenta(venta, recienGuardado) {
+// Recibo de una venta: pago final de una orden, venta de mostrador, accesorios o encargo entregado
+function hojaReciboVenta(venta, recienGuardado, tituloOk) {
   const mensaje = (abonoAplicadoVenta(venta) > 0
     ? abonosPreviosDeVentas([venta]).then(mp => lineasAbonosVenta(venta, mp[venta.id || venta.orden_id])).catch(() => lineasAbonosVenta(venta, []))
     : Promise.resolve([])).then(l => msgReciboVenta(venta, l));
   const hoy = pagadoVenta(venta);
   hojaReciboPago({
     ok: recienGuardado,
-    titulo: recienGuardado ? 'Pago guardado' : 'Recibo de pago',
+    titulo: recienGuardado ? (tituloOk || 'Pago guardado') : 'Recibo de pago',
     sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
     tel: venta.cliente_tel,
     imprimir: () => imprimirReciboCaja(venta),
     mensaje
+  });
+}
+// Recibo de un abono de encargo. datos: {nombre, cc, tel, producto, total}
+function hojaReciboAbonoEncargo(datos, num, abono, totalAbonado, partes, fecha, recienGuardado) {
+  const total = Number(datos.total||0), pendiente = Math.max(0, total - totalAbonado);
+  hojaReciboPago({
+    ok: recienGuardado,
+    titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
+    sub: _escA(datos.nombre||'Cliente')+(num?' · '+_escH(num):'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
+    tel: datos.tel,
+    imprimir: () => imprimirReciboAbono({...datos, nombre:(datos.nombre||'')+(num?' · '+num:'')}, abono, totalAbonado, total - totalAbonado, partes),
+    mensaje: msgReciboAbono({nombre:datos.nombre, encargo:num, producto:datos.producto||'Encargo', fecha, abono, totalAbonado, total, pendiente, partes})
   });
 }
 // Recibo de un abono de la orden abierta. abId = id de una fila del abono (si fue mixto, junta todas sus filas).
@@ -7911,7 +7924,7 @@ function ventaAccesorios() {
   h += '<button class="ad-btn2 acc-mas" onclick="accAgregarLinea()">+ Otro accesorio</button>';
   h += '<div class="acc-lbl">¿Cómo pagó?</div><div class="iv-chips" id="acc-met">'+ACC_METODOS.map(m=>'<button class="iv-chip'+(m[0]===_accMetodo?' on':'')+'" data-m="'+m[0]+'" onclick="accMetodo(this.dataset.m)">'+m[1]+'</button>').join('')+'</div>';
   h += '<div class="iv-form"><label class="iv-full">Cliente (opcional)<input id="acc-cliente" class="iv-in" maxlength="60" placeholder="Nombre del cliente"></label></div>';
-  h += '<label class="vt-recibo"><input type="checkbox" id="acc-recibo" '+(localStorage.getItem('rte_recibo_venta')==='no'?'':'checked')+' onchange="localStorage.setItem(\'rte_recibo_venta\',this.checked?\'si\':\'no\')"> 🧾 Imprimir recibo para el cliente</label>';
+  h += '<label class="vt-recibo"><input type="checkbox" id="acc-recibo" '+(localStorage.getItem('rte_recibo_opciones')==='no'?'':'checked')+' onchange="localStorage.setItem(\'rte_recibo_opciones\',this.checked?\'si\':\'no\')"> 🧾 Dar recibo al cliente (imprimir o WhatsApp)</label>';
   h += '<div class="sr-total" id="acc-total"></div>';
   h += '<div class="iv-pie"><button class="ad-btn" id="acc-guardar" onclick="guardarVentaAccesorios()">Registrar venta</button></div>';
   invModal(h, '', 'acc-ov');
@@ -7981,7 +7994,7 @@ async function guardarVentaAccesorios() {
     if(!resp || !resp.ok) { showToast('❌ La venta NO se guardó (revisa el internet). Intenta de nuevo.'); return; }
     const data = await resp.json().catch(() => null);
     const guardada = (Array.isArray(data) ? data[0] : data) || venta;
-    if(document.getElementById('acc-recibo')?.checked !== false) imprimirReciboCaja(guardada);
+    if(document.getElementById('acc-recibo')?.checked !== false) hojaReciboVenta(guardada, true, 'Venta guardada');
     document.getElementById('acc-ov')?.remove();
     showToast('✓ Venta de accesorios registrada: '+_pesos(total));
     cargarVentasHoy();
@@ -8045,7 +8058,7 @@ function renderFormPago(subtotal) {
       <div class="field"><label>Teléfono</label><input type="tel" id="pago-cliente-tel" placeholder="3001234567"></div>
     </div>
     <div class="field" style="margin-bottom:18px;"><label>Orden de servicio asociada</label><input type="text" id="pago-orden-id" placeholder="ORD-001 (opcional)" oninput="this.value=this.value.toUpperCase()"></div>
-    <label class="vt-recibo"><input type="checkbox" id="pago-recibo" ${localStorage.getItem('rte_recibo_venta')==='no'?'':'checked'} onchange="localStorage.setItem('rte_recibo_venta',this.checked?'si':'no')"> 🧾 Imprimir recibo para el cliente</label>
+    <label class="vt-recibo"><input type="checkbox" id="pago-recibo" ${localStorage.getItem('rte_recibo_opciones')==='no'?'':'checked'} onchange="localStorage.setItem('rte_recibo_opciones',this.checked?'si':'no')"> 🧾 Dar recibo al cliente (imprimir o WhatsApp)</label>
 
     <!-- Método de pago -->
     <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Método de pago</div>
@@ -8230,8 +8243,7 @@ async function _procesarVentaInterno(total) {
     }
   }
 
-  if(document.getElementById('pago-recibo')?.checked !== false) imprimirReciboCaja(ventaGuardada||venta);
-  else showToast('✓ Venta guardada sin recibo. Si lo piden después, se reimprime desde Caja del día.');
+  if(document.getElementById('pago-recibo')?.checked !== false) hojaReciboVenta(ventaGuardada||venta, true, 'Venta guardada');
   // Clear cart
   carritoVenta = [];
   renderTablaPos();
@@ -8407,7 +8419,7 @@ function cdAccionesVenta(vid) {
   h += '<div class="cd-hoja-bts">';
   if(oid) h += '<button class="cd-hb" data-oid="'+_escH(oid)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();abrirOrdenDesdeCaja(this.dataset.oid)">'+CD_ICO.orden+'Ver la orden</button>';
   if(!anulada) {
-    h += '<button class="cd-hb" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();imprimirVenta(this.dataset.vid)">'+CD_ICO.imp+'Reimprimir recibo</button>';
+    h += '<button class="cd-hb" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();reciboDeVenta(this.dataset.vid)">'+CD_ICO.imp+'Recibo (imprimir o WhatsApp)</button>';
     h += '<button class="cd-hb cd-hb-amb" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();cdCorregirVenta(this.dataset.vid)">'+CD_ICO.lapiz+'Corregir valor o medio de pago</button>';
     h += '<button class="cd-hb cd-hb-rojo" data-vid="'+_escH(v.id)+'" onclick="this.closest(\'.cd-hoja-fondo\').remove();abrirAnulacion(this.dataset.vid)">'+CD_ICO.x+'Anular venta</button>';
   }
@@ -8531,12 +8543,13 @@ async function cdcGuardar(vid) {
   }
 }
 
-async function imprimirVenta(id) {
+async function reciboDeVenta(id) {
   const resp = await fetch(SUPA_URL+'/rest/v1/ventas?id=eq.'+id+'&select=*', {
     headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const rows = await resp.json();
-  if(rows.length) imprimirReciboCaja(rows[0]);
+  }).catch(() => null);
+  const rows = resp && resp.ok ? await resp.json() : [];
+  if(!rows.length) { showToast('❌ No se pudo abrir el recibo (revisa el internet)'); return; }
+  hojaReciboVenta(rows[0], false);
 }
 
 function abrirAnulacion(ventaId) {
@@ -10766,7 +10779,7 @@ function tarjetaEncargo(e, puedeCobrar) {
     if(d.tel) h += '<button class="wa" onclick="avisarEncargo('+i+')">Avisar que llegó</button>';
     h += '<button class="abg-go" onclick="entregarEncargo('+i+')">Entregar y cobrar</button>';
     h += '</div>';
-    h += '<div class="abg-acc2"><button onclick="imprimirRecibosAbono('+i+')">Reimprimir recibo</button>';
+    h += '<div class="abg-acc2"><button onclick="reciboUltimoAbono('+i+')">🧾 Recibo (imprimir o WhatsApp)</button>';
     if(!e.num) h += '<button onclick="marcarEncargoEntregadoAntes('+i+')">Ya se entregó antes</button>';
     h += '</div>';
   } else if(e.estado==='entregado') {
@@ -10941,7 +10954,7 @@ function abrirFormEncargo(i) {
   h += '<div class="row2"><div class="field"><label>Valor del abono $</label><input type="number" id="enc-valor" placeholder="100000" oninput="mixAbCalc(\'enc\')"></div>'+_selMetodoHTML('enc-metodo','enc')+'</div>';
   h += htmlMixtoAbono('enc');
   h += '<div class="abg-box-nota">El abono queda guardado. No cuenta como ingreso del día.</div>';
-  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="guardarAbonoEncargo('+(e?i:'null')+',this)">Guardar abono e imprimir recibo</button>';
+  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="guardarAbonoEncargo('+(e?i:'null')+',this)">Guardar abono</button>';
   h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
   _overlayAbg(h);
 }
@@ -10986,10 +10999,10 @@ async function guardarAbonoEncargo(i, btn) {
     const totalAbonado = Number(enc.abonado||0) + valor;
     btn?.closest('.abg-ov')?.remove();
     showToast('✓ Abono guardado en '+enc.num);
-    imprimirReciboAbono({...conc, nombre:(conc.nombre||'')+' · '+enc.num}, valor, totalAbonado, Number(conc.total) - totalAbonado, partes);
+    hojaReciboAbonoEncargo(conc, enc.num, valor, totalAbonado, partes, ahora, true);
   } catch(err) {
     showToast('❌ '+err.message);
-    if(btn){ btn.disabled = false; btn.textContent = 'Guardar abono e imprimir recibo'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Guardar abono'; }
   } finally { _encOcupado = false; renderAbonos(); }
 }
 
@@ -11003,7 +11016,7 @@ function entregarEncargo(i) {
   h += '<div class="big"><span>Saldo a cobrar hoy</span><b>'+_pesos(e.saldo)+'</b></div></div>';
   if(e.saldo > 0) h += _selMetodoHTML('enc-ent-metodo');
   h += '<div class="abg-box-nota">Se registra una sola venta por '+_pesos(totalVenta)+'. Al cajón solo entra el saldo de hoy.</div>';
-  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="confirmarEntregaEncargo('+i+',this)">Entregar e imprimir recibo</button>';
+  h += '<button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="confirmarEntregaEncargo('+i+',this)">Entregar y cobrar</button>';
   h += '<button class="btn btn-ghost" style="width:100%;" onclick="this.closest(\'.abg-ov\').remove()">Cancelar</button>';
   _overlayAbg(h);
 }
@@ -11039,11 +11052,11 @@ async function confirmarEntregaEncargo(i, btn) {
     try { await _guardarFilaEncargo(e, {estado:'entregado', entregado_en:new Date().toISOString(), venta_id:venta?.id||null}); }
     catch(err) { showToast('⚠ La venta quedó guardada, pero el encargo no cambió a entregado. Márcalo a mano.'); }
     btn?.closest('.abg-ov')?.remove();
-    imprimirReciboCaja(venta || {items:[], total:totalVenta, ...pagos});
+    hojaReciboVenta(venta || {items:[], total:totalVenta, cliente_nombre:e.datos.nombre, cliente_tel:e.datos.tel, ...pagos}, true, 'Encargo entregado');
     showToast('✅ Encargo '+e.num+' entregado');
   } catch(err) {
     showToast('❌ '+err.message);
-    if(btn){ btn.disabled = false; btn.textContent = 'Entregar e imprimir recibo'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Entregar y cobrar'; }
   } finally { _encOcupado = false; renderAbonos(); }
 }
 
@@ -11112,13 +11125,13 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
   w.document.close();
 }
 
-function imprimirRecibosAbono(i) {
+function reciboUltimoAbono(i) {
   const e = _encLista[i]; if(!e || !e.abonos.length) { showToast('Este encargo no tiene abonos'); return; }
   const ultimo = e.abonos[e.abonos.length-1];
   const mx = ultimo.datos && ultimo.datos.mixto;
   const grupo = mx ? e.abonos.filter(a => a.datos && a.datos.mixto === mx) : [ultimo];
   const valUlt = grupo.reduce((s,a)=>s+Number(a.valor||0),0);
-  imprimirReciboAbono({...e.datos, nombre:(e.datos.nombre||'')+(e.num?' · '+e.num:'')}, valUlt, e.abonado, e.total - e.abonado, grupo.map(a=>[a.metodo_pago||'efectivo', Number(a.valor||0)]));
+  hojaReciboAbonoEncargo(e.datos, e.num, valUlt, e.abonado, grupo.map(a=>[a.metodo_pago||'efectivo', Number(a.valor||0)]), ultimo.fecha, false);
 }
 
 
