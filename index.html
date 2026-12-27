@@ -1074,6 +1074,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .al-cuenta + .rp-pregunta,.al-aviso + .rp-pregunta{margin-top:12px}
 .rp-pregunta{font-size:13px;font-weight:700;color:#cbd5e1!important;text-align:center;margin-top:4px}
 .rp-wa-off{opacity:.6}.rp-wa-ayuda{font-size:12.5px;line-height:1.45;color:#cbd5e1!important;margin-top:8px;text-align:center}
+.rp-wa-chat{display:block;font-size:12.5px;font-weight:600;color:#7dd3fc!important;text-align:center;text-decoration:underline;padding:10px 4px 2px}
 .rp-wa-caja{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
 .rp-mini{background:none;border:1px solid rgba(56,189,248,.35);border-radius:8px;color:#7dd3fc;font-size:11px;font-weight:600;padding:3px 7px;cursor:pointer;font-family:var(--sans)}
 .cd-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -5723,11 +5724,54 @@ function msgReciboAbono(d) {
   return m + _pieMsgRecibo();
 }
 const _ICO_WA = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+// ----- Imagen del recibo (mismo diseño que el impreso) -----
+let _h2cCarga = null;
+function _cargarHtml2canvas() {
+  if(window.html2canvas) return Promise.resolve();
+  if(!_h2cCarga) _h2cCarga = new Promise((ok, mal) => {
+    const sc = document.createElement('script');
+    sc.src = 'html2canvas.min.js';
+    sc.onload = ok;
+    sc.onerror = () => { _h2cCarga = null; sc.remove(); mal(new Error('sin html2canvas')); };
+    document.head.appendChild(sc);
+  });
+  return _h2cCarga;
+}
+// Dibuja el recibo en un marco aislado (sin los estilos oscuros de la app) y devuelve un PNG.
+async function _imagenDeRecibo(html, nombre) {
+  await _cargarHtml2canvas();
+  const fr = document.createElement('iframe');
+  fr.setAttribute('sandbox', 'allow-same-origin'); // sin scripts
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:332px;height:10px;border:0;';
+  try {
+    await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; document.body.appendChild(fr); });
+    const doc = fr.contentDocument;
+    await Promise.all([...doc.images].map(im => im.decode ? im.decode().catch(() => {}) : null));
+    fr.style.height = doc.documentElement.scrollHeight+'px';
+    const cv = await window.html2canvas(doc.body, {scale:3, backgroundColor:'#ffffff', logging:false});
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    if(!blob) throw new Error('sin imagen');
+    return new File([blob], nombre+'.png', {type:'image/png'});
+  } finally { fr.remove(); }
+}
+function _esCelular() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+function _puedeCompartir(f) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[f]})); } catch(e) { return false; } }
+// Debe llamarse directo desde el toque, con la imagen ya lista.
+function _copiarImagen(f) {
+  try { return navigator.clipboard.write([new ClipboardItem({'image/png': f})]).then(() => true, () => false); }
+  catch(e) { return Promise.resolve(false); }
+}
+function _descargarArchivo(f) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 // op: {ok, titulo, sub, tel, imprimir(), mensaje (texto o promesa)}
+// Con imagen() (html del recibo) se envía la imagen; mensaje queda de respaldo si la imagen no se puede crear.
 // Opcionales: detalle (html), pregunta, waQue (qué se envía), alEnviar(). Sin imprimir() no sale el botón de imprimir.
 function hojaReciboPago(op) {
   document.querySelectorAll('.rp-fondo').forEach(x => x.remove());
-  let msgListo = null, enviado = false;
+  let msgListo = null, enviado = false, img = null;
   const pMsg = Promise.resolve(op.mensaje).then(t => (msgListo = t || '')).catch(() => (msgListo = ''));
   const ov = document.createElement('div');
   ov.className = 'cd-hoja-fondo rp-fondo';
@@ -5746,6 +5790,7 @@ function hojaReciboPago(op) {
   h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
   h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
   h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando '+(op.waQue||'el recibo')+'…</span></a>';
+  if(op.imagen) h += '<a class="rp-wa-chat" id="rp-chat" href="#" target="_blank" rel="noopener" style="display:none">¿No te sale el cliente? Abrir su chat y pegar la imagen</a>';
   h += '<div class="rp-wa-ayuda" id="rp-wa-ayuda" style="display:none"></div></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
@@ -5755,12 +5800,59 @@ function hojaReciboPago(op) {
   if(bImp) bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
   // El botón de WhatsApp es un enlace de verdad (no window.open), así el iPhone y la app instalada no lo bloquean.
   const txtWa = op.waBtn || 'Enviar recibo por WhatsApp';
-  const urlWa = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value)+'&text='+encodeURIComponent(msgListo||'');
-  const pintarWa = () => { if(msgListo != null) bWa.href = urlWa(); };
+  const bChat = ov.querySelector('#rp-chat'), ayuda = ov.querySelector('#rp-wa-ayuda');
+  const urlChat = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value);
+  const telOk = () => { if(_cotTel(inTel.value).length >= 12) return true; showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return false; };
+  const urlWa = () => urlChat()+'&text='+encodeURIComponent(msgListo||'');
+  const pintarWa = () => { if(img) { bWa.href = urlChat(); if(bChat) bChat.href = urlChat(); } else if(msgListo != null) bWa.href = urlWa(); };
   inTel.addEventListener('input', pintarWa);
-  pMsg.then(() => { bWa.classList.remove('rp-wa-off'); bWa.lastChild.textContent = txtWa; pintarWa(); });
+  const pImg = !op.imagen ? null : Promise.resolve().then(op.imagen).then(html => _imagenDeRecibo(html, op.imgNombre || 'Recibo')).then(f => { img = f; }).catch(err => console.error('Imagen del recibo:', err));
+  let listo = false;
+  Promise.all([pMsg, pImg]).then(() => {
+    listo = true;
+    bWa.classList.remove('rp-wa-off');
+    bWa.lastChild.textContent = !op.imagen ? txtWa : img ? 'Enviar imagen del recibo' : 'Enviar recibo como texto';
+    if(op.imagen && !img) { ayuda.style.display = ''; ayuda.textContent = 'No se pudo crear la imagen del recibo. Puedes enviarlo como texto.'; }
+    if(img && _esCelular() && _puedeCompartir(img)) bChat.style.display = '';
+    pintarWa();
+  });
+  // Celular: se abre "Compartir" con la imagen y se elige WhatsApp y el chat.
+  const compartirImg = () => {
+    ayuda.style.display = '';
+    ayuda.innerHTML = 'Elige <b>WhatsApp</b>, busca el chat del cliente'+(inTel.value ? ' ('+_escH(inTel.value)+')' : '')+' y toca <b>Enviar</b>.';
+    navigator.share({files:[img]}).then(() => { bWa.lastChild.textContent = 'Enviar imagen otra vez'; }).catch(err => {
+      if(err && err.name === 'AbortError') return; // cerró la ventana de compartir
+      showToast('⚠ No se pudo compartir. Usa "Abrir su chat y pegar la imagen"');
+    });
+  };
+  const avisoPegar = copiada => {
+    ayuda.style.display = '';
+    ayuda.innerHTML = !copiada ? 'La imagen quedó en <b>Descargas</b>. Adjúntala en el chat del cliente y toca <b>Enviar</b>.'
+      : _esCelular() ? 'La imagen ya está copiada. En el chat del cliente, mantén el dedo en la caja de texto, toca <b>Pegar</b> y luego <b>Enviar</b>.'
+      : 'La imagen ya está copiada. En el chat del cliente presiona <b>Ctrl + V</b> y luego <b>Enviar</b>.';
+  };
+  // El enlace abre WhatsApp por sí solo (en el iPhone no se bloquea); aquí solo se copia la imagen.
+  if(bChat) bChat.onclick = e => {
+    if(!telOk()) { e.preventDefault(); return; }
+    bChat.href = urlChat();
+    _copiarImagen(img).then(ok => { if(ok) avisoPegar(true); else showToast('⚠ No se pudo copiar la imagen. Usa el botón verde'); });
+  };
+  // Computador: primero se copia la imagen y después se abre el chat (si se abre antes, el navegador no deja copiar).
+  const copiarYAbrir = async () => {
+    const ok = await _copiarImagen(img);
+    if(!ok) _descargarArchivo(img);
+    avisoPegar(ok);
+    bWa.lastChild.textContent = 'Abrir el chat otra vez';
+    if(!window.open(urlChat(), '_blank')) showToast('⚠ El navegador bloqueó WhatsApp. Permite ventanas emergentes.');
+  };
   bWa.onclick = e => {
-    if(msgListo == null) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
+    if(!listo) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
+    if(img) {
+      e.preventDefault();
+      if(_esCelular() && _puedeCompartir(img)) compartirImg();
+      else if(telOk()) copiarYAbrir();
+      return;
+    }
     const tel = _cotTel(inTel.value);
     if(tel.length < 12) { e.preventDefault(); showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return; }
     bWa.href = urlWa();
@@ -5787,18 +5879,23 @@ function hojaReciboVenta(venta, recienGuardado, tituloOk) {
     sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
     tel: venta.cliente_tel,
     imprimir: () => imprimirReciboCaja(venta),
+    imagen: () => htmlReciboCaja(venta),
+    imgNombre: 'Recibo'+(venta.orden_id?' '+venta.orden_id:''),
     mensaje
   });
 }
 // Recibo de un abono de encargo. datos: {nombre, cc, tel, producto, total}
 function hojaReciboAbonoEncargo(datos, num, abono, totalAbonado, partes, fecha, recienGuardado) {
   const total = Number(datos.total||0), pendiente = Math.max(0, total - totalAbonado);
+  const recibo = [{...datos, nombre:(datos.nombre||'')+(num?' · '+num:'')}, abono, totalAbonado, total - totalAbonado, partes, fecha];
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
     sub: _escA(datos.nombre||'Cliente')+(num?' · '+_escH(num):'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
     tel: datos.tel,
-    imprimir: () => imprimirReciboAbono({...datos, nombre:(datos.nombre||'')+(num?' · '+num:'')}, abono, totalAbonado, total - totalAbonado, partes),
+    imprimir: () => imprimirReciboAbono(...recibo),
+    imagen: () => htmlReciboAbono(...recibo),
+    imgNombre: 'Recibo de abono'+(num?' '+num:''),
     mensaje: msgReciboAbono({nombre:datos.nombre, encargo:num, producto:datos.producto||'Encargo', fecha, abono, totalAbonado, total, pendiente, partes})
   });
 }
@@ -5817,12 +5914,15 @@ function hojaReciboAbonoOrden(abId, recienGuardado) {
   const partes = grupo.map(a => [a.metodo_pago||'efectivo', Number(a.valor||0)]);
   const det = _jsonSeguro(todos[idx].concepto).detalle || '';
   const d = {nombre:o.nombre, tel:o.tel, orden:o.id, servicio:o.servicio, fecha:todos[idx].fecha, abono, totalAbonado, total, pendiente, partes};
+  const recibo = [{nombre:(o.nombre||'')+' · '+(o.id||''), tel:o.tel, producto:(o.servicio||'Servicio')+(det?' — '+det:''), total}, abono, totalAbonado, total>0?pendiente:0, partes, todos[idx].fecha];
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
     sub: _escA(o.nombre||'Cliente')+' · '+_escH(o.id||'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
     tel: o.tel,
-    imprimir: () => imprimirReciboAbono({nombre:(o.nombre||'')+' · '+(o.id||''), tel:o.tel, producto:(o.servicio||'Servicio')+(det?' — '+det:''), total}, abono, totalAbonado, total>0?pendiente:0, partes),
+    imprimir: () => imprimirReciboAbono(...recibo),
+    imagen: () => htmlReciboAbono(...recibo),
+    imgNombre: 'Recibo de abono '+(o.id||''),
     mensaje: msgReciboAbono(d)
   });
 }
@@ -8555,6 +8655,13 @@ async function imprimirReciboCaja(venta) {
   const w = window.open('','_blank','width=400,height=600');
   if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
   w.document.write('<p style="font-family:monospace;padding:16px;">Preparando recibo...</p>');
+  const html = await htmlReciboCaja(venta);
+  w.document.open();
+  w.document.write(html.replace('</body>', () => '<script>window.onload=()=>{window.print();}<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de venta. Lo usan la impresión y la imagen que se envía por WhatsApp.
+async function htmlReciboCaja(venta) {
   const aplicado = abonoAplicadoVenta(venta);
   let lineasAb = [];
   if(aplicado > 0) {
@@ -8572,8 +8679,7 @@ async function imprimirReciboCaja(venta) {
   if(venta.pago_transferencia>0) metodosStr.push('Transferencia: $'+Number(venta.pago_transferencia).toLocaleString('es-CO'));
   if(venta.pago_tarjeta>0) metodosStr.push('Tarjeta: $'+Number(venta.pago_tarjeta).toLocaleString('es-CO'));
 
-  w.document.open();
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
   <style>
     body{font-family:'Courier New',monospace;font-size:12px;margin:0;padding:16px;color:#000;max-width:300px;margin:0 auto;}
     .center{text-align:center;} .bold{font-weight:bold;} .line{border-top:1px dashed #000;margin:8px 0;}
@@ -8611,9 +8717,7 @@ async function imprimirReciboCaja(venta) {
   <div class="line"></div>
   <div class="center" style="margin-top:12px;">Gracias por su compra</div>
   <div class="center">ReparaTuEco 🚲⚡</div>
-  <script>window.onload=()=>{window.print();}<\/script>
-  </body></html>`);
-  w.document.close();
+  </body></html>`;
 }
 
 async function cargarVentasHoy() {
@@ -11366,15 +11470,24 @@ async function _encEntregadoAntes(i) {
   finally { _encOcupado = false; renderAbonos(); }
 }
 
-function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
+function imprimirReciboAbono(...args) {
+  const w = window.open('','_blank','width=380,height=520');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
+  w.document.write(htmlReciboAbono(...args).replace('</body>', () =>
+    '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
+    '<script>setTimeout(()=>window.print(),500);<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de abono. Lo usan la impresión y la imagen que se envía por WhatsApp.
+// cuando = fecha en que se hizo el abono (no la de hoy, si se vuelve a sacar el recibo después).
+function htmlReciboAbono(datos, abono, totalAbonado, pendiente, partes, cuando) {
   const lineasPago = (partes && partes.length) ? (partes.length > 1
     ? '<div class="row"><span>Pagó (mixto):</span><span></span></div>' + partes.map(x=>'<div class="row"><span>&nbsp;&nbsp;'+_nombreMetAb(x[0])+'</span><span>$'+Number(x[1]).toLocaleString('es-CO')+'</span></div>').join('')
     : '<div class="row"><span>Pagó con:</span><span>'+_nombreMetAb(partes[0][0])+'</span></div>') : '';
-  const fecha = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
-  const hora = new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
-  const w = window.open('','_blank','width=380,height=520');
-  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
-  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
+  const dia = new Date(cuando || Date.now());
+  const fecha = dia.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  const hora = dia.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
   '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:16px;}'+
   '.center{text-align:center;}.bold{font-weight:bold;}.line{border-top:1px dashed #000;margin:8px 0;}'+
   '.row{display:flex;justify-content:space-between;margin:3px 0;}'+
@@ -11408,10 +11521,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
   '<div class="line"></div>'+
   '<div class="center" style="margin-top:8px;">Gracias por su abono</div>'+
   '<div class="center">'+EMPRESA.nombre+' 🚲⚡</div>'+
-  '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
-  '<script>setTimeout(()=>window.print(),500);<\/script>'+
-  '</body></html>');
-  w.document.close();
+  '</body></html>';
 }
 
 function reciboUltimoAbono(i) {
