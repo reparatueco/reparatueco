@@ -5790,7 +5790,7 @@ function hojaReciboPago(op) {
   h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
   h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
   h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando '+(op.waQue||'el recibo')+'…</span></a>';
-  if(op.imagen) h += '<a class="rp-wa-chat" id="rp-chat" href="#" target="_blank" rel="noopener" style="display:none">¿No te sale el cliente? Abrir su chat y pegar la imagen</a>';
+  if(op.imagen) h += '<a class="rp-wa-chat" id="rp-chat" href="#" target="_blank" rel="noopener" style="display:none">¿No te sale '+(op.chatDe ? 'el contacto' : 'el cliente')+'? Abrir su chat y pegar la imagen</a>';
   h += '<div class="rp-wa-ayuda" id="rp-wa-ayuda" style="display:none"></div></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
@@ -5800,6 +5800,8 @@ function hojaReciboPago(op) {
   if(bImp) bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
   // El botón de WhatsApp es un enlace de verdad (no window.open), así el iPhone y la app instalada no lo bloquean.
   const txtWa = op.waBtn || 'Enviar recibo por WhatsApp';
+  const chatDe = op.chatDe || 'el cliente', delChat = ('de '+chatDe).replace('de el ','del ');
+  const guardarTel = () => { if(op.telKey) { try { localStorage.setItem(op.telKey, inTel.value.replace(/\D/g,'')); } catch(err) {} } };
   const bChat = ov.querySelector('#rp-chat'), ayuda = ov.querySelector('#rp-wa-ayuda');
   const urlChat = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value);
   const telOk = () => { if(_cotTel(inTel.value).length >= 12) return true; showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return false; };
@@ -5811,7 +5813,7 @@ function hojaReciboPago(op) {
   Promise.all([pMsg, pImg]).then(() => {
     listo = true;
     bWa.classList.remove('rp-wa-off');
-    bWa.lastChild.textContent = !op.imagen ? txtWa : img ? 'Enviar imagen del recibo' : 'Enviar recibo como texto';
+    bWa.lastChild.textContent = !op.imagen ? txtWa : img ? (op.imgBtn || 'Enviar imagen del recibo') : 'Enviar recibo como texto';
     if(op.imagen && !img) { ayuda.style.display = ''; ayuda.textContent = 'No se pudo crear la imagen del recibo. Puedes enviarlo como texto.'; }
     if(img && _esCelular() && _puedeCompartir(img)) bChat.style.display = '';
     pintarWa();
@@ -5819,7 +5821,7 @@ function hojaReciboPago(op) {
   // Celular: se abre "Compartir" con la imagen y se elige WhatsApp y el chat.
   const compartirImg = () => {
     ayuda.style.display = '';
-    ayuda.innerHTML = 'Elige <b>WhatsApp</b>, busca el chat del cliente'+(inTel.value ? ' ('+_escH(inTel.value)+')' : '')+' y toca <b>Enviar</b>.';
+    ayuda.innerHTML = 'Elige <b>WhatsApp</b>, busca el chat '+delChat+(inTel.value ? ' ('+_escH(inTel.value)+')' : '')+' y toca <b>Enviar</b>.';
     navigator.share({files:[img]}).then(() => { bWa.lastChild.textContent = 'Enviar imagen otra vez'; }).catch(err => {
       if(err && err.name === 'AbortError') return; // cerró la ventana de compartir
       showToast('⚠ No se pudo compartir. Usa "Abrir su chat y pegar la imagen"');
@@ -5827,14 +5829,15 @@ function hojaReciboPago(op) {
   };
   const avisoPegar = copiada => {
     ayuda.style.display = '';
-    ayuda.innerHTML = !copiada ? 'La imagen quedó en <b>Descargas</b>. Adjúntala en el chat del cliente y toca <b>Enviar</b>.'
-      : _esCelular() ? 'La imagen ya está copiada. En el chat del cliente, mantén el dedo en la caja de texto, toca <b>Pegar</b> y luego <b>Enviar</b>.'
-      : 'La imagen ya está copiada. En el chat del cliente presiona <b>Ctrl + V</b> y luego <b>Enviar</b>.';
+    ayuda.innerHTML = !copiada ? 'La imagen quedó en <b>Descargas</b>. Adjúntala en el chat '+delChat+' y toca <b>Enviar</b>.'
+      : _esCelular() ? 'La imagen ya está copiada. En el chat '+delChat+', mantén el dedo en la caja de texto, toca <b>Pegar</b> y luego <b>Enviar</b>.'
+      : 'La imagen ya está copiada. En el chat '+delChat+' presiona <b>Ctrl + V</b> y luego <b>Enviar</b>.';
   };
   // El enlace abre WhatsApp por sí solo (en el iPhone no se bloquea); aquí solo se copia la imagen.
   if(bChat) bChat.onclick = e => {
     if(!telOk()) { e.preventDefault(); return; }
     bChat.href = urlChat();
+    guardarTel();
     _copiarImagen(img).then(ok => { if(ok) avisoPegar(true); else showToast('⚠ No se pudo copiar la imagen. Usa el botón verde'); });
   };
   // Computador: primero se copia la imagen y después se abre el chat (si se abre antes, el navegador no deja copiar).
@@ -5849,6 +5852,7 @@ function hojaReciboPago(op) {
     if(!listo) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
     if(img) {
       e.preventDefault();
+      if(_cotTel(inTel.value).length >= 12) guardarTel();
       if(_esCelular() && _puedeCompartir(img)) compartirImg();
       else if(telOk()) copiarYAbrir();
       return;
@@ -5856,7 +5860,7 @@ function hojaReciboPago(op) {
     const tel = _cotTel(inTel.value);
     if(tel.length < 12) { e.preventDefault(); showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return; }
     bWa.href = urlWa();
-    if(op.telKey) { try { localStorage.setItem(op.telKey, inTel.value.replace(/\D/g,'')); } catch(err) {} }
+    guardarTel();
     // Copia el texto por si WhatsApp abre sin el mensaje: se puede pegar.
     try { if(navigator.clipboard) navigator.clipboard.writeText(msgListo).catch(() => {}); } catch(err) {}
     const ay = ov.querySelector('#rp-wa-ayuda');
@@ -10465,7 +10469,11 @@ function hojaReciboCierre(r, recienCerrado) {
     waLbl: 'Enviar a este WhatsApp',
     waBtn: 'Enviar cierre por WhatsApp',
     telKey: 'rp_tel_cierre',
-    imprimir: () => imprimirCierreTurno(r, [], [], []),
+    imprimir: () => imprimirCierreTurno(r),
+    imagen: () => htmlCierreTurno(r),
+    imgNombre: 'Cierre de caja',
+    imgBtn: 'Enviar imagen del cierre',
+    chatDe: 'quien lo recibe',
     mensaje: msgCierre(r)
   });
 }
@@ -10517,7 +10525,16 @@ function msgCierre(r) {
   return m;
 }
 
-function imprimirCierreTurno(r, ventas, ordenes, movs) {
+function imprimirCierreTurno(r) {
+  const w = window.open('','_blank','width=380,height=600');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
+  w.document.write(htmlCierreTurno(r).replace('</body>', () =>
+    '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
+    '<script>setTimeout(function(){window.print();},500);<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de cierre. Lo usan la impresión y la imagen que se envía por WhatsApp.
+function htmlCierreTurno(r) {
   // Recibo CORTO: el detalle de cada venta/gasto se ve en la app (Historial de cierres).
   const $ = n => '$' + Number(n||0).toLocaleString('es-CO');
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
@@ -10610,12 +10627,7 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   }
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
-  h += '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
-  h += '<script>setTimeout(function(){window.print();},500);<\/script>';
-  h += '</body></html>';
-  const w = window.open('','_blank','width=380,height=600');
-  w.document.write(h);
-  w.document.close();
+  return h + '</body></html>';
 }
 
 // ===== HISTORIAL DE CIERRES =====
