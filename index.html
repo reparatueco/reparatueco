@@ -5701,7 +5701,11 @@ function msgReciboVenta(v, lineasAb) {
   (v.items||[]).forEach(i => { const c = Number(i.cantidad||1); m += '• '+(c>1?c+' × ':'')+(i.nombre||'')+': '+_pesos(c*Number(i.precio_unitario||0))+'\n'; });
   m += '\n💰 *Total: '+_pesos(v.total)+'*\n';
   const partes = partesPagoVenta(v);
-  if(abonoAplicadoVenta(v) > 0) {
+  if(pagadaAntes(v)) {
+    m += '\n*Pagos recibidos:*\n';
+    lineasPagadaAntes(lineasAb).forEach(a => { m += '• '+a.t+': '+_pesos(a.v)+'\n'; });
+    m += '💵 Total pagado: *'+_pesos(v.total)+'*\n';
+  } else if(abonoAplicadoVenta(v) > 0) {
     m += '\n*Abonos anteriores:*\n';
     (lineasAb||[]).forEach(a => { m += '• '+a.t+': '+_pesos(a.v)+'\n'; });
     m += '💵 Pagado hoy: *'+_pesos(pagadoVenta(v))+'*'+(partes.length?' ('+_medioTxt(partes)+')':'')+'\n';
@@ -5880,7 +5884,7 @@ function hojaReciboVenta(venta, recienGuardado, tituloOk) {
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? (tituloOk || 'Pago guardado') : 'Recibo de pago',
-    sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
+    sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(pagadaAntes(venta)?' · ya estaba pagado':abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
     tel: venta.cliente_tel,
     imprimir: () => imprimirReciboCaja(venta),
     imagen: () => htmlReciboCaja(venta),
@@ -8666,7 +8670,7 @@ async function imprimirReciboCaja(venta) {
 }
 // Diseño del recibo de venta. Lo usan la impresión y la imagen que se envía por WhatsApp.
 async function htmlReciboCaja(venta) {
-  const aplicado = abonoAplicadoVenta(venta);
+  const aplicado = abonoAplicadoVenta(venta), todoAntes = pagadaAntes(venta);
   let lineasAb = [];
   if(aplicado > 0) {
     const mapa = await abonosPreviosDeVentas([venta]).catch(() => ({}));
@@ -8711,13 +8715,14 @@ async function htmlReciboCaja(venta) {
   ${(()=>{const t=[...new Set(items.map(i=>i.tecnico).filter(Boolean))];return t.length?`<div class="row"><span>Técnico:</span><span>${t.join(', ')}</span></div>`:'';})()}
   <div class="line"></div>
   <div class="row total"><span>TOTAL</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
-  ${aplicado>0?`<div class="bold" style="margin-top:6px;">ABONOS ANTERIORES</div>
+  ${todoAntes?`<div class="row total"><span>TOTAL PAGADO</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
+  <div class="center bold" style="margin-top:6px;border:1px solid #000;padding:3px;">PAGADO COMPLETO ✓</div>`:aplicado>0?`<div class="bold" style="margin-top:6px;">ABONOS ANTERIORES</div>
   ${lineasAb.map(a=>`<div class="row"><span>${a.t}</span><span>-$${Number(a.v).toLocaleString('es-CO')}</span></div>`).join('')}
   <div class="row bold"><span>PAGADO HOY</span><span>$${pagadoVenta(venta).toLocaleString('es-CO')}</span></div>
   <div class="center bold" style="margin-top:6px;border:1px solid #000;padding:3px;">PAGADO COMPLETO ✓</div>`:''}
   <div class="line"></div>
   <div class="bold" style="margin-bottom:4px;">FORMA DE PAGO</div>
-  ${metodosStr.map(m=>`<div>${m}</div>`).join('')}
+  ${todoAntes?lineasPagadaAntes(lineasAb).map(a=>`<div class="row"><span>${a.t}</span><span>$${Number(a.v).toLocaleString('es-CO')}</span></div>`).join(''):metodosStr.map(m=>`<div>${m}</div>`).join('')}
   <div class="line"></div>
   <div class="center" style="margin-top:12px;">Gracias por su compra</div>
   <div class="center">ReparaTuEco 🚲⚡</div>
@@ -10785,6 +10790,9 @@ async function abonosPreviosDeVentas(ventas) {
   });
   return res;
 }
+// Todo se pagó antes de entregar: el recibo muestra el total pagado y cuándo, no "Pagado hoy $0".
+function pagadaAntes(v) { return abonoAplicadoVenta(v) > 0 && pagadoVenta(v) === 0; }
+function lineasPagadaAntes(lineas) { return (lineas||[]).map(a => ({t: a.t.replace(/^\S+ abono /, 'Pago '), v: a.v})); }
 // Arma las líneas del detalle: abonos anteriores numerados y, si no cuadran con lo aplicado, una línea "Otros abonos".
 function lineasAbonosVenta(v, lista) {
   const aplicado = abonoAplicadoVenta(v);
@@ -11524,7 +11532,7 @@ function htmlReciboAbono(datos, abono, totalAbonado, pendiente, partes, cuando) 
   '<div class="line"></div>'+
   '<div class="row"><span>Valor total:</span><span>$'+Number(datos.total||0).toLocaleString('es-CO')+'</span></div>'+
   '<div class="row"><span>Abono anterior:</span><span>$'+(totalAbonado-abono).toLocaleString('es-CO')+'</span></div>'+
-  '<div class="row bold"><span>Abono de hoy:</span><span>$'+abono.toLocaleString('es-CO')+'</span></div>'+
+  '<div class="row bold"><span>Este abono:</span><span>$'+abono.toLocaleString('es-CO')+'</span></div>'+
   lineasPago+
   '<div class="row bold"><span>Total abonado:</span><span>$'+totalAbonado.toLocaleString('es-CO')+'</span></div>'+
   '<div class="line"></div>'+
