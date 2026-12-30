@@ -668,6 +668,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .hg-abonos{font-size:11.5px;color:#94a3b8!important;margin-top:6px}.hg-abonos:empty{display:none}
 .hg-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#f97316)!important;border:none;border-radius:12px;color:#fff!important;font-family:var(--sans);font-size:15px;font-weight:800;padding:12px 16px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .hg-ver{background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+@media(max-width:767px){.hg-nums.largo .hg-n{padding:9px 7px}.hg-nums.largo b{font-size:15.5px;letter-spacing:-.4px;line-height:25px}}
 @media(min-width:768px){.hg-n b{font-size:24px}.hg-n{padding:12px 14px}}
 .hg-form h3{font-size:18px;font-weight:800;color:#f1f5f9!important;margin:0 0 14px}
 .hg-lab{display:block;font-size:12px;font-weight:700;color:#94a3b8!important;margin:12px 0 6px}
@@ -2573,18 +2574,22 @@ let _hgCat = '', _hgMet = '';
 async function pintarHomeGasto() {
   const el = document.getElementById('home-gasto'); if(!el) return;
   if(!_esAdminActual()) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div class="hg-card"><div class="hg-top" onclick="irAdmin(\'resumen\')" title="Ver Resumen del día"><div class="hg-t">Hoy en el taller</div><span class="hg-ver">Ver resumen →</span></div>'
-    + '<div class="hg-nums" onclick="irAdmin(\'resumen\')"><div class="hg-n"><span>Entró</span><b class="pos" id="hg-entro">…</b></div><div class="hg-n"><span>Salió</span><b class="neg" id="hg-salio">…</b></div><div class="hg-n"><span>Queda</span><b id="hg-queda">…</b></div></div>'
+  // Mismos valores de Caja del día (con abonos y accesorios). Mis gastos no salen del cajón: van en su renglón, sin restar.
+  el.innerHTML = '<div class="hg-card"><div class="hg-top" onclick="irCaja(\'caja\')" title="Ver Caja del día"><div class="hg-t">Hoy en el taller</div><span class="hg-ver">Ver caja →</span></div>'
+    + '<div class="hg-nums" onclick="irCaja(\'caja\')"><div class="hg-n"><span>Total ingresos</span><b class="pos" id="hg-entro">…</b></div><div class="hg-n"><span>Gastos</span><b class="neg" id="hg-salio">…</b></div><div class="hg-n"><span>Quedó</span><b id="hg-queda">…</b></div></div>'
     + '<div class="hg-pie"><div class="hg-s" id="hg-mios">Mis gastos: …</div><button class="hg-btn" onclick="abrirGastoRapido()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Anotar gasto</button></div>'
     + '<div class="hg-abonos" id="hg-abonos"></div></div>';
   const pon = (id, html) => { const x = document.getElementById(id); if(x) x.innerHTML = html; };
   try {
-    const d = await datosDelDia(_hoyCO());
-    pon('hg-entro', _pesos(d.entro)); pon('hg-salio', _pesos(d.salio));
-    pon('hg-queda', (d.res<0?'−':'')+_pesos(Math.abs(d.res)));
-    const q = document.getElementById('hg-queda'); if(q) q.className = d.res<0 ? 'neg' : 'pos';
-    pon('hg-mios', 'Mis gastos: <b>'+_pesos(d.gMios)+'</b>'+(d.nGastosMios ? ' ('+d.nGastosMios+')' : '')+' · <button class="hg-ver" onclick="irAdmin(\'gastos\')">ver</button>');
-    pon('hg-abonos', d.abonos ? 'Abonos recibidos aparte: '+_pesos(d.abonos) : '');
+    const [d, turno] = await Promise.all([datosDelDia(_hoyCO()), obtenerInicioTurnoActual()]);
+    const total = d.entro + d.abonos + d.accDia.total, queda = total - d.gCaja;
+    el.querySelector('.hg-nums')?.classList.toggle('largo', total >= 1e6); // de un millón en adelante no cabe en el celular con letra grande
+    pon('hg-entro', _pesos(total)); pon('hg-salio', _pesos(d.gCaja));
+    pon('hg-queda', (queda<0?'−':'')+_pesos(Math.abs(queda)));
+    const q = document.getElementById('hg-queda'); if(q) q.className = queda<0 ? 'neg' : 'pos';
+    pon('hg-mios', (d.gMios ? 'Mis gastos, aparte: <b>' : 'Mis gastos: <b>')+_pesos(d.gMios)+'</b>'+(d.nGastosMios ? ' ('+d.nGastosMios+')' : '')+' · <button class="hg-ver" onclick="irAdmin(\'gastos\')">ver</button>');
+    // Al cerrar turno la Caja arranca en cero, pero Inicio sigue sumando todo el día: se avisa para que no confunda.
+    pon('hg-abonos', turno.desdeLabel === 'inicio del día' ? '' : 'Suma todo el día. La Caja empezó de nuevo cuando cerraste el turno.');
   } catch(e) { ['hg-entro','hg-salio','hg-queda'].forEach(id=>pon(id,'—')); pon('hg-mios','No se pudo cargar'); }
 }
 function abrirGastoRapido() {
