@@ -1092,26 +1092,22 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .pg-cargando{color:var(--text2);font-size:11px}
 .mp-oculto{display:none!important}
 /* ===== Caja del día simple (cd-) ===== */
-.cd-res{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-bottom:14px}
-.cd-k{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-.cd-k span{font-size:12px;font-weight:700;color:#94a3b8!important;text-transform:uppercase;letter-spacing:.04em}
-.cd-k b{font-family:var(--mono);font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cd-k small{font-size:11px;color:#94a3b8!important}
-.cd-k.cd-queda{background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(14,165,233,.12))!important;border-color:rgba(34,197,94,.45)}
-.cd-k.cd-queda b{color:#4ade80!important;font-size:22px}
+.cd-total{background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(14,165,233,.12))!important;border:1px solid rgba(34,197,94,.45);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px}
+.cd-total span{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1!important;text-transform:uppercase;letter-spacing:.04em}
+.cd-total b{display:block;font-family:var(--mono);font-size:32px;font-weight:800;color:#4ade80!important;line-height:1.25}
+.cd-total small{font-size:12px;color:#94a3b8!important}
+.cd-efe{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(74,222,128,.07)!important;border:1.5px solid rgba(74,222,128,.45);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:800;color:#e2e8f0!important}
+.cd-efe small{display:block;font-size:11.5px;font-weight:600;color:#94a3b8!important}.cd-efe b{font-family:var(--mono);font-size:20px;white-space:nowrap;color:#4ade80!important}
+.cd-cuenta{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;padding:8px 14px}
+.cd-cuenta>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:14px;color:#cbd5e1!important}
+.cd-cuenta b{font-family:var(--mono);font-size:15px;white-space:nowrap;color:#e2e8f0!important}.cd-cuenta b.cd-rojo{color:#f87171!important}
+.cd-cuenta .cd-cu-raya{padding:0;margin:5px 0;border-top:1px dashed rgba(255,255,255,.18)}.cd-cu-junta>div{padding:3px 0}.cd-cu-tot{border-color:rgba(74,222,128,.45)}.cd-cuenta.cd-cu-tot .cd-cu-fin{border-top:0;margin:0;padding:5px 0}
+.cd-cuenta .cd-cu-fin{border-top:1px solid var(--border);margin-top:4px;padding-top:9px;font-weight:800;color:#e2e8f0!important}.cd-cu-fin b{font-size:19px;color:#4ade80!important}
+.cd-gas .cd-ico{background:rgba(248,113,113,.13)!important}.cd-gas .cd-ico svg{stroke:#f87171}.cd-gas>summary>b{color:#f87171!important}
 .cd-verde{color:#4ade80!important}.cd-rojo{color:#f87171!important}
 .cd-tit{font-size:13px;font-weight:800;color:#e2e8f0!important;margin:4px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cd-tit small{font-size:11px;font-weight:600;color:#94a3b8!important}
 .cd-tit-ap{margin-top:18px}
-.cd-medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
-.cd-medio{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font-family:var(--sans);background:#0b1222!important;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;cursor:pointer;color:#e2e8f0!important}
-.cd-medio-n{font-size:12px;font-weight:700;color:#cbd5e1!important}
-.cd-medio b{font-family:var(--mono);font-size:17px}
-.cd-medio-det{display:none;font-size:11px;color:#94a3b8!important;line-height:1.35}
-.cd-medio.on .cd-medio-det{display:block}
-.cd-medio.efectivo{grid-column:1/-1;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.07)!important}
-.cd-medio.efectivo b{color:#4ade80!important;font-size:21px}
-.cd-medio.nequi b{color:#d8b4fe!important}.cd-medio.daviplata b{color:#fca5a5!important}.cd-medio.transferencia b{color:#7dd3fc!important}.cd-medio.tarjeta b{color:#fcd34d!important}
 .cd-sec{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .cd-sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;user-select:none}
 .cd-sec>summary::-webkit-details-marker{display:none}
@@ -1187,8 +1183,6 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-chip{font-family:var(--sans);font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;cursor:pointer;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.12);color:#cbd5e1!important}
 .cd-chip.on{border-color:#67e8f9;background:rgba(103,232,249,.14)!important;color:#67e8f9!important}
 .cd-mx{display:flex;align-items:center;gap:10px;margin-top:6px}.cd-mx span{width:110px;font-size:13px;color:#cbd5e1!important}
-@media(min-width:761px){.cd-medios{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.cd-medio.efectivo{grid-column:auto}}
-@media(max-width:420px){.cd-res{grid-template-columns:1fr 1fr}.cd-k.cd-queda{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.cd-k.cd-queda small{width:100%}}
 @media(max-width:760px){
  .hc-kpis{grid-template-columns:repeat(2,1fr)}.hc-kpi.efe{grid-column:1/-1}.hc-kpis-mes .hc-kpi:last-child{grid-column:1/-1}
  .cm-head{display:none}
@@ -9300,74 +9294,36 @@ async function htmlReciboCaja(venta) {
   </body></html>`;
 }
 
+// Vuelve a pintar Caja del día si está abierta (después de corregir, anular o vender).
 async function cargarVentasHoy() {
-  const el = document.getElementById('venta-historial-hoy');
-  if(!el) return;
-  // Obtener ultimo cierre
-  const ultimoCierre = await obtenerUltimoCierre();
-  const hoy = new Date(Date.now() - 5*60*60*1000).toISOString().split('T')[0]; // Fecha Colombia
-  // desdeMs: timestamp del ultimo cierre o inicio del dia (medianoche Colombia)
-  const desdeMs = ultimoCierre ? new Date(ultimoCierre).getTime() : new Date(hoy+'T05:00:00Z').getTime();
-  
-  const resp = await fetchTodo(SUPA_URL+'/rest/v1/ventas?select=*&order=fecha.desc', {
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  });
-  const todasVentas = resp.ok ? await resp.json() : [];
-  // Filtrar solo ventas DESPUES del ultimo cierre
-  const ventas = todasVentas.filter(v => {
-    if(!v.fecha) return false;
-    return new Date(v.fecha).getTime() > desdeMs;
-  });
-  if(!ventas.length) { el.innerHTML='<div class="empty"><div class="empty-text">Sin ventas en este turno</div></div>'; return; }
-
-  const activas = ventas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
-  const accHoy = ventas.filter(v => v.tipo !== 'anulada' && esAccesorio(v));
-  const anuladas = ventas.filter(v => v.tipo === 'anulada');
-  _cdVentas = {};
-  ventas.forEach(v => { _cdVentas[v.id] = v; });
-  // El encabezado de la sección muestra lo cobrado hoy (sin los abonos de otros días), igual que "Entró"
-  const totN = document.getElementById('cd-ventas-n'), totT = document.getElementById('cd-ventas-tot');
-  if(totN) totN.textContent = '('+activas.length+')';
-  if(totT) totT.textContent = _pesos(activas.reduce((s,v)=>s+cobradoVenta(v),0));
-
-  const fila = (v) => {
-    const anulada = v.tipo === 'anulada';
-    const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
-    const items = v.items || [];
-    const oid = v.orden_id ? String(v.orden_id) : '';
-    const metV = anulada ? 'x' : metodoClaveVenta(v);
-    const que = items.map(i => (Number(i.cantidad||1)>1?i.cantidad+' ':'')+String(i.nombre||'')).filter(Boolean).join(', ');
-    const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
-    let h = '<div class="cd-vw" data-met="'+_escH(metV)+'"><div class="cd-v'+(anulada?' cd-anul':'')+'" data-vid="'+_escH(v.id)+'" onclick="cdAccionesVenta(this.dataset.vid)">';
-    h += '<div class="cd-v-l"><b>'+_escA(v.cliente_nombre||'Cliente general')+'</b>';
-    h += '<small>'+(hora?hora+' · ':'')+(oid?_escH(oid)+' · ':'')+_escA(que.length>48?que.slice(0,46)+'…':que)+'</small>';
-    if(anulada) h += '<small class="cd-rojo">Anulada'+(v.anulada_por?' por '+_escA(v.anulada_por):'')+(v.motivo_anulacion?' · '+_escA(v.motivo_anulacion):'')+'</small>';
-    else h += '<div>'+htmlTagMetodo(metV, v)+'</div>';
-    h += '</div><div class="cd-v-r">';
-    if(anulada) h += '<b class="cd-tachado">'+_pesos(pagadoVenta(v))+'</b>';
-    else {
-      h += '<b>'+_pesos(cobradoVenta(v))+'</b>';
-      if(aplicado > 0) h += '<small>de '+_pesos(v.total)+'<br>(abonó antes '+_pesos(aplicado)+')</small>';
-    }
-    h += '</div><span class="cd-v-ir">›</span></div>';
-    if(!anulada) h += htmlPgDetHueco(v);
-    return h + '</div>';
-  };
-
-  let html = '';
-  if(!activas.length) html += '<div class="cd-vacio">Sin ventas en este turno</div>';
-  else if(activas.length > 1) html += htmlFiltroMetodo('venta-historial-hoy', activas.map(v=>({met:metodoClaveVenta(v), valor:cobradoVenta(v)})));
-  activas.forEach(v => { html += fila(v); });
-  if(anuladas.length) html += '<details class="cd-anuladas"><summary>'+anuladas.length+' venta'+(anuladas.length!==1?'s':'')+' anulada'+(anuladas.length!==1?'s':'')+' (no cuenta'+(anuladas.length!==1?'n':'')+')</summary>'+anuladas.map(fila).join('')+'</details>';
-  el.innerHTML = html;
-  llenarDetallesPago(el, activas);
-  // Las ventas de accesorios van en su recuadro aparte
-  const accEl = document.getElementById('cd-acc-lista');
-  if(accEl) { accEl.innerHTML = accHoy.map(fila).join(''); }
+  const el = document.getElementById('caja-contenido');
+  if(el && document.getElementById('cd-total')) await renderCajaDelDia(el);
+}
+function cdFilaVenta(v) {
+  const anulada = v.tipo === 'anulada';
+  const hora = v.fecha ? new Date(v.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
+  const oid = v.orden_id ? String(v.orden_id) : '';
+  const metV = anulada ? 'x' : metodoClaveVenta(v);
+  const que = _cdQue[v.id] || '';
+  const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
+  let h = '<div class="cd-vw" data-met="'+_escH(metV)+'"><div class="cd-v'+(anulada?' cd-anul':'')+'" data-vid="'+_escH(v.id)+'" onclick="cdAccionesVenta(this.dataset.vid)">';
+  h += '<div class="cd-v-l"><b>'+_escA(v.cliente_nombre||'Cliente general')+'</b>';
+  h += '<small>'+(hora?hora+' · ':'')+(oid?_escH(oid)+' · ':'')+_escA(que.length>48?que.slice(0,46)+'…':que)+'</small>';
+  if(anulada) h += '<small class="cd-rojo">Anulada'+(v.anulada_por?' por '+_escA(v.anulada_por):'')+(v.motivo_anulacion?' · '+_escA(v.motivo_anulacion):'')+'</small>';
+  else h += '<div>'+(cobradoVenta(v) > 0 || aplicado > 0 ? htmlTagMetodo(metV, v) : '<small>Sin cobro</small>')+'</div>';
+  h += '</div><div class="cd-v-r">';
+  if(anulada) h += '<b class="cd-tachado">'+_pesos(pagadoVenta(v))+'</b>';
+  else {
+    h += '<b>'+_pesos(cobradoVenta(v))+'</b>';
+    if(aplicado > 0) h += '<small>de '+_pesos(v.total)+'<br>(abonó antes '+_pesos(aplicado)+')</small>';
+  }
+  h += '</div><span class="cd-v-ir">›</span></div>';
+  if(!anulada) h += htmlPgDetHueco(v);
+  return h + '</div>';
 }
 
 // ===== Caja del día: secciones plegables que recuerdan si estaban abiertas =====
-let _cdVentas = {};
+let _cdVentas = {}, _cdQue = {};
 function cdAbierta(k) { try { return sessionStorage.getItem('rte_cd_'+k) === '1' ? ' open' : ''; } catch(e) { return ''; } }
 function cdRecordar(d) { try { sessionStorage.setItem('rte_'+d.id.replace('cd-sec-','cd_'), d.open ? '1' : '0'); } catch(e) {} }
 
@@ -9509,7 +9465,7 @@ async function cdcGuardar(vid) {
     document.querySelector('.cd-hoja-fondo')?.remove();
     showToast('✓ Venta corregida: '+_pesos(orig.total)+' → '+_pesos(total));
     const el = document.getElementById('caja-contenido');
-    if(el && document.getElementById('cd-sec-ventas')) renderCajaDelDia(el); else cargarVentasHoy();
+    cargarVentasHoy();
   } finally {
     _cdcGuardando = false;
     if(btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Guardar corrección'; }
@@ -9594,7 +9550,7 @@ async function _procesarAnulacionInterno(ventaId, motivo) {
   if(!rAnu) { showToast('❌ No se pudo anular (revisa el internet)'); return; }
   showToast('✓ Venta anulada — stock restaurado');
   const elCaja = document.getElementById('caja-contenido');
-  if(elCaja && document.getElementById('cd-sec-ventas')) renderCajaDelDia(elCaja); else cargarVentasHoy();
+  cargarVentasHoy();
 }
 
 // ========== FUNCION COMPARTIDA: inicio del turno actual ==========
@@ -9625,146 +9581,71 @@ async function obtenerInicioTurnoActual() {
 async function renderCajaDelDia(el) {
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
   try {
-    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
-    const {inicioDia, desdeLabel} = await obtenerInicioTurnoActual();
-    const inicioDiaEnc = encodeURIComponent(inicioDia);
-
-    // Traer ventas, movimientos y ordenes de hoy (hora Colombia)
-    const [rv, rm, ro] = await Promise.all([
-      fetch(SUPA_URL+'/rest/v1/ventas?select=total,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,fecha,tipo,orden_id,items,cliente_nombre&fecha=gte.'+inicioDiaEnc+'&order=fecha.desc', {headers:H}),
-      fetch(SUPA_URL+'/rest/v1/caja?select=*&fecha=gte.'+inicioDiaEnc+'&order=fecha.desc', {headers:H}),
-      fetch(SUPA_URL+'/rest/v1/ordenes?estado=eq.entregada&select=presupuesto,repuestos,fecha,id&fecha=gte.'+inicioDiaEnc, {headers:H})
-    ]);
-
-    const todasVentas = rv.ok ? await rv.json() : [];
-    const todosCaja = rm.ok ? await rm.json() : [];
-    const todasOrdenes = ro.ok ? await ro.json() : [];
-
-    const ventas = todasVentas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
-    const accTurno = resumenAccesorios(todasVentas);
-    const movCaja = todosCaja.filter(m => m.tipo==='ingreso' || m.tipo==='gasto');
-    const ordenes = todasOrdenes;
-    const desdeMs = new Date(inicioDia).getTime();
-
-    const totVentas = ventas.reduce((s,v)=>s+cobradoVenta(v),0);
-    const totAplicados = ventas.reduce((s,v)=>s+abonoAplicadoVenta(v),0);
-    const totServicios = 0; // Servicios excluidos de caja
-    const totIngresos = movCaja.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+Number(m.valor||0),0);
-    const totGastos = movCaja.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.valor||0),0);
-    const totalCaja = totVentas + totIngresos - totGastos;
-
-    // Gastos agrupados por método de pago real (no todos van a efectivo)
-    const gastosPorMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
-    movCaja.filter(m=>m.tipo==='gasto').forEach(m=>{
-      const met = (m.metodo_pago||'efectivo').toLowerCase();
-      if(gastosPorMetodo.hasOwnProperty(met)) gastosPorMetodo[met] += Number(m.valor||0);
-      else gastosPorMetodo.efectivo += Number(m.valor||0);
-    });
-
-    const porMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
-    ventas.forEach(v=>{
-      porMetodo.efectivo += Number(v.pago_efectivo||0);
-      porMetodo.nequi += Number(v.pago_nequi||0);
-      porMetodo.daviplata += Number(v.pago_daviplata||0);
-      porMetodo.transferencia += Number(v.pago_transferencia||0);
-      porMetodo.tarjeta += Number(v.pago_tarjeta||0);
-    });
-
-    // ===== Presentación simple: resumen arriba, lo demás plegado (los cálculos son los mismos de antes) =====
-    const metNombres = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
-    const ingPorMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
-    movCaja.filter(m=>m.tipo==='ingreso').forEach(m=>{
-      const met = (m.metodo_pago||'efectivo').toLowerCase();
-      if(ingPorMetodo.hasOwnProperty(met)) ingPorMetodo[met] += Number(m.valor||0); else ingPorMetodo.efectivo += Number(m.valor||0);
-    });
-    const nIng = movCaja.filter(m=>m.tipo==='ingreso').length, nGas = movCaja.filter(m=>m.tipo==='gasto').length;
-    const horaDesde = desdeLabel === 'inicio del día' ? 'en el turno de hoy' : 'desde '+desdeLabel.replace(' (turno nuevo)','');
-
-    let html = '';
-    // 1) Así va el turno: Entró / Salió / Queda
-    html += '<div class="cd-res">';
-    html += '<div class="cd-k"><span>Entró</span><b class="cd-verde">'+_pesos(totVentas+totIngresos)+'</b><small>'+ventas.length+' venta'+(ventas.length!==1?'s':'')+(nIng?' + '+nIng+' ingreso'+(nIng!==1?'s':''):'')+'</small></div>';
-    html += '<div class="cd-k"><span>Salió</span><b class="cd-rojo">'+_pesos(totGastos)+'</b><small>'+nGas+' gasto'+(nGas!==1?'s':'')+'</small></div>';
-    html += '<div class="cd-k cd-queda"><span>Queda</span><b>'+_pesos(totalCaja)+'</b><small>'+_escH(horaDesde)+'</small></div>';
-    html += '</div>';
-
-    // 2) ¿Dónde está la plata? (por medio, ya restando los gastos de ese medio)
-    const medios = Object.keys(metNombres).map(k => ({k, v:porMetodo[k], i:ingPorMetodo[k], g:gastosPorMetodo[k], neto:porMetodo[k]+ingPorMetodo[k]-gastosPorMetodo[k]}))
-      .filter(x => x.k==='efectivo' || x.v || x.i || x.g);
-    html += '<div class="cd-tit">¿Dónde está la plata? <small>Toca uno para ver de dónde sale</small></div><div class="cd-medios">';
-    medios.forEach(x => {
-      const det = ['Ventas '+_pesos(x.v)];
-      if(x.i) det.push('+ ingresos '+_pesos(x.i));
-      if(x.g) det.push('− gastos '+_pesos(x.g));
-      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo de ventas y servicios':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
-    });
-    html += '</div>';
-
-    // El mismo efectivo que sale en el recibo de cierre (con abonos y accesorios)
-    const efAb = todosCaja.filter(m=>(m.tipo==='abono'||m.tipo==='abono_orden')&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
-    const efAcc = Number(accTurno.porMetodo.efectivo||0);
-    if(efAb || efAcc) html += '<div class="cd-nota" style="margin-top:0">💵 Efectivo en el cajón, con abonos y accesorios: <b>'+_pesos(medios[0].neto+efAb+efAcc)+'</b></div>';
-
-    // 3) Ventas del turno (plegado). La lista la llena cargarVentasHoy()
-    const icoV = '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
-    const icoG = '<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
-    const icoA = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="12" y2="15"/></svg>';
-    const icoT = '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>';
-    html += '<details class="cd-sec" id="cd-sec-ventas"'+cdAbierta('ventas')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoV+'</span><span class="cd-st">Ventas <small id="cd-ventas-n">('+ventas.length+')</small><em>Toca una para corregir o anular</em></span><b id="cd-ventas-tot">'+_pesos(totVentas)+'</b></summary>';
-    html += '<div id="venta-historial-hoy"><div class="loading"><div class="spinner"></div>Cargando...</div></div></details>';
-
-    // 4) Gastos e ingresos (plegado) con el formulario adentro
-    html += '<details class="cd-sec" id="cd-sec-mov"'+cdAbierta('mov')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoG+'</span><span class="cd-st">Gastos e ingresos <small>('+movCaja.length+')</small><em>Lo que salió o entró al cajón</em></span><b><span class="cd-rojo">−'+_pesos(totGastos).slice(1)+'</span>'+(totIngresos?'<br><span class="cd-verde">+'+_pesos(totIngresos).slice(1)+'</span>':'')+'</b></summary>';
-    html += '<div class="cd-form">';
-    html += '<div class="row2" style="margin-bottom:8px;">';
-    html += '<button class="btn btn-primary" id="tipo-gasto" onclick="selTipoMov(this.dataset.t)" data-t="gasto" style="justify-content:center;">− Gasto</button>';
-    html += '<button class="btn btn-ghost" id="tipo-ingreso" onclick="selTipoMov(this.dataset.t)" data-t="ingreso" style="justify-content:center;">+ Ingreso</button>';
-    html += '</div>';
-    html += '<div class="field"><label>Concepto</label><input type="text" id="mov-concepto" placeholder="Ej: Almuerzo, compra de repuestos..." class="cd-inp"></div>';
-    html += '<div class="row2"><div class="field"><label>Valor $</label><input type="number" id="mov-valor" placeholder="0" inputmode="numeric" class="cd-inp"></div>';
-    html += '<div class="field"><label>Método</label><select id="mov-metodo" class="cd-inp"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div></div>';
-    html += '<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="registrarMovCaja()">Guardar</button></div>';
-    html += '<div id="mov-lista">';
-    if(!movCaja.length) html += '<div class="cd-vacio">Todavía no hay gastos ni ingresos en este turno</div>';
-    movCaja.forEach(m=>{
-      const ing = m.tipo==='ingreso';
-      const hora = m.fecha ? new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
-      html += '<div class="cd-v cd-mov"><div class="cd-v-l"><b>'+_escH(m.concepto)+'</b><small>'+(ing?'Ingreso':'Gasto')+(hora?' · '+hora:'')+'</small><div>'+htmlTagMetodo(metodoClaveMov(m))+'</div></div>';
-      html += '<div class="cd-v-r"><b class="'+(ing?'cd-verde':'cd-rojo')+'">'+(ing?'+':'−')+_pesos(m.valor).slice(1)+'</b>';
-      if(esAdminActual()) html += '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" class="cd-x" title="Borrar">×</button>';
-      html += '</div></div>';
-    });
-    html += '</div></details>';
-
-    // 5) Aparte: abonos y accesorios (NO suman arriba)
-    const abonosTurno = todosCaja.filter(m => m.tipo==='abono' || m.tipo==='abono_orden');
-    const totAb = abonosTurno.reduce((s,m)=>s+Number(m.valor||0),0);
-    const totAbEf = abonosTurno.filter(m=>!m.metodo_pago||m.metodo_pago==='efectivo').reduce((s,m)=>s+Number(m.valor||0),0);
-    html += '<div class="cd-tit cd-tit-ap">Aparte <small>No suman en lo de arriba</small></div>';
-    html += '<details class="cd-sec cd-ambar" id="cd-sec-abonos"'+cdAbierta('abonos')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoA+'</span><span class="cd-st">Abonos <small>('+abonosTurno.length+')</small><em>'+(totAbEf?'Efectivo aparte: '+_pesos(totAbEf):'Plata que dejan antes de terminar')+'</em></span><b>'+_pesos(totAb)+'</b></summary>';
-    html += '<div id="cj-abonos-turno">';
-    if(!abonosTurno.length) html += '<div class="cd-vacio">Sin abonos en este turno</div>';
-    if(abonosTurno.length > 1) html += htmlFiltroMetodo('cj-abonos-turno', abonosTurno.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?');
-    abonosTurno.forEach(m => {
+    const {r, ventasTurno, ingresos, gastos, abonos, nomOrden, servOrden, desdeLabel} = await datosTurno();
+    const ing = cuentaCaja(r), g = gruposCierre(r), totGastos = Number(r.tot_gastos||0);
+    _cdVentas = {}; _cdQue = {};
+    ventasTurno.forEach(v => { _cdVentas[v.id] = v; _cdQue[v.id] = queVentaCierre(v, servOrden); });
+    const activas = ventasTurno.filter(v => v.tipo !== 'anulada'), anuladas = ventasTurno.filter(v => v.tipo === 'anulada');
+    const horaDesde = desdeLabel === 'inicio del día' ? 'En el turno de hoy' : 'Desde '+desdeLabel.replace(' (turno nuevo)','');
+    const ico = {
+      serv:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.8-.4-.4-2.8z"/></svg>',
+      most:'<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      ent:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+      abonos:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="15" x2="12" y2="15"/></svg>',
+      acc:'<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+      mov:'<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
+    };
+    // Un grupo plegado: nombre, cuántos, valor y adentro la lista
+    const grupo = (k, cls, t, n, sub, v, cont) => '<details class="cd-sec '+cls+'" id="cd-sec-'+k+'"'+cdAbierta(k)+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+ico[k==='ing'?'mov':k]+'</span><span class="cd-st">'+t+' <small>('+n+')</small>'+(sub?'<em>'+sub+'</em>':'')+'</span><b>'+v+'</b></summary><div id="cd-g-'+k+'">'+cont+'</div></details>';
+    const vacio = '<div class="cd-vacio">Nada en este turno</div>';
+    const deVentas = (k, l) => !l.length ? vacio : (l.length > 1 ? htmlFiltroMetodo('cd-g-'+k, l.map(v=>({met:metodoClaveVenta(v), valor:cobradoVenta(v)}))) : '') + l.map(cdFilaVenta).join('');
+    const filaMov = m => {
+      const esIng = m.tipo==='ingreso', hora = m.fecha ? new Date(m.fecha).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'}) : '';
+      return '<div class="cd-v cd-mov"><div class="cd-v-l"><b>'+_escH(m.concepto)+'</b><small>'+(esIng?'Ingreso':'Gasto')+(hora?' · '+hora:'')+'</small><div>'+htmlTagMetodo(metodoClaveMov(m))+'</div></div>'
+        + '<div class="cd-v-r"><b class="'+(esIng?'cd-verde':'cd-rojo')+'">'+(esIng?'+':'−')+_pesos(m.valor).slice(1)+'</b>'
+        + (esAdminActual() ? '<button onclick="borrarMovCaja(\''+(m.id||m.uuid||'')+'\')" class="cd-x" title="Borrar">×</button>' : '')+'</div></div>';
+    };
+    const filaAbono = m => {
       const d = _jsonSeguro(m.concepto), oid = m.tipo==='abono_orden' && d.orden_id ? String(d.orden_id) : '';
-      const nom = [oid, d.nombre, d.producto ? 'Encargo: '+d.producto : (d.detalle||'')].filter(Boolean).join(' · ') || (typeof m.concepto==='string' && !m.concepto.startsWith('{') ? m.concepto : 'Abono');
-      html += '<div data-met="'+_escH(metodoClaveMov(m))+'" class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+htmlTagMetodo(metodoClaveMov(m))+_escH(nom)+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
-    });
-    html += '</div>';
-    if(totAplicados > 0) html += '<div class="cd-nota">Además, hoy se entregaron trabajos que ya tenían <b>'+_pesos(totAplicados)+'</b> abonados de otros días. Esa plata ya estaba guardada: no entra hoy al cajón.</div>';
-    html += '</details>';
-    if(accTurno && accTurno.num) {
-      const metN = metNombres;
-      html += '<details class="cd-sec cd-morado" id="cd-sec-acc"'+cdAbierta('acc')+' ontoggle="cdRecordar(this)"><summary><span class="cd-ico">'+icoT+'</span><span class="cd-st">Accesorios <small>('+accTurno.num+')</small><em>'+_escH(accTurno.det.slice(0,3).map(d=>d.c+' '+d.n).join(', '))+(accTurno.det.length>3?'…':'')+'</em></span><b>'+_pesos(accTurno.total)+'</b></summary>';
-      const mets = Object.entries(accTurno.porMetodo).filter(kv=>kv[1]>0);
-      if(mets.length) html += '<div class="cd-nota" style="margin-top:0">'+mets.map(kv=>metN[kv[0]]+' '+_pesos(kv[1])).join(' · ')+'</div>';
-      html += '<div id="cd-acc-lista"></div></details>';
-    }
+      const nom = [oid, d.nombre || nomOrden[oid], d.producto ? 'Encargo: '+d.producto : (d.detalle||'')].filter(Boolean).join(' · ') || (typeof m.concepto==='string' && !m.concepto.startsWith('{') ? m.concepto : 'Abono');
+      return '<div data-met="'+_escH(metodoClaveMov(m))+'" class="cj-ab'+(oid?' cj-orden':'')+'"'+(oid?' data-oid="'+_escH(oid)+'" onclick="abrirOrdenDesdeCaja(this.dataset.oid)" title="Ver la orden"':'')+'><span>'+htmlTagMetodo(metodoClaveMov(m))+_escH(nom)+(oid?' <span class="cj-ver">Ver orden ›</span>':'')+'</span><b>'+_pesos(m.valor)+'</b></div>';
+    };
 
-    // Cierre
+    // Mismo orden, nombres y valores del recibo de cierre
+    let html = '<div class="cd-tit">Lo que ingresó <small>'+_escH(horaDesde)+'</small></div>';
+    const conAb = v => !esAccesorio(v) && abonoAplicadoVenta(v) > 0, nueva = v => !esAccesorio(v) && !conAb(v);
+    html += grupo('serv', '', 'Servicios entregados', g.servicios.n, '', _pesos(g.servicios.v), deVentas('serv', activas.filter(v => nueva(v) && v.orden_id)));
+    html += grupo('most', '', 'Ventas mostrador', g.mostrador.n, '', _pesos(g.mostrador.v), deVentas('most', activas.filter(v => nueva(v) && !v.orden_id)));
+    html += grupo('abonos', 'cd-ambar', 'Abonos recibidos', abonos.length, 'Dejaron una parte hoy', _pesos(r.tot_abonos),
+      !abonos.length ? vacio : (abonos.length > 1 ? htmlFiltroMetodo('cd-g-abonos', abonos.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?') : '') + abonos.map(filaAbono).join(''));
+    html += grupo('ent', '', 'Abonos entregados', g.entregados.n, 'Lo que pagaron al recoger', _pesos(g.entregados.v), deVentas('ent', activas.filter(conAb))
+      + (g.entregados.antes > 0 ? '<div class="cd-nota">Los <b>'+_pesos(g.entregados.antes)+'</b> que ya habían abonado se contaron el día que los dejaron.</div>' : ''));
+    html += grupo('acc', 'cd-morado', 'Accesorios', r.num_accesorios, '', _pesos(r.tot_accesorios), deVentas('acc', activas.filter(esAccesorio)));
+    if(ingresos.length) html += grupo('ing', '', 'Otros ingresos', ingresos.length, '', _pesos(r.tot_ingresos), ingresos.map(filaMov).join(''));
+    if(anuladas.length) html += '<details class="cd-anuladas"><summary>'+anuladas.length+' venta'+(anuladas.length!==1?'s':'')+' anulada'+(anuladas.length!==1?'s':'')+' (no cuenta'+(anuladas.length!==1?'n':'')+')</summary>'+anuladas.map(cdFilaVenta).join('')+'</details>';
+
+    html += '<div class="cd-cuenta cd-cu-tot">'+htmlTotalIngresos(ing)+'</div>';
+    html += '<div class="cd-tit cd-tit-ap">Cómo pagaron</div><div class="cd-cuenta">'+htmlMediosCaja(ing)+'</div>';
+
+    // Gastos, con el formulario para anotar gastos o ingresos adentro
+    let fm = '';
+    fm += '<div class="cd-form">';
+    fm += '<div class="row2" style="margin-bottom:8px;">';
+    fm += '<button class="btn btn-primary" id="tipo-gasto" onclick="selTipoMov(this.dataset.t)" data-t="gasto" style="justify-content:center;">− Gasto</button>';
+    fm += '<button class="btn btn-ghost" id="tipo-ingreso" onclick="selTipoMov(this.dataset.t)" data-t="ingreso" style="justify-content:center;">+ Ingreso</button>';
+    fm += '</div>';
+    fm += '<div class="field"><label>Concepto</label><input type="text" id="mov-concepto" placeholder="Ej: Almuerzo, compra de repuestos..." class="cd-inp"></div>';
+    fm += '<div class="row2"><div class="field"><label>Valor $</label><input type="number" id="mov-valor" placeholder="0" inputmode="numeric" class="cd-inp"></div>';
+    fm += '<div class="field"><label>Método</label><select id="mov-metodo" class="cd-inp"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div></div>';
+    fm += '<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="registrarMovCaja()">Guardar</button></div>';
+    fm += '<div id="mov-lista">'+(gastos.length ? gastos.map(filaMov).join('') : '<div class="cd-vacio">Todavía no hay gastos en este turno</div>')+'</div>';
+    html += '<div style="height:12px"></div>';
+    html += grupo('mov', 'cd-gas', 'Gastos', gastos.length, 'Anotar gasto o ingreso', _menos(totGastos), fm);
+    html += htmlEfectivoCajon(ing)+htmlQuedaDia(ing);
+
     html += '<div style="margin-top:20px;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #22c55e;color:#15803d;font-weight:700;" onclick="confirmarCierreTurno()">🔒 Cierre de turno</button></div>';
     el.innerHTML = html;
-    cargarVentasHoy();
+    llenarDetallesPago(el, activas);
     selTipoMov('gasto');
 
   } catch(err) {
@@ -10814,185 +10695,103 @@ async function obtenerUltimoCierre() {
 }
 
 async function confirmarCierreTurno() {
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(30,27,75,0.45);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;';
-  const box = document.createElement('div');
-  box.style.cssText = 'background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:340px;padding:24px;';
-  // Calcular efectivo en caja para mostrar en confirmación
-  let cfEfectivo = 0;
-  try {
-    const hH = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
-    const {inicioDia} = await obtenerInicioTurnoActual();
-    const desdeMs2 = new Date(inicioDia).getTime();
-    const inicioDiaEnc2 = encodeURIComponent(inicioDia);
-    const [rv2, rm2] = await Promise.all([
-      fetch(SUPA_URL+'/rest/v1/ventas?select=pago_efectivo,fecha,tipo&fecha=gte.'+inicioDiaEnc2, {headers:hH}),
-      fetch(SUPA_URL+'/rest/v1/caja?select=tipo,valor,metodo_pago,fecha&fecha=gte.'+inicioDiaEnc2, {headers:hH})
-    ]);
-    // Mismo efectivo del recibo: incluye abonos y accesorios
-    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada') : [];
-    const mm2 = rm2.ok ? (await rm2.json()).map(m=>['abono','abono_orden'].includes(m.tipo) ? {...m, tipo:'ingreso'} : m).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
-    const efVentas = vv2.reduce((s,v)=>s+Number(v.pago_efectivo||0),0);
-    const efIngresos = mm2.filter(m=>m.tipo==='ingreso'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
-    const efGastos = mm2.filter(m=>m.tipo==='gasto'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
-    cfEfectivo = efVentas + efIngresos - efGastos;
-  } catch(e) {}
-  box.innerHTML = '<div style="font-size:20px;text-align:center;margin-bottom:10px;">🔒</div>'+
-    '<div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:8px;">Cerrar turno</div>'+
-    '<div style="background:#f0faf5;border:1px solid rgba(22,163,74,0.3);border-radius:10px;padding:14px;margin-bottom:14px;text-align:center;">'+
-    '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-bottom:4px;">💵 EFECTIVO EN EL CAJÓN</div>'+
-    '<div style="font-family:monospace;font-size:24px;font-weight:700;color:#16a34a;">$'+cfEfectivo.toLocaleString('es-CO')+'</div>'+
-    '<div style="font-size:11px;color:#6b7280;margin-top:4px;">Ventas, servicios, abonos y accesorios en efectivo, menos gastos</div></div>'+
-    '<div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px;">Se registrará el cierre y la caja quedará en cero para el siguiente turno.</div>';
-  const btnOk = document.createElement('button');
-  btnOk.textContent = 'Confirmar cierre';
-  btnOk.style.cssText = 'width:100%;background:var(--green);color:#000;border:none;border-radius:10px;padding:13px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;display:block;';
-  btnOk.onclick = () => { overlay.remove(); cierreCajaTurno(); };
-  const btnCancel = document.createElement('button');
-  btnCancel.textContent = 'Cancelar';
-  btnCancel.style.cssText = 'width:100%;background:none;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--sans);font-size:13px;color:var(--text2);cursor:pointer;display:block;';
-  btnCancel.onclick = () => overlay.remove();
-  box.appendChild(btnOk);
-  box.appendChild(btnCancel);
-  overlay.appendChild(box);
-  document.body.appendChild(overlay);
+  let r;
+  try { r = (await datosTurno()).r; } catch(e) { showToast('⚠ '+(e.message||'No se pudo leer la caja')); return; }
+  const ing = cuentaCaja(r);
+  const ov = document.createElement('div');
+  ov.className = 'cd-hoja-fondo';
+  ov.onclick = e => { if(e.target === ov) ov.remove(); };
+  ov.innerHTML = '<div class="cd-hoja"><div class="cd-hoja-asa"></div><div class="cd-hoja-tit">🔒 Cerrar turno</div>'
+    + '<div class="cd-nota" style="margin:0 0 10px">Son los mismos valores que salen en el recibo.</div>'
+    + '<div class="cd-cuenta cd-cu-junta">'+ing.items.map(x => '<div><span>'+x.t+(x.n===undefined?'':' ('+x.n+')')+'</span><b>'+_pesos(x.v)+'</b></div>').join('')
+    + htmlTotalIngresos(ing)+'<div class="cd-cu-raya"></div>'+htmlMediosCaja(ing)
+    + '<div class="cd-cu-raya"></div><div><span>Gastos</span><b class="cd-rojo">'+_menos(ing.gastos)+'</b></div></div>'
+    + htmlEfectivoCajon(ing)+htmlQuedaDia(ing).replace(' id="cd-total"','')
+    + '<div class="cd-nota" style="margin:10px 0 14px;text-align:center">Se guarda el cierre y la caja queda en cero para el siguiente turno.</div>'
+    + '<button class="btn btn-primary" id="cd-cerrar-ok" style="width:100%;justify-content:center;margin-bottom:8px">Confirmar cierre</button>'
+    + '<button class="cd-hb cd-hb-gris" id="cd-cerrar-no">Cancelar</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#cd-cerrar-ok').onclick = () => { ov.remove(); cierreCajaTurno(); };
+  ov.querySelector('#cd-cerrar-no').onclick = () => ov.remove();
+}
+const _menos = v => (v > 0 ? '−' : '')+_pesos(v);
+const _saldo = v => _pesos(v).replace('$-','−$');
+// Los mismos valores del recibo (ingresadoCierre), en el orden que lleva la Caja del día y la ventana de cerrar:
+// lo que ingresó, total, cómo pagaron, gastos, efectivo en el cajón y lo que quedó.
+function cuentaCaja(r) {
+  const ing = ingresadoCierre(r), gastos = Number(r.tot_gastos||0);
+  const entregados = ing.items.find(x => x.t === 'Abonos entregados') || {t:'Abonos entregados', n:0, v:0};
+  const items = ing.items.filter(x => x !== entregados);
+  items.splice(items.findIndex(x => x.t === 'Abonos recibidos')+1, 0, entregados);
+  // Efectivo, Nequi y Tarjeta salen siempre, aunque estén en $0
+  const fijos = ['efectivo','nequi','tarjeta'].map(nombreMetodo), val = t => (ing.medios.find(x => x[0] === t)||[t,0])[1];
+  const medios = [[fijos[0], val(fijos[0])], [fijos[1], val(fijos[1])]].concat(ing.medios.filter(x => !fijos.includes(x[0])), [[fijos[2], val(fijos[2])]]);
+  const gEf = (r.gastos_det||[]).some(g => (g.m||'efectivo') === 'efectivo' && Number(g.v) > 0);
+  return {items, medios, total:ing.total, gastos, efectivo:ing.efectivo, notaEf: gEf ? 'Ya sin los gastos en efectivo' : '', queda:ing.total-gastos};
+}
+function htmlMediosCaja(ing) {
+  return ing.medios.map(x => '<div><span>'+_escH(x[0])+'</span><b>'+_pesos(x[1])+'</b></div>').join('');
+}
+function htmlTotalIngresos(ing) {
+  return '<div class="cd-cu-fin"><span>Total de ingresos</span><b>'+_pesos(ing.total)+'</b></div>';
+}
+function htmlEfectivoCajon(ing) {
+  return '<div class="cd-efe"><span>💵 Efectivo en el cajón'+(ing.notaEf ? '<small>'+ing.notaEf+'</small>' : '')+'</span><b>'+_saldo(ing.efectivo)+'</b></div>';
+}
+function htmlQuedaDia(ing) {
+  return '<div class="cd-total" id="cd-total"><span>Ingresos menos gastos</span><b>'+_saldo(ing.queda)+'</b><small>Lo que quedó en el día</small></div>';
 }
 
-let _cierreEnCurso = false;
-async function cierreCajaTurno() {
-  // Evita guardar el mismo cierre dos veces por doble toque (pasó el 4 de dic 2026)
-  if(_cierreEnCurso) return;
-  _cierreEnCurso = true;
-  setTimeout(() => { _cierreEnCurso = false; }, 15000);
-  showToast('Procesando cierre...');
-  try {
+// Todo lo del turno actual. r tiene el mismo formato que se guarda en el cierre, así que Caja del día,
+// la ventana de cerrar turno y el recibo salen de la misma cuenta y no pueden mostrar valores distintos.
+async function datosTurno() {
   const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
-  const {inicioDia: desde} = await obtenerInicioTurnoActual();
-  const hoy = new Date(Date.now() - 5*60*60*1000).toISOString().split('T')[0]; // Fecha Colombia
-  const ahora = new Date().toISOString();
-  // Convertir a hora Colombia para mostrar
-  const opsCO = {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'};
-  const desdeStrCO = new Date(desde).toLocaleString('es-CO', opsCO);
-  const hastaStrCO = new Date(ahora).toLocaleString('es-CO', opsCO);
-  const fechaDiaStr = new Date(hoy+'T12:00:00-05:00').toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
-  const desdeDate = new Date(desde);
-  const ahoraDate = new Date(ahora);
-
-  const inicioDiaCierre = new Date(desde).toISOString();
-  const inicioDiaCierreEnc = encodeURIComponent(inicioDiaCierre);
-  const [vResp, oResp, inResp, gaResp, abResp] = await Promise.all([
-    fetch(SUPA_URL+'/rest/v1/ventas?select=total,metodo_pago,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,items,cliente_nombre,fecha,tipo,orden_id&fecha=gte.'+inicioDiaCierreEnc+'&order=fecha.desc', {headers:H}),
-    fetch(SUPA_URL+'/rest/v1/ordenes?estado=eq.entregada&select=presupuesto,repuestos,nombre,servicio,fecha,id&fecha=gte.'+inicioDiaCierreEnc, {headers:H}),
-    fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.ingreso&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H}),
-    fetch(SUPA_URL+'/rest/v1/caja?tipo=eq.gasto&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H}),
-    fetch(SUPA_URL+'/rest/v1/caja?tipo=in.(abono,abono_orden)&fecha=gte.'+inicioDiaCierreEnc+'&select=*', {headers:H})
+  const {inicioDia: desde, desdeLabel} = await obtenerInicioTurnoActual();
+  const desdeEnc = encodeURIComponent(new Date(desde).toISOString()), ahora = new Date();
+  const [rv, rc] = await Promise.all([
+    fetch(SUPA_URL+'/rest/v1/ventas?select=*&fecha=gte.'+desdeEnc+'&order=fecha.desc', {headers:H}),
+    fetch(SUPA_URL+'/rest/v1/caja?select=*&tipo=in.(ingreso,gasto,abono,abono_orden)&fecha=gte.'+desdeEnc+'&order=fecha.asc', {headers:H})
   ]);
-
-  const ventasTurno = vResp.ok ? await vResp.json() : [];
+  if(!rv.ok || !rc.ok) throw new Error('No se pudieron leer los datos de la caja. Revisa el internet e intenta de nuevo.');
+  const ventasTurno = await rv.json(), caja = await rc.json();
   const ventas = ventasTurno.filter(v => v.tipo !== 'anulada' && !esAccesorio(v));
   const accTurno = resumenAccesorios(ventasTurno);
-  const ordenes = oResp.ok ? await oResp.json() : [];
-  const ingresos = inResp.ok ? await inResp.json() : [];
-  const gastos = gaResp.ok ? await gaResp.json() : [];
-  const abonos = abResp.ok ? await abResp.json() : [];
-  const movs = [...ingresos, ...gastos];
-  const totAbonos = abonos.reduce((s,a)=>s+Number(a.valor||0),0);
+  const ingresos = caja.filter(m => m.tipo === 'ingreso'), gastos = caja.filter(m => m.tipo === 'gasto');
+  const abonos = caja.filter(m => m.tipo === 'abono' || m.tipo === 'abono_orden');
+  const suma = (l, f) => l.reduce((t,x) => t+Number(f(x)||0), 0);
+  const enEfectivo = m => !m.metodo_pago || m.metodo_pago === 'efectivo';
+  const totVentas = suma(ventas, cobradoVenta), totIngresos = suma(ingresos, m => m.valor), totGastos = suma(gastos, m => m.valor);
+  const porMetodo = {};
+  ['efectivo','nequi','daviplata','transferencia','tarjeta'].forEach(k => { porMetodo[k] = suma(ventas, v => v['pago_'+k]); });
 
-  showToast('Ventas del turno: '+ventas.length);
-
-  const totVentas = ventas.reduce((s,v)=>s+cobradoVenta(v),0);
-  const totAbonosAplicados = ventas.reduce((s,v)=>s+abonoAplicadoVenta(v),0);
-  const totServicios = ordenes.reduce((s,o)=>s+Number(o.presupuesto||0)+(o.repuestos||[]).reduce((r,rep)=>r+Number(rep.precio||0),0),0);
-  const totIngresos = movs.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+Number(m.valor||0),0);
-  const totGastos = movs.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.valor||0),0);
-  const totEfectivoVentas = ventas.reduce((s,v)=>s+Number(v.pago_efectivo||0),0);
-  const totEfectivoIngresos = movs.filter(m=>m.tipo==='ingreso'&&(m.metodo_pago==='efectivo'||!m.metodo_pago)).reduce((s,m)=>s+Number(m.valor||0),0);
-  const totEfectivoGastos = movs.filter(m=>m.tipo==='gasto'&&(m.metodo_pago==='efectivo'||!m.metodo_pago)).reduce((s,m)=>s+Number(m.valor||0),0);
-  const efectivoEnCaja = totEfectivoVentas + totEfectivoIngresos - totEfectivoGastos;
-  const totalNeto = (isNaN(totVentas)?0:totVentas) + (isNaN(totIngresos)?0:totIngresos) - (isNaN(totGastos)?0:totGastos);
-
-  // Por metodo
-  const porMetodo = {efectivo:0,nequi:0,daviplata:0,transferencia:0,tarjeta:0};
-  ventas.forEach(v=>{
-    porMetodo.efectivo += Number(v.pago_efectivo||0);
-    porMetodo.nequi += Number(v.pago_nequi||0);
-    porMetodo.daviplata += Number(v.pago_daviplata||0);
-    porMetodo.transferencia += Number(v.pago_transferencia||0);
-    porMetodo.tarjeta += Number(v.pago_tarjeta||0);
-  });
-
-  const totVentasMostrador = ventas.filter(v=>!v.orden_id).reduce((s,v)=>s+cobradoVenta(v),0);
-  const totVentasServicios = ventas.filter(v=>v.orden_id).reduce((s,v)=>s+cobradoVenta(v),0);
-
-  const resumen = {
-    desde: desdeStrCO, hasta: hastaStrCO, fecha_dia: fechaDiaStr,
-    ventas: ventas.length, tot_ventas: totVentas,
-    tot_ventas_mostrador: totVentasMostrador, tot_ventas_servicios: totVentasServicios,
-    tot_abonos: totAbonos, num_abonos: abonos.length,
-    tot_abonos_aplicados: totAbonosAplicados,
-    servicios: ordenes.length, tot_servicios: 0,
-    tot_ingresos: totIngresos, tot_gastos: totGastos,
-    efectivo_ventas: totEfectivoVentas,
-    efectivo_ingresos: totEfectivoIngresos,
-    efectivo_gastos: totEfectivoGastos,
-    efectivo_en_caja: efectivoEnCaja,
-    total_neto: totalNeto, por_metodo: porMetodo,
-    ventas_detalle: ventas.map(function(v){
-      return {
-        cliente: v.cliente_nombre||'Cliente general',
-        metodo: v.metodo_pago||'',
-        total: v.total,
-        items: (v.items||[]).map(function(it){
-          return {
-            nombre: it.nombre||it.name||'Producto',
-            cantidad: it.cantidad||1,
-            precio: it.precio_unitario||it.precio||it.price||0
-          };
-        })
-      };
-    }),
-    servicios_detalle: ordenes.map(function(o){
-      // Buscar la venta real cobrada para esta orden
-      const ventaReal = ventas.find(function(v){ return v.tipo==='servicio_entregado' && v.orden_id===o.id; });
-      const totalCobrado = ventaReal ? Number(ventaReal.total||0) : (Number(o.presupuesto||0) + (o.repuestos||[]).reduce((s,r)=>s+Number(r.precio||0),0));
-      return {
-        nombre: o.nombre||'',
-        servicio: o.servicio||'',
-        presupuesto: totalCobrado,
-        repuestos: ventaReal ? (ventaReal.items||[]).map(function(it){ return {nombre: it.nombre||'', precio: (it.precio_unitario||it.precio||0)*(it.cantidad||1)}; }) : (o.repuestos||[]).map(function(r){ return {nombre: r.nombre||'', precio: r.precio||0}; })
-      };
-    }),
-    ingresos_detalle: ingresos.map(function(m){ return {concepto: m.concepto||'', valor: m.valor||0}; }),
-    gastos_detalle: gastos.map(function(g){ return {concepto: g.concepto||'', valor: g.valor||0, metodo: g.metodo_pago||'efectivo'}; }),
-    abonos_detalle: abonos.map(function(a){ let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} const met = a.metodo_pago && a.metodo_pago!=='efectivo' ? ' ('+a.metodo_pago+')' : ''; return {cliente:(d.nombre || (d.orden_id ? 'Orden '+d.orden_id : ''))+met, orden:d.orden_id||'', valor:a.valor||0}; })
-  };
-
-  // Nombre del cliente de cada orden con abono, para el recibo
+  // Nombre y servicio de cada orden, y los abonos de lo que se terminó de pagar en este turno
   const nomOrden = {}, servOrden = {};
-  // Ventas del turno que terminaron de pagar con abonos guardados (orden o encargo): detalle de cada abono
-  const ventasConAb = ventas.filter(v => abonoAplicadoVenta(v) > 0);
+  const ventasConAb = ventas.filter(v => abonoAplicadoVenta(v) > 0).sort((a,b) => Date.parse(a.fecha) - Date.parse(b.fecha));
   const abPrevios = ventasConAb.length ? await abonosPreviosDeVentas(ventasConAb).catch(() => ({})) : {};
-  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).concat(ventas.map(v => v.orden_id)).filter(Boolean))];
-  if(idsAbOrd.length) {
+  const ids = [...new Set(abonos.map(a => _jsonSeguro(a.concepto).orden_id).concat(ventas.map(v => v.orden_id)).filter(Boolean))];
+  if(ids.length) {
     try {
-      const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
+      const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+ids.map(i=>'"'+i+'"').join(',')+')', {headers:H});
       if(rO.ok) (await rO.json()).forEach(o => { nomOrden[o.id] = o.nombre || ''; servOrden[o.id] = o.servicio || ''; });
     } catch(e) {}
   }
-  // Guardar cierre en Supabase — concepto resumido para no exceder limites
-  const resumenCorto = {
-    desde: resumen.desde, hasta: resumen.hasta, fecha_dia: resumen.fecha_dia,
-    tot_ventas: resumen.tot_ventas, tot_ventas_mostrador: resumen.tot_ventas_mostrador,
-    tot_ventas_servicios: resumen.tot_ventas_servicios,
-    tot_abonos: resumen.tot_abonos, num_abonos: resumen.num_abonos,
-    tot_ingresos: resumen.tot_ingresos, tot_gastos: resumen.tot_gastos,
-    efectivo_en_caja: resumen.efectivo_en_caja, total_neto: resumen.total_neto,
-    por_metodo: resumen.por_metodo, ventas: resumen.ventas,
-    num_mostrador: ventas.filter(v=>!v.orden_id).length,
-    num_servicios: ventas.filter(v=>v.orden_id).length,
+  const opsCO = {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'};
+  const r = {
+    desde: new Date(desde).toLocaleString('es-CO', opsCO), hasta: ahora.toLocaleString('es-CO', opsCO),
+    fecha_dia: ahora.toLocaleDateString('es-CO', {weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'America/Bogota'}),
+    tot_ventas: totVentas,
+    tot_ventas_mostrador: suma(ventas.filter(v => !v.orden_id), cobradoVenta),
+    tot_ventas_servicios: suma(ventas.filter(v => v.orden_id), cobradoVenta),
+    tot_abonos: suma(abonos, a => a.valor), num_abonos: abonos.length,
+    tot_ingresos: totIngresos, tot_gastos: totGastos,
+    efectivo_en_caja: porMetodo.efectivo + suma(ingresos.filter(enEfectivo), m => m.valor) - suma(gastos.filter(enEfectivo), m => m.valor),
+    total_neto: totVentas + totIngresos - totGastos,
+    por_metodo: porMetodo, ventas: ventas.length,
+    num_mostrador: ventas.filter(v => !v.orden_id).length,
+    num_servicios: ventas.filter(v => v.orden_id).length,
     num_gastos: gastos.length,
     ing_por_metodo: ingresos.reduce((o,m) => { const k = m.metodo_pago||'efectivo'; o[k] = (o[k]||0) + Number(m.valor||0); return o; }, {}),
-    tot_abonos_aplicados: resumen.tot_abonos_aplicados,
+    tot_abonos_aplicados: suma(ventas, abonoAplicadoVenta),
     tot_accesorios: accTurno.total, num_accesorios: accTurno.num,
     acc_por_metodo: accTurno.porMetodo,
     acc_det: accTurno.det.map(d => ({n: d.n, c: d.c, v: d.v})),
@@ -11006,10 +10805,22 @@ async function cierreCajaTurno() {
     }),
     abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), p: d.producto ? (d.encargo ? 'Encargo '+d.encargo+': ' : 'Encargo: ')+d.producto : (d.orden_id ? [servOrden[d.orden_id], d.detalle].filter(Boolean).join(' – ') : (d.detalle || d.concepto || '')), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
   };
+  return {r, ventasTurno, ingresos, gastos, abonos, nomOrden, servOrden, desdeLabel};
+}
+
+let _cierreEnCurso = false;
+async function cierreCajaTurno() {
+  // Evita guardar el mismo cierre dos veces por doble toque (pasó el 4 de dic 2026)
+  if(_cierreEnCurso) return;
+  _cierreEnCurso = true;
+  setTimeout(() => { _cierreEnCurso = false; }, 15000);
+  showToast('Procesando cierre...');
+  try {
+  const {r: resumenCorto} = await datosTurno();
   const cierreData = {
     tipo: 'cierre',
     concepto: 'CIERRE:' + JSON.stringify(resumenCorto),
-    valor: totalNeto,
+    valor: resumenCorto.total_neto,
     fecha: new Date().toISOString(),
     created_by: usuarioActual?.nombre || 'admin'
   };
@@ -11281,6 +11092,7 @@ async function renderHistorialCierres(el) {
     const ant = cierres[i+1];
     c._desde = (ant && new Date(ant.fecha) >= new Date(inicioDia)) ? ant.fecha : inicioDia;
     c._r = _hcResumen(c);
+    c._i = ingresadoCierre(c._r);
     c._dup = !!(ant && Number(ant.valor) === Number(c.valor) && (new Date(c.fecha) - new Date(ant.fecha)) < 120000);
   });
   _hcCierres = cierres;
@@ -11298,20 +11110,22 @@ function pintarCierresMes() {
   const lista = _hcCierres.filter(c => _hcDia(c.fecha).slice(0,7) === _hcMes);
   const validos = lista.filter(c => !c._dup);
   const sum = f => validos.reduce((s,c)=>s+Number(f(c)||0),0);
-  const metN = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
+  const claseItem = t => t.startsWith('Abonos') ? ' abo' : t === 'Accesorios' ? ' acc' : '';
   let h = '<div class="hc-kpis hc-kpis-mes">';
-  h += '<div class="hc-kpi"><span>Total del mes</span><b>'+_pesos(sum(c=>c.valor))+'</b><small>'+validos.length+' cierres</small></div>';
-  h += '<div class="hc-kpi"><span>Ventas</span><b>'+_pesos(sum(c=>c._r.tot_ventas))+'</b><small>'+sum(c=>c._r.ventas)+' ventas</small></div>';
-  h += '<div class="hc-kpi"><span>Otros ingresos</span><b>'+_pesos(sum(c=>c._r.tot_ingresos))+'</b></div>';
-  h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(sum(c=>c._r.tot_gastos))+'</b></div>';
-  h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(sum(c=>c._r.tot_abonos))+'</b><small>aparte, no son ingreso</small></div>';
-  if(sum(c=>c._r.tot_accesorios)) h += '<div class="hc-kpi acc"><span>Accesorios</span><b>'+_pesos(sum(c=>c._r.tot_accesorios))+'</b><small>aparte del taller</small></div>';
+  // Mismos nombres y valores del recibo de cierre (lo guardado no cambia)
+  const mes = validos.map(c => c._i), totMes = mes.reduce((s,x) => s+x.total, 0), gasMes = sum(c=>c._r.tot_gastos);
+  const porItem = {};
+  mes.forEach(x => x.items.forEach(y => { porItem[y.t] = (porItem[y.t]||0) + y.v; }));
+  h += '<div class="hc-kpi"><span>Total de ingresos</span><b>'+_pesos(totMes)+'</b><small>'+validos.length+' cierres</small></div>';
+  h += Object.entries(porItem).filter(kv => kv[1]).map(kv => '<div class="hc-kpi'+claseItem(kv[0])+'"><span>'+kv[0]+'</span><b>'+_pesos(kv[1])+'</b></div>').join('');
+  h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(gasMes)+'</b></div>';
+  h += '<div class="hc-kpi efe"><span>Ingresos menos gastos</span><b>'+_pesos(totMes-gasMes)+'</b></div>';
   h += '</div>';
   const porDia = {};
   lista.forEach(c => { const d = _hcDia(c.fecha); (porDia[d] = porDia[d] || []).push(c); });
   Object.keys(porDia).sort().reverse().forEach(dia => {
     const turnos = porDia[dia].slice().reverse(); // del primero al último del día
-    const totalDia = turnos.filter(c=>!c._dup).reduce((s,c)=>s+Number(c.valor||0),0);
+    const totalDia = turnos.filter(c=>!c._dup).reduce((s,c)=>s+c._i.total,0);
     let fechaLabel = new Date(dia+'T12:00:00-05:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     fechaLabel = fechaLabel.charAt(0).toUpperCase() + fechaLabel.slice(1);
     h += '<div class="hc-dia"><div class="hc-dia-cab"><span class="hc-dia-f">'+fechaLabel+'</span><span class="hc-dia-n">'+turnos.filter(c=>!c._dup).length+' cierre'+(turnos.filter(c=>!c._dup).length!==1?'s':'')+'</span><span class="hc-dia-t">'+_pesos(totalDia)+'</span></div>';
@@ -11322,20 +11136,18 @@ function pintarCierresMes() {
       h += '<div class="hc-card'+(c._dup?' dup':'')+'">';
       h += '<div class="hc-card-cab"><div><div class="hc-turno">'+(c._dup?'Cierre repetido':'Turno '+n)+(c._dup?' <span class="hc-badge">No se suma</span>':'')+'</div>';
       h += '<div class="hc-rango">'+_hcHora(c._desde)+' → '+_hcHora(c.fecha)+'</div></div>';
-      h += '<div class="hc-neto"><span>Total neto</span><b>'+_pesos(c.valor)+'</b></div></div>';
+      h += '<div class="hc-neto"><span>Total de ingresos</span><b>'+_pesos(c._i.total)+'</b></div></div>';
       if(c._dup) h += '<div class="hc-nota">Se guardó dos veces por doble toque. No se cuenta en el total del día ni del mes.</div>';
       if(r.tot_ventas !== undefined && !c._dup) {
         h += '<div class="hc-kpis">';
-        h += '<div class="hc-kpi"><span>Ventas</span><b>'+_pesos(r.tot_ventas)+'</b><small>'+(r.ventas||0)+' ventas</small></div>';
-        h += '<div class="hc-kpi"><span>Otros ingresos</span><b>'+_pesos(r.tot_ingresos)+'</b></div>';
+        h += c._i.items.filter(x => x.v || x.n).map(x => '<div class="hc-kpi'+claseItem(x.t)+'"><span>'+x.t+(x.n===undefined?'':' ('+x.n+')')+'</span><b>'+_pesos(x.v)+'</b></div>').join('');
         h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(r.tot_gastos)+'</b></div>';
-        h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(r.tot_abonos)+'</b><small>'+(r.num_abonos||0)+' abonos</small></div>';
-        h += '<div class="hc-kpi efe"><span>Efectivo en el cajón</span><b>'+_pesos(ingresadoCierre(r).efectivo)+'</b><small>con abonos y accesorios</small></div>';
-        if(Number(r.tot_accesorios||0) > 0) h += '<div class="hc-kpi acc"><span>Accesorios (aparte)</span><b>'+_pesos(r.tot_accesorios)+'</b><small>'+(r.acc_det||[]).map(d=>d.c+' '+_escA(d.n)).join(', ')+'</small></div>';
+        h += '<div class="hc-kpi efe"><span>Efectivo en el cajón</span><b>'+_pesos(c._i.efectivo)+'</b></div>';
+        h += '<div class="hc-kpi efe"><span>Ingresos menos gastos</span><b>'+_pesos(c._i.total-Number(r.tot_gastos||0))+'</b></div>';
         h += '</div>';
       }
-      const mets = Object.entries(r.por_metodo||{}).filter(kv => Number(kv[1]) > 0);
-      if(mets.length && !c._dup) h += '<div class="hc-mets"><span class="hc-mets-l">Por método:</span>'+mets.map(kv=>'<span class="hc-chip">'+(metN[kv[0]]||kv[0])+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
+      const mets = c._i.medios.filter(x => x[1]);
+      if(mets.length && !c._dup) h += '<div class="hc-mets"><span class="hc-mets-l">Cómo pagaron:</span>'+mets.map(kv=>'<span class="hc-chip">'+_escH(kv[0])+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
       h += '<div class="hc-acc"><button id="btn-'+tid+'" class="hc-btn prim" data-desde="'+c._desde+'" data-hasta="'+c.fecha+'" onclick="verMovimientosCierre(\''+tid+'\',this)">Ver todos los movimientos</button>';
       h += '<button class="hc-btn" data-cid="'+c.id+'" onclick="reimprimir(this.dataset.cid)">Recibo (imprimir o WhatsApp)</button></div>';
       h += '<div id="'+tid+'" style="display:none"><div class="cm-movs" id="movs-'+tid+'"></div></div>';
@@ -11580,7 +11392,7 @@ function htmlMovimientosCierre(ventas, caja) {
     const items = (v.items||[]).map(it => (it.nombre||'Producto')+((it.cantidad||1)>1?' x'+it.cantidad:'')).join(', ');
     const aplicado = anulada ? 0 : abonoAplicadoVenta(v);
     movs.push({fecha:v.fecha, clase: anulada?'anul':(acc?'acc':'venta'), met: anulada ? 'x' : metodoClaveVenta(v),
-      tipo: anulada ? 'Venta anulada' : acc ? 'Accesorios (aparte)' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
+      tipo: anulada ? 'Venta anulada' : acc ? 'Accesorios' : (v.orden_id ? 'Entrega '+v.orden_id : 'Venta'),
       desc: (v.cliente_nombre||'Cliente general') + (items?' · '+items:'') + (aplicado>0?' · ya tenía abonos por '+_pesos(aplicado):'') + (anulada&&v.motivo_anulacion?' · '+v.motivo_anulacion:''),
       metodo: anulada ? '' : metodosVenta(v), valor: cobrado, signo: anulada ? '' : '+', oid: v.orden_id || '', pg: anulada ? '' : htmlPgDetHueco(v)});
   });
@@ -11590,7 +11402,7 @@ function htmlMovimientosCierre(ventas, caja) {
     let txt = m.concepto || '', c = null;
     try { c = JSON.parse(txt); } catch(e) {}
     if(c && typeof c === 'object') txt = [c.orden_id, c.encargo ? 'Encargo '+(c.num||c.encargo) : '', c.nombre, c.detalle, c.concepto].filter(Boolean).join(' · ');
-    const tipos = {ingreso:['Ingreso','ing','+'], gasto:['Gasto','gasto','−'], abono:['Abono encargo (aparte)','abono','+'], abono_orden:['Abono orden (aparte)','abono','+'], apertura:['Apertura','ing','']};
+    const tipos = {ingreso:['Ingreso','ing','+'], gasto:['Gasto','gasto','−'], abono:['Abono encargo','abono','+'], abono_orden:['Abono orden','abono','+'], apertura:['Apertura','ing','']};
     const t = tipos[m.tipo] || [m.tipo,'ing',''];
     movs.push({fecha:m.fecha, clase:t[1], met: (m.tipo==='gasto'||m.tipo==='apertura') ? 'x' : metodoClaveMov(m), tipo:t[0], desc:txt, metodo: metN[m.metodo_pago]||m.metodo_pago||'', valor:val, signo:t[2], oid: m.tipo==='abono_orden' && c && c.orden_id ? c.orden_id : ''});
   });
@@ -11599,7 +11411,7 @@ function htmlMovimientosCierre(ventas, caja) {
   const suma = cl => movs.filter(m=>m.clase===cl).reduce((s,m)=>s+m.valor,0);
   const cmId = 'cm-'+Math.random().toString(36).slice(2,9);
   let h = '<div id="'+cmId+'"><div class="cm-tit">Movimientos del turno ('+movs.length+')</div>';
-  h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos (aparte) <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('acc')?'<span>Accesorios (aparte) <b>'+_pesos(suma('acc'))+'</b></span>':'')+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
+  h += '<div class="cm-res"><span>Ventas <b>'+_pesos(suma('venta'))+'</b></span><span>Ingresos <b>'+_pesos(suma('ing'))+'</b></span><span>Gastos <b class="r">'+_pesos(suma('gasto'))+'</b></span><span>Abonos recibidos <b>'+_pesos(suma('abono'))+'</b></span>'+(suma('acc')?'<span>Accesorios <b>'+_pesos(suma('acc'))+'</b></span>':'')+(suma('anul')?'<span>Anuladas <b class="r">'+_pesos(suma('anul'))+'</b></span>':'')+'</div>';
   h += htmlFiltroMetodo(cmId, movs.filter(m=>m.met!=='x'), '¿Cómo pagaron? (ventas, abonos e ingresos). Toca uno para ver solo esos');
   h += '<div class="cm-fila cm-head"><div class="cm-hora">Hora</div><div class="cm-tipo">Tipo</div><div class="cm-desc">Detalle</div><div class="cm-met">Método</div><div class="cm-val">Valor</div></div>';
   movs.forEach(m => {
