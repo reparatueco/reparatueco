@@ -12201,18 +12201,20 @@ async function _borrarArchivosFotos(lista, alAvanzar) {
   const rutas = lista.map(f => f.ruta);
   let borrados = 0, bytes = 0;
   const porRuta = {}; lista.forEach(f => porRuta[f.ruta] = f.bytes || 0);
-  for(let i = 0; i < rutas.length; i += 100) {
-    const lote = rutas.slice(i, i + 100);
+  // Primero se quitan los enlaces de las órdenes y después se borran los archivos.
+  // Si algo falla a mitad, el archivo queda "suelto" y la próxima limpieza lo borra; nunca queda
+  // una orden mostrando una foto que ya no existe.
+  const LOTE = 40;
+  for(let i = 0; i < rutas.length; i += LOTE) {
+    const lote = rutas.slice(i, i + LOTE);
+    const r = await db.rpc('fotos_quitar_de_ordenes', { p_rutas: lote });
+    if(r.error) throw r.error;
     const { data, error } = await db.storage.from('fotos-bicicletas').remove(lote);
     if(error) throw error;
     const ok = (data || []).map(d => d.name);
-    if(ok.length) {
-      const r = await db.rpc('fotos_quitar_de_ordenes', { p_rutas: ok });
-      if(r.error) throw r.error;
-    }
     borrados += ok.length;
     ok.forEach(n => bytes += porRuta[n] || 0);
-    if(alAvanzar) alAvanzar(Math.min(i + 100, rutas.length), rutas.length);
+    if(alAvanzar) alAvanzar(Math.min(i + LOTE, rutas.length), rutas.length);
   }
   await db.rpc('limpieza_anotar');
   return { borrados, bytes };
