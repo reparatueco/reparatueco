@@ -25,8 +25,8 @@ $$;
 -- 3) Qué archivos se pueden borrar. NUNCA devuelve órdenes, solo archivos de fotos/videos:
 --    'vieja'  = foto o video de orden entregada/cancelada hace más de p_dias días
 --    'video'  = video de orden entregada/cancelada hace más de 7 días
---    'suelta' = archivo que no aparece en ninguna orden (subida fallida), de hace más de 2 días,
---               y que NO está en la carpeta de una orden pendiente, en proceso o lista
+--    'suelta' = archivo que ya no aparece dentro de su orden (subida fallida), en la carpeta de una
+--               orden TERMINADA (entregada o cancelada) hace más de p_dias días
 create or replace function public.fotos_limpieza_lista(p_dias int default 60)
 returns table(ruta text, orden_id text, motivo text, bytes bigint)
 language plpgsql stable security definer set search_path = public, storage as $$
@@ -56,10 +56,11 @@ begin
          a.sz
     from arch a left join refs r on r.nm = a.name
    where ((r.id is null and a.created_at < now() - interval '2 days'
-            -- suelta: solo si su carpeta no es de una orden pendiente, en proceso o lista
-            and not exists (select 1 from public.ordenes o2
-                             where o2.id = split_part(a.name, '/', 1)
-                               and o2.estado not in ('entregada', 'cancelada')))
+            -- suelta: solo si su carpeta es de una orden TERMINADA (entregada o cancelada) hace más de p_dias
+            and exists (select 1 from public.ordenes o2
+                         where o2.id = split_part(a.name, '/', 1)
+                           and o2.estado in ('entregada', 'cancelada')
+                           and public.orden_fecha_cierre(o2) < now() - make_interval(days => p_dias)))
        or (r.estado in ('entregada', 'cancelada') and r.cierre < now() - make_interval(days => p_dias))
        or (r.estado in ('entregada', 'cancelada') and r.cierre < now() - interval '7 days'
            and (a.mt like 'video/%' or a.name ~* '/video_')))
