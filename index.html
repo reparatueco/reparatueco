@@ -1821,6 +1821,12 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <div class="card" id="card-usuarios-admin" style="display:none;">
         <div id="config-usuarios-contenido"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
       </div>
+      <div class="card" id="card-copia-datos" style="display:none;">
+        <div class="card-title" style="margin-bottom:8px;">Copia de seguridad</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Descarga en este computador una copia de todos los datos del taller: órdenes, caja, ventas, clientes, inventario, cotizaciones, citas y más. Las fotos no van en la copia. Guárdala en una carpeta o en Google Drive. <b>Hazla una vez por semana</b>, porque el plan gratis de Supabase no guarda copias.</div>
+        <button id="btn-copia-datos" onclick="descargarCopiaDatos()" class="btn btn-primary" style="width:100%;">💾 Descargar copia de seguridad</button>
+        <div id="copia-datos-resultado" style="font-size:12px;margin-top:10px;text-align:center;color:var(--text2);"></div>
+      </div>
       <div class="card" id="card-limpieza-fotos" style="display:none;">
         <div class="card-title" style="margin-bottom:8px;">Espacio de fotos</div>
         <div id="espacio-fotos" style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Calculando espacio usado...</div>
@@ -6517,6 +6523,11 @@ async function cargarConfig() {
   if(cardLimpieza) {
     cardLimpieza.style.display = (usuarioActual && usuarioActual.rol === 'admin') ? '' : 'none';
     if(usuarioActual && usuarioActual.rol === 'admin') cargarEspacioFotos();
+  }
+  const cardCopia = document.getElementById('card-copia-datos');
+  if(cardCopia) {
+    cardCopia.style.display = (usuarioActual && usuarioActual.rol === 'admin') ? '' : 'none';
+    if(usuarioActual && usuarioActual.rol === 'admin') mostrarUltimaCopia();
   }
 }
 
@@ -12073,6 +12084,77 @@ function extraerPathStorage(url) {
   const idx = url.indexOf(marcador);
   if(idx === -1) return null;
   return decodeURIComponent(url.substring(idx + marcador.length));
+}
+
+// ===== Copia de seguridad de los datos (el plan gratis de Supabase no hace copias) =====
+// Descarga dos archivos: .json (copia completa, sirve para restaurar) y .xlsx (para mirar en Excel).
+const COPIA_TABLAS = [
+  ['ordenes', 'select=*'], ['caja', 'select=*'], ['ventas', 'select=*'], ['clientes', 'select=*'],
+  ['inventario', 'select=*'], ['inventario_movimientos', 'select=*'], ['cotizaciones', 'select=*'],
+  ['repuestos_pedidos', 'select=*'], ['citas', 'select=*'], ['agenda_ajustes', 'select=*'],
+  ['usuarios', 'select=id,nombre,rol,activo']
+];
+function mostrarUltimaCopia() {
+  const el = document.getElementById('copia-datos-resultado');
+  if(!el) return;
+  let f = null; try { f = localStorage.getItem('rte_ultima_copia'); } catch(e) {}
+  if(!f) { el.innerHTML = '<span style="color:#f59e0b">Todavía no has descargado una copia en este computador.</span>'; return; }
+  const dias = Math.floor((Date.now() - Date.parse(f)) / 86400000);
+  el.innerHTML = 'Última copia en este computador: ' + new Date(f).toLocaleDateString('es-CO')
+    + (dias >= 7 ? ' <span style="color:#f59e0b">(hace ' + dias + ' días, toca hacer otra)</span>' : '');
+}
+async function descargarCopiaDatos() {
+  const btn = document.getElementById('btn-copia-datos');
+  const out = document.getElementById('copia-datos-resultado');
+  if(btn) btn.disabled = true;
+  const H = { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } };
+  const copia = { taller: 'ReparaTuEco', creada: new Date().toISOString(), tablas: {} };
+  const faltan = [];
+  try {
+    for(const [t, q] of COPIA_TABLAS) {
+      if(out) out.textContent = 'Copiando ' + t + '...';
+      const r = await fetchTodo(SUPA_URL + '/rest/v1/' + t + '?' + q, H);
+      if(!r.ok) { faltan.push(t); continue; }
+      copia.tablas[t] = await r.json();
+    }
+    // calificaciones no tiene columna id: se lee aparte
+    const rc = await fetch(SUPA_URL + '/rest/v1/calificaciones?select=*&limit=10000', H);
+    if(rc.ok) copia.tablas.calificaciones = await rc.json(); else faltan.push('calificaciones');
+
+    const fecha = new Date().toISOString().slice(0, 10);
+    // 1) Copia completa en JSON
+    const blob = new Blob([JSON.stringify(copia)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'copia_reparatueco_' + fecha + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    // 2) Misma copia en Excel, una hoja por tabla (para mirarla)
+    if(typeof XLSX !== 'undefined') {
+      const wb = XLSX.utils.book_new();
+      for(const t of Object.keys(copia.tablas)) {
+        const filas = (copia.tablas[t] || []).map(f => {
+          const o = {};
+          for(const k in f) {
+            let v = f[k];
+            if(v !== null && typeof v === 'object') v = JSON.stringify(v);
+            if(typeof v === 'string' && v.length > 32000) v = v.slice(0, 32000) + '…';
+            o[k] = v;
+          }
+          return o;
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ vacio: '' }]), t.slice(0, 31));
+      }
+      XLSX.writeFile(wb, 'copia_reparatueco_' + fecha + '.xlsx');
+    }
+    try { localStorage.setItem('rte_ultima_copia', new Date().toISOString()); } catch(e) {}
+    const n = Object.values(copia.tablas).reduce((s, x) => s + (x ? x.length : 0), 0);
+    mostrarUltimaCopia();
+    if(out) out.innerHTML = '✅ Copia descargada: ' + n.toLocaleString('es-CO') + ' registros. Quedó en la carpeta Descargas (2 archivos).'
+      + (faltan.length ? '<br><span style="color:#f59e0b">No se pudo copiar: ' + faltan.join(', ') + '</span>' : '');
+  } catch(e) {
+    if(out) out.textContent = '❌ Error: ' + (e.message || e) + '. Intenta otra vez.';
+  }
+  if(btn) btn.disabled = false;
 }
 
 // ===== Espacio de fotos (para caber en el plan gratis de Supabase: 1 GB) =====
