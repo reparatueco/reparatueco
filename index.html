@@ -9684,9 +9684,14 @@ async function renderCajaDelDia(el) {
       const det = ['Ventas '+_pesos(x.v)];
       if(x.i) det.push('+ ingresos '+_pesos(x.i));
       if(x.g) det.push('− gastos '+_pesos(x.g));
-      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo en el cajón':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
+      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo de ventas y servicios':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
     });
     html += '</div>';
+
+    // El mismo efectivo que sale en el recibo de cierre (con abonos y accesorios)
+    const efAb = todosCaja.filter(m=>(m.tipo==='abono'||m.tipo==='abono_orden')&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
+    const efAcc = Number(accTurno.porMetodo.efectivo||0);
+    if(efAb || efAcc) html += '<div class="cd-nota" style="margin-top:0">💵 Efectivo en el cajón, con abonos y accesorios: <b>'+_pesos(medios[0].neto+efAb+efAcc)+'</b></div>';
 
     // 3) Ventas del turno (plegado). La lista la llena cargarVentasHoy()
     const icoV = '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
@@ -10812,8 +10817,9 @@ async function confirmarCierreTurno() {
       fetch(SUPA_URL+'/rest/v1/ventas?select=pago_efectivo,fecha,tipo&fecha=gte.'+inicioDiaEnc2, {headers:hH}),
       fetch(SUPA_URL+'/rest/v1/caja?select=tipo,valor,metodo_pago,fecha&fecha=gte.'+inicioDiaEnc2, {headers:hH})
     ]);
-    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada' && !esAccesorio(v)) : [];
-    const mm2 = rm2.ok ? (await rm2.json()).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
+    // Mismo efectivo del recibo: incluye abonos y accesorios
+    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada') : [];
+    const mm2 = rm2.ok ? (await rm2.json()).map(m=>['abono','abono_orden'].includes(m.tipo) ? {...m, tipo:'ingreso'} : m).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
     const efVentas = vv2.reduce((s,v)=>s+Number(v.pago_efectivo||0),0);
     const efIngresos = mm2.filter(m=>m.tipo==='ingreso'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
     const efGastos = mm2.filter(m=>m.tipo==='gasto'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
@@ -10822,9 +10828,9 @@ async function confirmarCierreTurno() {
   box.innerHTML = '<div style="font-size:20px;text-align:center;margin-bottom:10px;">🔒</div>'+
     '<div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:8px;">Cerrar turno</div>'+
     '<div style="background:#f0faf5;border:1px solid rgba(22,163,74,0.3);border-radius:10px;padding:14px;margin-bottom:14px;text-align:center;">'+
-    '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-bottom:4px;">💵 EFECTIVO EN CAJA</div>'+
+    '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-bottom:4px;">💵 EFECTIVO EN EL CAJÓN</div>'+
     '<div style="font-family:monospace;font-size:24px;font-weight:700;color:#16a34a;">$'+cfEfectivo.toLocaleString('es-CO')+'</div>'+
-    '<div style="font-size:11px;color:#6b7280;margin-top:4px;">(Ventas efectivo + ingresos - gastos)</div></div>'+
+    '<div style="font-size:11px;color:#6b7280;margin-top:4px;">Ventas, servicios, abonos y accesorios en efectivo, menos gastos</div></div>'+
     '<div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px;">Se registrará el cierre y la caja quedará en cero para el siguiente turno.</div>';
   const btnOk = document.createElement('button');
   btnOk.textContent = 'Confirmar cierre';
@@ -11030,7 +11036,7 @@ function hojaReciboCierre(r, recienCerrado) {
   hojaReciboPago({
     ok: recienCerrado,
     titulo: recienCerrado ? 'Caja cerrada' : 'Recibo del cierre',
-    sub: _escH(r.fecha_dia||'')+'<br>Efectivo en el cajón <b>'+_pesos(r.efectivo_en_caja)+'</b>',
+    sub: _escH(r.fecha_dia||'')+'<br>Efectivo en el cajón <b>'+_pesos(ingresadoCierre(r).efectivo)+'</b>',
     impTxt: 'Imprimir recibo del cierre',
     waLbl: 'Enviar a este WhatsApp',
     waBtn: 'Enviar cierre por WhatsApp',
@@ -11045,7 +11051,8 @@ function hojaReciboCierre(r, recienCerrado) {
 }
 // Todo lo que ingresó en el turno en UN solo total (servicios + mostrador + abonos + accesorios + otros ingresos),
 // con cada ítem y por medio de pago. Lo usan el recibo impreso, la imagen y el texto de WhatsApp.
-// El cajón (efectivo_en_caja) no cambia: abonos y accesorios se siguen guardando aparte.
+// efectivo = TODO el efectivo que debe haber: ventas y servicios + abonos + accesorios + ingresos − gastos en efectivo.
+// Lo guardado en efectivo_en_caja sigue siendo sin abonos ni accesorios (así los cierres viejos también se leen bien).
 function ingresadoCierre(r) {
   const n = v => Number(v||0);
   const items = [];
@@ -11067,7 +11074,11 @@ function ingresadoCierre(r) {
   // Cierres viejos no guardaban el medio de todo: se dice, para que la suma siempre dé el total.
   const falta = total - medios.reduce((s,x) => s+x[1], 0);
   if(medios.length && falta > 0) medios.push(['Sin medio anotado', falta]);
-  return {items, total, medios, efAparte: n(abMet.efectivo) + n((r.acc_por_metodo||{}).efectivo)};
+  const efectivo = n(r.efectivo_en_caja) + n(abMet.efectivo) + n((r.acc_por_metodo||{}).efectivo);
+  // La cuenta "recibido − gastos" solo se muestra si el cierre guardó todo el detalle y da exacto.
+  const gEf = (r.gastos_det||[]).filter(g => (g.m||'efectivo') === 'efectivo').reduce((s,g) => s+n(g.v), 0);
+  const cuenta = gEf > 0 && n(met.efectivo) - gEf === efectivo ? _pesos(met.efectivo)+' recibido − '+_pesos(gEf)+' de gastos' : '';
+  return {items, total, medios, efectivo, cuenta};
 }
 function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
@@ -11084,8 +11095,8 @@ function msgCierre(r) {
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   m += '\n*GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : gastosD.length)+': '+(totG > 0 ? '-' : '')+$(totG)+'*\n';
   gastosD.forEach(g => { m += '• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+': -'+$(g.v)+'\n'; });
-  m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(r.efectivo_en_caja)+'*\n';
-  if(ing.efAparte > 0) m += '_Aparte, en efectivo de abonos y accesorios: '+$(ing.efAparte)+'_\n';
+  m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(ing.efectivo)+'*\n';
+  if(ing.cuenta) m += '_'+ing.cuenta+'_\n';
   if(totAb > 0) {
     m += '\n━━━━━━━━━━━━\n*ABONOS DE HOY'+cant(r.num_abonos)+'*\n';
     (r.abonos_det||[]).forEach(a => { m += '• '+a.c+' · '+nomMet(a.m)+': '+$(a.v)+'\n'; if(a.p) m += '   _Por: '+a.p+'_\n'; });
@@ -11126,7 +11137,6 @@ function htmlCierreTurno(r) {
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
   const ing = ingresadoCierre(r);
   const totGastos = Number(r.tot_gastos||0);
-  const efectivoEnCaja = Number(r.efectivo_en_caja||0);
   const totAbonos = Number(r.tot_abonos||0);
   const numAbonos = Number(r.num_abonos||0);
   const totAplic = Number(r.tot_abonos_aplicados||0);
@@ -11158,9 +11168,8 @@ function htmlCierreTurno(r) {
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   h += fila('GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : (gastosD.length||undefined)), totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
   gastosD.forEach(g => { h += fila('<span class="sub">• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+'</span>', '-'+$(g.v)); });
-  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(efectivoEnCaja)+'</div></div>';
+  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(ing.efectivo)+'</div>'+(ing.cuenta ? '<div class="nota">'+ing.cuenta+'</div>' : '')+'</div>';
   const abonosD = r.abonos_det || [];
-  if(ing.efAparte>0) h += '<div class="nota c">Aparte, en efectivo de abonos y accesorios: '+$(ing.efAparte)+'</div>';
   if(totAbonos>0) {
     h += '<div class="dash"></div><div class="b">ABONOS DE HOY'+cant(numAbonos)+'</div>';
     abonosD.forEach(a => {
@@ -11267,7 +11276,7 @@ function pintarCierresMes() {
         h += '<div class="hc-kpi"><span>Otros ingresos</span><b>'+_pesos(r.tot_ingresos)+'</b></div>';
         h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(r.tot_gastos)+'</b></div>';
         h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(r.tot_abonos)+'</b><small>'+(r.num_abonos||0)+' abonos</small></div>';
-        h += '<div class="hc-kpi efe"><span>Efectivo en caja</span><b>'+_pesos(r.efectivo_en_caja)+'</b></div>';
+        h += '<div class="hc-kpi efe"><span>Efectivo en el cajón</span><b>'+_pesos(ingresadoCierre(r).efectivo)+'</b><small>con abonos y accesorios</small></div>';
         if(Number(r.tot_accesorios||0) > 0) h += '<div class="hc-kpi acc"><span>Accesorios (aparte)</span><b>'+_pesos(r.tot_accesorios)+'</b><small>'+(r.acc_det||[]).map(d=>d.c+' '+_escA(d.n)).join(', ')+'</small></div>';
         h += '</div>';
       }
