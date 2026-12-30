@@ -10996,13 +10996,12 @@ async function cierreCajaTurno() {
     tot_accesorios: accTurno.total, num_accesorios: accTurno.num,
     acc_por_metodo: accTurno.porMetodo,
     acc_det: accTurno.det.map(d => ({n: d.n, c: d.c, v: d.v})),
-    ...detalleVentasCierre(ventasTurno, nomOrden, servOrden, abPrevios),
+    ...detalleVentasCierre(ventasTurno, nomOrden, servOrden),
     cerrado_por: usuarioActual?.nombre || '',
     gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
     pagados_det: ventasConAb.map(v => {
       const enc = v.orden_id ? '' : encargoDeVenta(v);
-      const prod = v.orden_id ? (servOrden[v.orden_id]||'') : String(((v.items||[])[0]||{}).nombre||'').replace(/\s*\(encargo [^)]*\)/,'');
-      return {o: v.orden_id || (enc ? 'Encargo '+enc : 'Encargo'), c: v.cliente_nombre || nomOrden[v.orden_id] || '', p: prod.slice(0,60),
+      return {o: v.orden_id || (enc ? 'Encargo '+enc : 'Encargo'), c: v.cliente_nombre || nomOrden[v.orden_id] || '', p: queVentaCierre(v, servOrden),
         ab: lineasAbonosVenta(v, abPrevios[v.id || v.orden_id || enc]), h: pagadoVenta(v), hm: partesPagoVenta(v).map(x => MET_PAGO_N[x[0]]||x[0]).join(' + '), t: Number(v.total||0)};
     }),
     abonos_det: abonos.map(a => { let d={}; try{d=JSON.parse(a.concepto);}catch(e){d={nombre:a.concepto};} return {c: d.nombre || (d.orden_id ? d.orden_id+(nomOrden[d.orden_id] ? ' · '+nomOrden[d.orden_id] : '') : 'Abono'), p: d.producto ? (d.encargo ? 'Encargo '+d.encargo+': ' : 'Encargo: ')+d.producto : (d.orden_id ? [servOrden[d.orden_id], d.detalle].filter(Boolean).join(' – ') : (d.detalle || d.concepto || '')), v: Number(a.valor||0), m: a.metodo_pago||'efectivo'}; })
@@ -11062,22 +11061,37 @@ function hojaReciboCierre(r, recienCerrado) {
     mensaje: msgCierre(r)
   });
 }
-// Detalle para el recibo: cada servicio, venta de mostrador y accesorio con qué se hizo, cómo pagó y cuánto entró hoy.
-// {c: quién, m: medio, d: qué se hizo, v: lo que entró hoy}; si ya había abonado: t (valor total) y ab (cada abono).
-function detalleVentasCierre(ventasTurno, nomOrden, servOrden, abPrevios) {
-  const lin = v => {
-    const enc = v.orden_id ? '' : encargoDeVenta(v), acc = esAccesorio(v);
-    const que = (v.items||[]).map(i => (Number(i.cantidad||1) > 1 ? i.cantidad+' x ' : '')+String(i.nombre||'').replace(/\s*\(encargo [^)]*\)/,'').trim()).filter(Boolean).join(', ') || String(servOrden[v.orden_id]||'').replace(/^Otro:\s*/,'');
-    const quien = [v.orden_id || (enc ? 'Encargo '+enc : ''), String(v.cliente_nombre || nomOrden[v.orden_id] || '').trim()].filter(Boolean).join(' · ');
-    const x = {c: quien, m: partesPagoVenta(v).map(p => nombreMetodo(p[0])).join(' + '), d: que.length > 200 ? que.slice(0,199)+'…' : que, v: acc ? Number(v.total||0) : cobradoVenta(v)};
-    if(!acc && abonoAplicadoVenta(v) > 0) { x.t = Number(v.total||0); x.ab = lineasAbonosVenta(v, (abPrevios||{})[v.id || v.orden_id || enc]); }
-    return x;
-  };
-  const l = ventasTurno.filter(v => v.tipo !== 'anulada').sort((a,b) => Date.parse(a.fecha) - Date.parse(b.fecha));
+// Qué se hizo o se vendió, para el recibo de cierre: nombres de los ítems, o el servicio de la orden si no tiene.
+function queVentaCierre(v, servOrden) {
+  const t = (v.items||[]).map(i => (Number(i.cantidad||1) > 1 ? i.cantidad+' x ' : '')+String(i.nombre||'').replace(/\s*\(encargo [^)]*\)/,'').trim()).filter(Boolean).join(', ') || String(servOrden[v.orden_id]||'').replace(/^Otro:\s*/,'');
+  return t.length > 200 ? t.slice(0,199)+'…' : t;
+}
+// Detalle para el recibo: cada servicio, venta de mostrador y accesorio. {c: quién, m: medio, d: qué se hizo, v: valor}
+// Lo que ya tenía abonos no va aquí: sale en "Abonos entregados" (pagados_det).
+function detalleVentasCierre(ventasTurno, nomOrden, servOrden) {
+  const lin = v => ({
+    c: [v.orden_id, String(v.cliente_nombre || nomOrden[v.orden_id] || '').trim()].filter(Boolean).join(' · '),
+    m: partesPagoVenta(v).map(p => nombreMetodo(p[0])).join(' + '), d: queVentaCierre(v, servOrden),
+    v: esAccesorio(v) ? Number(v.total||0) : cobradoVenta(v)
+  });
+  const l = ventasTurno.filter(v => v.tipo !== 'anulada' && !(abonoAplicadoVenta(v) > 0)).sort((a,b) => Date.parse(a.fecha) - Date.parse(b.fecha));
   return {
     serv_det: l.filter(v => !esAccesorio(v) && v.orden_id).map(lin),
     most_det: l.filter(v => !esAccesorio(v) && !v.orden_id).map(lin),
     accv_det: l.filter(esAccesorio).map(lin)
+  };
+}
+// Separa los "Abonos entregados": trabajos y encargos con abono que se entregaron en el turno. De ellos solo cuenta
+// lo que pagaron al recoger (h); lo que abonaron antes ya se contó el día que lo dejaron.
+// En el cierre guardado siguen dentro de servicios o mostrador; aquí se restan para no repetirlos.
+function gruposCierre(r) {
+  const n = v => Number(v||0), ent = r.pagados_det || [];
+  const enc = ent.filter(x => String(x.o||'').startsWith('Encargo')), ord = ent.filter(x => !enc.includes(x));
+  const suma = l => l.reduce((s,x) => s+n(x.h), 0), menos = (a, l) => a === undefined ? a : n(a)-l.length;
+  return {
+    servicios: {n: menos(r.num_servicios, ord), v: n(r.tot_ventas_servicios)-suma(ord)},
+    mostrador: {n: menos(r.num_mostrador, enc), v: n(r.tot_ventas_mostrador)-suma(enc)},
+    entregados: {n: ent.length, v: suma(ent), l: ent, antes: ent.reduce((s,x) => s+(x.ab||[]).reduce((t,a) => t+n(a.v), 0), 0)}
   };
 }
 // Cierres guardados antes de tener este detalle: se arma con las ventas de ese turno.
@@ -11094,22 +11108,24 @@ async function completarDetalleCierre(r, desde, hasta) {
       const ro = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+ids.map(i=>'"'+i+'"').join(',')+')', {headers:H});
       if(ro.ok) (await ro.json()).forEach(o => { nom[o.id] = o.nombre||''; serv[o.id] = o.servicio||''; });
     }
-    const conAb = ventas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v) && abonoAplicadoVenta(v) > 0);
-    const det = detalleVentasCierre(ventas, nom, serv, conAb.length ? await abonosPreviosDeVentas(conAb).catch(() => ({})) : {});
+    const det = detalleVentasCierre(ventas, nom, serv), g = gruposCierre(r);
     const cuadra = (l, n, t) => l.length === Number(n||0) && l.reduce((s,x) => s+x.v, 0) === Number(t||0);
     const x = {...r};
-    if(cuadra(det.serv_det, r.num_servicios, r.tot_ventas_servicios)) x.serv_det = det.serv_det;
-    if(cuadra(det.most_det, r.num_mostrador, r.tot_ventas_mostrador)) x.most_det = det.most_det;
+    if(cuadra(det.serv_det, g.servicios.n, g.servicios.v)) x.serv_det = det.serv_det;
+    if(cuadra(det.most_det, g.mostrador.n, g.mostrador.v)) x.most_det = det.most_det;
     if(cuadra(det.accv_det, r.num_accesorios, r.tot_accesorios)) x.accv_det = det.accv_det;
     return x;
   } catch(e) { return r; }
 }
 // Las listas de abajo del recibo, en el mismo orden de arriba. Cada una lleva su total.
 function seccionesCierre(r) {
+  const g = gruposCierre(r), ent = g.entregados;
   const sec = [
-    {t:'SERVICIOS ENTREGADOS', tt:'TOTAL SERVICIOS', n:r.num_servicios, v:r.tot_ventas_servicios, l:r.serv_det},
-    {t:'VENTAS MOSTRADOR', tt:'TOTAL MOSTRADOR', n:r.num_mostrador, v:r.tot_ventas_mostrador, l:r.most_det},
-    {t:'ABONOS DE HOY', tt:'TOTAL ABONOS', n:r.num_abonos, v:r.tot_abonos, l:(r.abonos_det||[]).map(a => ({c:a.c, m:nombreMetodo(a.m||'efectivo'), d:a.p, v:a.v}))},
+    {t:'SERVICIOS ENTREGADOS', tt:'TOTAL SERVICIOS', n:g.servicios.n, v:g.servicios.v, l:r.serv_det},
+    {t:'VENTAS MOSTRADOR', tt:'TOTAL MOSTRADOR', n:g.mostrador.n, v:g.mostrador.v, l:r.most_det},
+    {t:'ABONOS ENTREGADOS', tt:'TOTAL ABONOS ENTREGADOS', n:ent.n, v:ent.v, l:ent.l.map(x => ({c:x.o+(x.c ? ' · '+x.c : ''), m:x.hm, d:x.p, v:x.h, t:x.t, ab:x.ab})),
+      nota: ent.antes > 0 ? 'Es lo que pagaron al recoger. Los '+_pesos(ent.antes)+' que ya habían abonado se contaron el día que los dejaron.' : ''},
+    {t:'ABONOS RECIBIDOS HOY', tt:'TOTAL ABONOS RECIBIDOS', n:r.num_abonos, v:r.tot_abonos, l:(r.abonos_det||[]).map(a => ({c:a.c, m:nombreMetodo(a.m||'efectivo'), d:a.p, v:a.v}))},
     {t:'ACCESORIOS', tt:'TOTAL ACCESORIOS', n:r.num_accesorios, v:r.tot_accesorios, l:r.accv_det || (r.acc_det||[]).map(d => ({c:d.c+' x '+d.n, v:d.v}))}
   ];
   // Mostrador y accesorios casi nunca tienen nombre de cliente: ahí lo primero es qué se vendió.
@@ -11123,12 +11139,14 @@ function ingresadoCierre(r) {
   const n = v => Number(v||0);
   const items = [];
   const totM = n(r.tot_ventas_mostrador), totS = n(r.tot_ventas_servicios);
+  const g = gruposCierre(r);
   if(totM + totS === 0 && n(r.tot_ventas) > 0) items.push({t:'Ventas', n:r.ventas, v:n(r.tot_ventas)}); // cierres viejos sin desglose
   else {
-    items.push({t:'Servicios entregados', n:r.num_servicios, v:totS});
-    items.push({t:'Ventas mostrador', n:r.num_mostrador, v:totM});
+    items.push({t:'Servicios entregados', n:g.servicios.n, v:g.servicios.v});
+    items.push({t:'Ventas mostrador', n:g.mostrador.n, v:g.mostrador.v});
+    if(g.entregados.n) items.push({t:'Abonos entregados', n:g.entregados.n, v:g.entregados.v});
   }
-  items.push({t:'Abonos', n:r.num_abonos, v:n(r.tot_abonos)});
+  items.push({t:'Abonos recibidos', n:r.num_abonos, v:n(r.tot_abonos)});
   items.push({t:'Accesorios', n:r.num_accesorios, v:n(r.tot_accesorios)});
   if(n(r.tot_ingresos) > 0) items.push({t:'Otros ingresos', v:n(r.tot_ingresos)});
   const total = items.reduce((s,x) => s+x.v, 0);
@@ -11150,7 +11168,6 @@ function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
   const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
   const ing = ingresadoCierre(r), totG = Number(r.tot_gastos||0);
-  const totAp = Number(r.tot_abonos_aplicados||0);
   let m = '🧾 *CIERRE DE CAJA* · '+EMPRESA.nombre+'\n';
   if(r.fecha_dia) m += '📅 '+r.fecha_dia+'\n';
   m += '🕐 '+(r.desde||'—')+' → '+(r.hasta||'—')+'\n';
@@ -11171,18 +11188,8 @@ function msgCierre(r) {
       if(y.t) { m += '   Valor total '+$(y.t)+'. Ya había abonado:\n'; (y.ab||[]).forEach(a => { m += '   - '+a.t+': '+$(a.v)+'\n'; }); }
     });
     m += '*'+x.tt+': '+$(x.v)+'*\n';
+    if(x.nota) m += '_'+x.nota+'_\n';
   });
-  if(totAp > 0 && !(r.serv_det && r.most_det)) {
-    const pagD = r.pagados_det || [];
-    m += '\n━━━━━━━━━━━━\n*ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'*\n_Solo para consultar. En el total de hoy está lo que pagaron hoy._\n';
-    pagD.forEach(x => {
-      m += '\n*'+x.o+(x.c ? ' · '+x.c : '')+'*'+(x.p ? '\n'+x.p : '')+'\n';
-      m += 'Valor total: '+$(x.t)+'\nYa había abonado:\n';
-      (x.ab||[]).forEach(a => { m += '   • '+a.t+': '+$(a.v)+'\n'; });
-      if(Number(x.h) > 0) m += 'Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+': '+$(x.h)+'\n';
-      m += '✅ Pagado completo\n';
-    });
-  }
   m += '\n━━━━━━━━━━━━\n💰 *TOTAL INGRESADO HOY: '+$(ing.total)+'*\n';
   return m;
 }
@@ -11201,7 +11208,6 @@ function htmlCierreTurno(r) {
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
   const ing = ingresadoCierre(r);
   const totGastos = Number(r.tot_gastos||0);
-  const totAplic = Number(r.tot_abonos_aplicados||0);
   const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
   const fecha = r.fecha_dia || new Date().toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'America/Bogota'});
 
@@ -11243,22 +11249,8 @@ function htmlCierreTurno(r) {
       h += '</div>';
     });
     h += fila(x.tt, $(x.v), 'b');
+    if(x.nota) h += '<div class="nota">'+x.nota+'</div>';
   });
-  if(totAplic>0 && !(r.serv_det && r.most_det)) {
-    // Sin recuadro ni total: esa plata ya se contó el día que la abonaron.
-    const pagD = r.pagados_det || [];
-    h += '<div class="dash"></div><div class="b">ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'</div>';
-    h += '<div class="nota">Solo para consultar. En el total de hoy está lo que pagaron hoy.</div>';
-    pagD.forEach(x => {
-      h += '<div class="it"><div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
-      if(x.p) h += '<div class="nota">'+x.p+'</div>';
-      h += fila('<span class="sub">Valor total</span>', $(x.t));
-      h += '<div class="sub">Ya había abonado:</div>';
-      (x.ab||[]).forEach(a => { h += fila('<span class="sub">&nbsp;&nbsp;'+a.t+'</span>', $(a.v)); });
-      if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
-      h += '<div class="sub b">✓ PAGADO COMPLETO</div></div>';
-    });
-  }
   h += '<div class="dash"></div>'+cajaTotal;
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
