@@ -1096,33 +1096,18 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-total span{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1!important;text-transform:uppercase;letter-spacing:.04em}
 .cd-total b{display:block;font-family:var(--mono);font-size:32px;font-weight:800;color:#4ade80!important;line-height:1.25}
 .cd-total small{font-size:12px;color:#94a3b8!important}
-.cd-efe{background:rgba(74,222,128,.07)!important;border:1.5px solid rgba(74,222,128,.45);border-radius:14px;padding:8px 14px;margin:0 0 10px}
-.cd-cuenta+.cd-efe{margin-top:12px}
-.cd-efe>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#cbd5e1!important}
-.cd-efe b{font-family:var(--mono);font-size:15px;white-space:nowrap;color:#e2e8f0!important}.cd-efe b.cd-rojo{color:#f87171!important}
-.cd-efe .cd-ef-fin{border-top:1px solid rgba(74,222,128,.3);margin-top:4px;padding-top:9px;font-weight:800;color:#e2e8f0!important}.cd-efe .cd-ef-fin b{font-size:22px;color:#4ade80!important}
-.cd-letrero{border:1.5px solid rgba(34,197,94,.4);border-radius:18px;padding:12px;margin-bottom:20px;background:rgba(15,23,42,.6)!important}
-.cd-letrero .cd-medios{grid-template-columns:1fr 1fr;margin-bottom:14px}.cd-letrero .cd-medio.efectivo{grid-column:auto}.cd-letrero .cd-medio b,.cd-letrero .cd-medio.efectivo b{font-size:18px}
-.cd-letrero .cd-cuenta{margin-bottom:14px}.cd-letrero .cd-efe{margin-bottom:0}.cd-m-ab{cursor:default}.cd-m-ab b{color:#fbbf24!important}
+.cd-efe{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(74,222,128,.07)!important;border:1.5px solid rgba(74,222,128,.45);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14.5px;font-weight:800;color:#e2e8f0!important}
+.cd-efe small{display:block;font-size:11.5px;font-weight:600;color:#94a3b8!important}.cd-efe b{font-family:var(--mono);font-size:20px;white-space:nowrap;color:#4ade80!important}
 .cd-cuenta{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;padding:8px 14px}
 .cd-cuenta>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:14px;color:#cbd5e1!important}
 .cd-cuenta b{font-family:var(--mono);font-size:15px;white-space:nowrap;color:#e2e8f0!important}.cd-cuenta b.cd-rojo{color:#f87171!important}
-.cd-cuenta .cd-cu-t{font-weight:800}.cd-cuenta .cd-cu-s{padding:2px 0 2px 12px;font-size:12.5px;color:#94a3b8!important}.cd-cu-s b{font-size:13px;color:#94a3b8!important}
+.cd-cuenta .cd-cu-raya{padding:0;margin:5px 0;border-top:1px dashed rgba(255,255,255,.18)}.cd-cu-junta>div{padding:3px 0}
 .cd-cuenta .cd-cu-fin{border-top:1px solid var(--border);margin-top:4px;padding-top:9px;font-weight:800;color:#e2e8f0!important}.cd-cu-fin b{font-size:19px;color:#4ade80!important}
 .cd-gas .cd-ico{background:rgba(248,113,113,.13)!important}.cd-gas .cd-ico svg{stroke:#f87171}.cd-gas>summary>b{color:#f87171!important}
 .cd-verde{color:#4ade80!important}.cd-rojo{color:#f87171!important}
 .cd-tit{font-size:13px;font-weight:800;color:#e2e8f0!important;margin:4px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cd-tit small{font-size:11px;font-weight:600;color:#94a3b8!important}
 .cd-tit-ap{margin-top:18px}
-.cd-medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
-.cd-medio{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font-family:var(--sans);background:#0b1222!important;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;cursor:pointer;color:#e2e8f0!important}
-.cd-medio-n{font-size:12px;font-weight:700;color:#cbd5e1!important}
-.cd-medio b{font-family:var(--mono);font-size:17px}
-.cd-medio-det{display:none;font-size:11px;color:#94a3b8!important;line-height:1.35}
-.cd-medio.on .cd-medio-det{display:block}
-.cd-medio.efectivo{grid-column:1/-1;border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.07)!important}
-.cd-medio.efectivo b{color:#4ade80!important;font-size:21px}
-.cd-medio.nequi b{color:#d8b4fe!important}.cd-medio.daviplata b{color:#fca5a5!important}.cd-medio.transferencia b{color:#7dd3fc!important}.cd-medio.tarjeta b{color:#fcd34d!important}
 .cd-sec{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .cd-sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;user-select:none}
 .cd-sec>summary::-webkit-details-marker{display:none}
@@ -1198,7 +1183,6 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .cd-chip{font-family:var(--sans);font-size:13px;font-weight:700;padding:7px 12px;border-radius:20px;cursor:pointer;background:#0b1222!important;border:1.5px solid rgba(255,255,255,.12);color:#cbd5e1!important}
 .cd-chip.on{border-color:#67e8f9;background:rgba(103,232,249,.14)!important;color:#67e8f9!important}
 .cd-mx{display:flex;align-items:center;gap:10px;margin-top:6px}.cd-mx span{width:110px;font-size:13px;color:#cbd5e1!important}
-@media(min-width:761px){.cd-medios{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.cd-medio.efectivo{grid-column:auto}}
 @media(max-width:760px){
  .hc-kpis{grid-template-columns:repeat(2,1fr)}.hc-kpi.efe{grid-column:1/-1}.hc-kpis-mes .hc-kpi:last-child{grid-column:1/-1}
  .cm-head{display:none}
@@ -9628,18 +9612,19 @@ async function renderCajaDelDia(el) {
     };
 
     // Mismo orden, nombres y valores del recibo de cierre
-    let html = htmlLetreroCaja(ing, g, r, horaDesde);
-    html += '<div class="cd-tit">Lo que ingresó <small>Toca uno para ver el detalle</small></div>';
+    let html = '<div class="cd-tit">Lo que ingresó <small>'+_escH(horaDesde)+'</small></div>';
     const conAb = v => !esAccesorio(v) && abonoAplicadoVenta(v) > 0, nueva = v => !esAccesorio(v) && !conAb(v);
     html += grupo('serv', '', 'Servicios entregados', g.servicios.n, '', _pesos(g.servicios.v), deVentas('serv', activas.filter(v => nueva(v) && v.orden_id)));
     html += grupo('most', '', 'Ventas mostrador', g.mostrador.n, '', _pesos(g.mostrador.v), deVentas('most', activas.filter(v => nueva(v) && !v.orden_id)));
-    if(g.entregados.n) html += grupo('ent', '', 'Abonos entregados', g.entregados.n, 'Lo que pagaron al recoger', _pesos(g.entregados.v), deVentas('ent', activas.filter(conAb))
-      + (g.entregados.antes > 0 ? '<div class="cd-nota">Los <b>'+_pesos(g.entregados.antes)+'</b> que ya habían abonado se contaron el día que los dejaron.</div>' : ''));
     html += grupo('abonos', 'cd-ambar', 'Abonos recibidos', abonos.length, 'Dejaron una parte hoy', _pesos(r.tot_abonos),
       !abonos.length ? vacio : (abonos.length > 1 ? htmlFiltroMetodo('cd-g-abonos', abonos.map(m=>({met:metodoClaveMov(m), valor:m.valor})), '¿Cómo abonaron?') : '') + abonos.map(filaAbono).join(''));
+    html += grupo('ent', '', 'Abonos entregados', g.entregados.n, 'Lo que pagaron al recoger', _pesos(g.entregados.v), deVentas('ent', activas.filter(conAb))
+      + (g.entregados.antes > 0 ? '<div class="cd-nota">Los <b>'+_pesos(g.entregados.antes)+'</b> que ya habían abonado se contaron el día que los dejaron.</div>' : ''));
     html += grupo('acc', 'cd-morado', 'Accesorios', r.num_accesorios, '', _pesos(r.tot_accesorios), deVentas('acc', activas.filter(esAccesorio)));
     if(ingresos.length) html += grupo('ing', '', 'Otros ingresos', ingresos.length, '', _pesos(r.tot_ingresos), ingresos.map(filaMov).join(''));
     if(anuladas.length) html += '<details class="cd-anuladas"><summary>'+anuladas.length+' venta'+(anuladas.length!==1?'s':'')+' anulada'+(anuladas.length!==1?'s':'')+' (no cuenta'+(anuladas.length!==1?'n':'')+')</summary>'+anuladas.map(cdFilaVenta).join('')+'</details>';
+
+    html += '<div class="cd-tit cd-tit-ap">Cómo pagaron</div><div class="cd-cuenta">'+htmlMediosCaja(ing)+'</div>';
 
     // Gastos, con el formulario para anotar gastos o ingresos adentro
     let fm = '';
@@ -9653,8 +9638,9 @@ async function renderCajaDelDia(el) {
     fm += '<div class="field"><label>Método</label><select id="mov-metodo" class="cd-inp"><option value="efectivo">Efectivo</option><option value="nequi">Nequi</option><option value="daviplata">Daviplata</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select></div></div>';
     fm += '<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="registrarMovCaja()">Guardar</button></div>';
     fm += '<div id="mov-lista">'+(gastos.length ? gastos.map(filaMov).join('') : '<div class="cd-vacio">Todavía no hay gastos en este turno</div>')+'</div>';
-    html += '<div class="cd-tit cd-tit-ap">Lo que salió</div>';
-    html += grupo('mov', 'cd-gas', 'Gastos', gastos.length, 'Anotar gasto o ingreso', (totGastos?'−':'')+_pesos(totGastos), fm);
+    html += '<div style="height:12px"></div>';
+    html += grupo('mov', 'cd-gas', 'Gastos', gastos.length, 'Anotar gasto o ingreso', _menos(totGastos), fm);
+    html += htmlEfectivoCajon(ing)+htmlQuedaDia(ing);
 
     html += '<div style="margin-top:20px;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #22c55e;color:#15803d;font-weight:700;" onclick="confirmarCierreTurno()">🔒 Cierre de turno</button></div>';
     el.innerHTML = html;
@@ -10710,17 +10696,16 @@ async function obtenerUltimoCierre() {
 async function confirmarCierreTurno() {
   let r;
   try { r = (await datosTurno()).r; } catch(e) { showToast('⚠ '+(e.message||'No se pudo leer la caja')); return; }
-  const ing = ingresadoCierre(r), gas = Number(r.tot_gastos||0);
+  const ing = ingresadoCierre(r);
   const ov = document.createElement('div');
   ov.className = 'cd-hoja-fondo';
   ov.onclick = e => { if(e.target === ov) ov.remove(); };
   ov.innerHTML = '<div class="cd-hoja"><div class="cd-hoja-asa"></div><div class="cd-hoja-tit">🔒 Cerrar turno</div>'
     + '<div class="cd-nota" style="margin:0 0 10px">Esto es lo mismo que sale en el recibo.</div>'
-    + '<div class="cd-cuenta"><div class="cd-cu-t"><span>Total ingresado hoy</span><b>'+_pesos(ing.total)+'</b></div>'
-    + ing.items.filter(x => x.v || x.n).map(x => '<div class="cd-cu-s"><span>'+x.t+(x.n===undefined?'':' ('+x.n+')')+'</span><b>'+_pesos(x.v)+'</b></div>').join('')
-    + '<div><span>Menos gastos</span><b class="cd-rojo">'+(gas?'−':'')+_pesos(gas)+'</b></div>'
-    + '<div class="cd-cu-fin"><span>Ingresos menos gastos</span><b>'+_pesos(ing.total-gas)+'</b></div></div>'
-    + htmlEfectivoCajon(ing)
+    + '<div class="cd-cuenta cd-cu-junta">'+ing.items.map(x => '<div><span>'+x.t+(x.n===undefined?'':' ('+x.n+')')+'</span><b>'+_pesos(x.v)+'</b></div>').join('')
+    + '<div class="cd-cu-raya"></div>'+htmlMediosCaja(ing)
+    + '<div><span>Gastos</span><b class="cd-rojo">'+_menos(ing.gastos)+'</b></div></div>'
+    + htmlEfectivoCajon(ing)+htmlQuedaDia(ing).replace(' id="cd-total"','')
     + '<div class="cd-nota" style="margin:10px 0 14px;text-align:center">Se guarda el cierre y la caja queda en cero para el siguiente turno.</div>'
     + '<button class="btn btn-primary" id="cd-cerrar-ok" style="width:100%;justify-content:center;margin-bottom:8px">Confirmar cierre</button>'
     + '<button class="cd-hb cd-hb-gris" id="cd-cerrar-no">Cancelar</button></div>';
@@ -10728,23 +10713,17 @@ async function confirmarCierreTurno() {
   ov.querySelector('#cd-cerrar-ok').onclick = () => { ov.remove(); cierreCajaTurno(); };
   ov.querySelector('#cd-cerrar-no').onclick = () => ov.remove();
 }
-function htmlEfectivoCajon(ing) {
-  const e = ing.ef;
-  return '<div class="cd-efe">'+(e ? '<div><span>Entró en efectivo</span><b>'+_pesos(e.entro)+'</b></div><div><span>Menos gastos pagados en efectivo</span><b class="cd-rojo">'+(e.gastos?'−':'')+_pesos(e.gastos)+'</b></div>' : '')
-    + '<div class="cd-ef-fin"><span>💵 Efectivo que debe haber en el cajón</span><b>'+_pesos(ing.efectivo)+'</b></div></div>';
+const _menos = v => (v > 0 ? '−' : '')+_pesos(v);
+const _saldo = v => _pesos(v).replace('$-','−$');
+function htmlMediosCaja(ing) {
+  return ing.medios.map(x => '<div><span>'+_escH(x[0])+'</span><b>'+_pesos(x[1])+'</b></div>').join('')
+    + '<div class="cd-cu-fin"><span>Total de ingresos</span><b>'+_pesos(ing.total)+'</b></div>';
 }
-// Letrero de arriba en Caja del día: toda la cuenta del turno en un solo cuadro.
-// Los medios de pago suman el total; los abonos son parte de ese mismo total, por eso van en su propio renglón.
-function htmlLetreroCaja(ing, g, r, sub) {
-  const gas = Number(r.tot_gastos||0), tit = (t, s) => '<div class="cd-tit">'+t+(s?' <small>'+s+'</small>':'')+'</div>';
-  let h = '<div class="cd-letrero"><div class="cd-total" id="cd-total"><span>Total ingresado hoy</span><b>'+_pesos(ing.total)+'</b><small>'+_escH(sub)+'</small></div>';
-  if(ing.medios.length) h += tit('Cómo entró esa plata')+'<div class="cd-medios">'
-    + ing.medios.map(x => '<button type="button" class="cd-medio '+_escH(x[3])+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+_escH(x[0])+'</span><b>'+_pesos(x[1])+'</b><span class="cd-medio-det">'+x[2].join('<br>')+'</span></button>').join('')+'</div>';
-  h += tit('De ese total, en abonos', 'ya están sumados arriba')+'<div class="cd-medios">'
-    + '<div class="cd-medio cd-m-ab"><span class="cd-medio-n">Abonos recibidos</span><b>'+_pesos(r.tot_abonos)+'</b></div>'
-    + '<div class="cd-medio cd-m-ab"><span class="cd-medio-n">Abonos entregados</span><b>'+_pesos(g.entregados.v)+'</b></div></div>';
-  h += tit('La cuenta')+'<div class="cd-cuenta"><div><span>Total de ingresos</span><b>'+_pesos(ing.total)+'</b></div><div><span>Menos gastos</span><b class="cd-rojo">'+(gas?'−':'')+_pesos(gas)+'</b></div><div class="cd-cu-fin"><span>Ingresos menos gastos</span><b>'+_pesos(ing.total-gas)+'</b></div></div>';
-  return h+tit('Y de eso, en efectivo')+htmlEfectivoCajon(ing)+'</div>';
+function htmlEfectivoCajon(ing) {
+  return '<div class="cd-efe"><span>💵 Efectivo en el cajón'+(ing.notaEf ? '<small>'+ing.notaEf+'</small>' : '')+'</span><b>'+_saldo(ing.efectivo)+'</b></div>';
+}
+function htmlQuedaDia(ing) {
+  return '<div class="cd-total" id="cd-total"><span>Ingresos menos gastos</span><b>'+_saldo(ing.queda)+'</b><small>Lo que quedó en el día</small></div>';
 }
 
 // Todo lo del turno actual. r tiene el mismo formato que se guarda en el cierre, así que Caja del día,
@@ -10939,9 +10918,9 @@ function seccionesCierre(r) {
   const sec = [
     {t:'SERVICIOS ENTREGADOS', tt:'TOTAL SERVICIOS', n:g.servicios.n, v:g.servicios.v, l:r.serv_det},
     {t:'VENTAS MOSTRADOR', tt:'TOTAL MOSTRADOR', n:g.mostrador.n, v:g.mostrador.v, l:r.most_det},
+    {t:'ABONOS RECIBIDOS HOY', tt:'TOTAL ABONOS RECIBIDOS', n:r.num_abonos, v:r.tot_abonos, l:(r.abonos_det||[]).map(a => ({c:a.c, m:nombreMetodo(a.m||'efectivo'), d:a.p, v:a.v}))},
     {t:'ABONOS ENTREGADOS', tt:'TOTAL ABONOS ENTREGADOS', n:ent.n, v:ent.v, l:ent.l.map(x => ({c:x.o+(x.c ? ' · '+x.c : ''), m:x.hm, d:x.p, v:x.h, t:x.t, ab:x.ab})),
       nota: ent.antes > 0 ? 'Es lo que pagaron al recoger. Los '+_pesos(ent.antes)+' que ya habían abonado se contaron el día que los dejaron.' : ''},
-    {t:'ABONOS RECIBIDOS HOY', tt:'TOTAL ABONOS RECIBIDOS', n:r.num_abonos, v:r.tot_abonos, l:(r.abonos_det||[]).map(a => ({c:a.c, m:nombreMetodo(a.m||'efectivo'), d:a.p, v:a.v}))},
     {t:'ACCESORIOS', tt:'TOTAL ACCESORIOS', n:r.num_accesorios, v:r.tot_accesorios, l:r.accv_det || (r.acc_det||[]).map(d => ({c:d.c+' x '+d.n, v:d.v}))}
   ];
   // Mostrador y accesorios casi nunca tienen nombre de cliente: ahí lo primero es qué se vendió.
@@ -10960,9 +10939,9 @@ function ingresadoCierre(r) {
   else {
     items.push({t:'Servicios entregados', n:g.servicios.n, v:g.servicios.v});
     items.push({t:'Ventas mostrador', n:g.mostrador.n, v:g.mostrador.v});
-    if(g.entregados.n) items.push({t:'Abonos entregados', n:g.entregados.n, v:g.entregados.v});
   }
   items.push({t:'Abonos recibidos', n:r.num_abonos, v:n(r.tot_abonos)});
+  if(r.serv_det || g.entregados.n) items.push({t:'Abonos entregados', n:g.entregados.n, v:g.entregados.v});
   items.push({t:'Accesorios', n:r.num_accesorios, v:n(r.tot_accesorios)});
   if(n(r.tot_ingresos) > 0) items.push({t:'Otros ingresos', v:n(r.tot_ingresos)});
   const total = items.reduce((s,x) => s+x.v, 0);
@@ -10970,20 +10949,19 @@ function ingresadoCierre(r) {
   (r.abonos_det||[]).forEach(a => { const k = a.m||'efectivo'; abMet[k] = (abMet[k]||0) + n(a.v); });
   const met = {};
   [r.por_metodo, abMet, r.acc_por_metodo, r.ing_por_metodo].forEach(o => Object.entries(o||{}).forEach(kv => { if(n(kv[1]) > 0) met[kv[0]] = (met[kv[0]]||0) + n(kv[1]); }));
-  const partes = [['Servicios y ventas', r.por_metodo], ['Abonos recibidos', abMet], ['Accesorios', r.acc_por_metodo], ['Otros ingresos', r.ing_por_metodo]];
-  // [nombre, valor, de dónde sale, clave]
+  // [nombre, valor]
   const medios = MET_PAGO_ORDEN.filter(k => met[k]).concat(Object.keys(met).filter(k => !MET_PAGO_ORDEN.includes(k)))
-    .map(k => [nombreMetodo(k), met[k], partes.filter(x => n((x[1]||{})[k]) > 0).map(x => x[0]+' '+_pesos(x[1][k])), k]);
+    .map(k => [nombreMetodo(k), met[k]]);
   // Cierres viejos no guardaban el medio de todo: se dice, para que la suma siempre dé el total.
   const falta = total - medios.reduce((s,x) => s+x[1], 0);
-  if(medios.length && falta > 0) medios.push(['Sin medio anotado', falta, [], '']);
+  if(medios.length && falta > 0) medios.push(['Sin medio anotado', falta]);
+  // Efectivo, Nequi y Tarjeta salen siempre, aunque estén en $0. En cierres viejos sin medios guardados, no.
+  if(falta === 0) ['efectivo','nequi','tarjeta'].forEach((k, i) => { if(!met[k]) medios.splice(k === 'tarjeta' ? medios.length : i, 0, [nombreMetodo(k), 0]); });
   const efectivo = n(r.efectivo_en_caja) + n(abMet.efectivo) + n((r.acc_por_metodo||{}).efectivo);
-  // La cuenta "recibido − gastos" solo se muestra si el cierre guardó todo el detalle y da exacto.
-  const gEf = (r.gastos_det||[]).filter(g => (g.m||'efectivo') === 'efectivo').reduce((s,g) => s+n(g.v), 0);
-  const cuenta = gEf > 0 && n(met.efectivo) - gEf === efectivo ? _pesos(met.efectivo)+' recibido − '+_pesos(gEf)+' de gastos' : '';
-  // Lo mismo, por renglones: entró en efectivo − gastos pagados en efectivo = lo que debe haber
-  const ef = n(met.efectivo) - gEf === efectivo ? {entro:n(met.efectivo), gastos:gEf} : null;
-  return {items, total, medios, efectivo, cuenta, ef};
+  const gEf = (r.gastos_det||[]).some(g => (g.m||'efectivo') === 'efectivo' && n(g.v) > 0);
+  // Total de ingresos → gastos → efectivo del cajón → lo que quedó: mismo orden en Caja, ventana de cerrar, recibo y WhatsApp
+  const gastos = n(r.tot_gastos), queda = total - gastos;
+  return {items, total, medios, gastos, efectivo, notaEf: gEf ? 'Ya sin los gastos en efectivo' : '', queda};
 }
 function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
@@ -10993,14 +10971,16 @@ function msgCierre(r) {
   if(r.fecha_dia) m += '📅 '+r.fecha_dia+'\n';
   m += '🕐 '+(r.desde||'—')+' → '+(r.hasta||'—')+'\n';
   if(r.cerrado_por) m += '👤 Cerró: '+r.cerrado_por+'\n';
-  m += '\n💰 *TOTAL INGRESADO HOY: '+$(ing.total)+'*\n';
+  m += '\n*LO QUE INGRESÓ*\n';
   ing.items.forEach(x => { m += '• '+x.t+cant(x.n)+': '+$(x.v)+'\n'; });
   if(ing.medios.length) { m += '\n*Cómo pagaron*\n'; ing.medios.forEach(x => { m += '• '+x[0]+': '+$(x[1])+'\n'; }); }
+  m += '\n*TOTAL DE INGRESOS: '+$(ing.total)+'*\n';
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   m += '\n*GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : gastosD.length)+': '+(totG > 0 ? '-' : '')+$(totG)+'*\n';
   gastosD.forEach(g => { m += '• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+': -'+$(g.v)+'\n'; });
   m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(ing.efectivo)+'*\n';
-  if(ing.cuenta) m += '_'+ing.cuenta+'_\n';
+  if(ing.notaEf) m += '_'+ing.notaEf+'_\n';
+  m += '\n💰 *INGRESOS MENOS GASTOS: '+$(ing.queda).replace('$-','-$')+'*\n_Lo que quedó en el día_\n';
   seccionesCierre(r).forEach(x => {
     m += '\n━━━━━━━━━━━━\n*'+x.t+cant(x.n)+'*\n';
     x.l.forEach(y => {
@@ -11011,7 +10991,6 @@ function msgCierre(r) {
     m += '*'+x.tt+': '+$(x.v)+'*\n';
     if(x.nota) m += '_'+x.nota+'_\n';
   });
-  m += '\n━━━━━━━━━━━━\nTotal ingresado hoy: '+$(ing.total)+'\nMenos gastos: '+(totG > 0 ? '-' : '')+$(totG)+'\n💰 *INGRESOS MENOS GASTOS: '+$(ing.total-totG).replace('$-','-$')+'*\n_Suma todos los medios de pago, no solo el efectivo._\n';
   return m;
 }
 
@@ -11038,25 +11017,26 @@ function htmlCierreTurno(r) {
   h += '.c{text-align:center;}.b{font-weight:bold;}.dash{border-top:1px dashed #000;margin:7px 0;}';
   h += '.row{display:flex;justify-content:space-between;gap:8px;margin:2px 0;}.row>span:last-child{white-space:nowrap;}.sub{padding-left:10px;}.row .sub{display:block;}.det{padding-left:20px;margin-bottom:3px;}';
   h += '.box{border:2px solid #000;padding:8px;margin:8px 0;text-align:center;}.big{font-size:24px;font-weight:bold;}';
-  h += '.nota{font-size:12.5px;}@media print{button{display:none;}}</style></head><body>';
+  h += '.tot{font-size:17px;}.nota{font-size:12.5px;}@media print{button{display:none;}}</style></head><body>';
   h += '<div class="c b" style="font-size:18px;">'+EMPRESA.nombre+'</div>';
   h += '<div class="c b" style="font-size:16px;margin-top:2px;">CIERRE DE CAJA</div>';
   h += '<div class="c" style="text-transform:capitalize;">'+fecha+'</div>';
   h += '<div class="c nota">'+(r.desde||'—')+' → '+(r.hasta||'—')+'</div>';
   if(r.cerrado_por) h += '<div class="c">Cerró: '+r.cerrado_por+'</div>';
   h += '<div class="dash"></div>';
-  h += '<div class="box"><div>TOTAL INGRESADO HOY</div><div class="big">'+$(ing.total)+'</div></div>';
+  h += '<div class="b">LO QUE INGRESÓ</div>';
   ing.items.forEach(x => { h += fila(x.t+cant(x.n), $(x.v)); });
   if(ing.medios.length) {
     h += '<div class="dash"></div><div class="b">CÓMO PAGARON</div>';
     ing.medios.forEach(x => { h += fila('<span class="sub">'+x[0]+'</span>', $(x[1])); });
   }
-  h += '<div class="dash"></div>';
+  h += '<div class="dash"></div>'+fila('TOTAL DE INGRESOS', $(ing.total), 'b tot')+'<div class="dash"></div>';
   const nomMet = m => metodos[m] || (m ? m.charAt(0).toUpperCase()+m.slice(1) : 'Efectivo');
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   h += fila('GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : (gastosD.length||undefined)), totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
   gastosD.forEach(g => { h += fila('<span class="sub">• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+'</span>', '-'+$(g.v)); });
-  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(ing.efectivo)+'</div>'+(ing.cuenta ? '<div class="nota">'+ing.cuenta+'</div>' : '')+'</div>';
+  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(ing.efectivo)+'</div>'+(ing.notaEf ? '<div class="nota">'+ing.notaEf+'</div>' : '')+'</div>';
+  h += '<div class="box"><div>INGRESOS MENOS GASTOS</div><div class="big">'+_pesos(ing.queda).replace('$-','-$')+'</div><div class="nota">Lo que quedó en el día</div></div>';
   seccionesCierre(r).forEach(x => {
     h += '<div class="dash"></div><div class="b">'+x.t+cant(x.n)+'</div>';
     x.l.forEach(y => {
@@ -11071,9 +11051,6 @@ function htmlCierreTurno(r) {
     h += fila(x.tt, $(x.v), 'b');
     if(x.nota) h += '<div class="nota">'+x.nota+'</div>';
   });
-  // Al final: la cuenta completa del día, con todos los medios de pago (no es el efectivo del cajón)
-  h += '<div class="dash"></div>'+fila('TOTAL INGRESADO HOY', $(ing.total), 'b')+fila('MENOS GASTOS', totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
-  h += '<div class="box"><div>INGRESOS MENOS GASTOS</div><div class="big">'+_pesos(ing.total-totGastos).replace('$-','-$')+'</div><div class="nota">Todos los medios de pago, no solo el efectivo</div></div>';
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
   return h + '</body></html>';
@@ -11126,7 +11103,7 @@ function pintarCierresMes() {
   const mes = validos.map(c => c._i), totMes = mes.reduce((s,x) => s+x.total, 0), gasMes = sum(c=>c._r.tot_gastos);
   const porItem = {};
   mes.forEach(x => x.items.forEach(y => { porItem[y.t] = (porItem[y.t]||0) + y.v; }));
-  h += '<div class="hc-kpi"><span>Total ingresado</span><b>'+_pesos(totMes)+'</b><small>'+validos.length+' cierres</small></div>';
+  h += '<div class="hc-kpi"><span>Total de ingresos</span><b>'+_pesos(totMes)+'</b><small>'+validos.length+' cierres</small></div>';
   h += Object.entries(porItem).filter(kv => kv[1]).map(kv => '<div class="hc-kpi'+claseItem(kv[0])+'"><span>'+kv[0]+'</span><b>'+_pesos(kv[1])+'</b></div>').join('');
   h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(gasMes)+'</b></div>';
   h += '<div class="hc-kpi efe"><span>Ingresos menos gastos</span><b>'+_pesos(totMes-gasMes)+'</b></div>';
@@ -11146,7 +11123,7 @@ function pintarCierresMes() {
       h += '<div class="hc-card'+(c._dup?' dup':'')+'">';
       h += '<div class="hc-card-cab"><div><div class="hc-turno">'+(c._dup?'Cierre repetido':'Turno '+n)+(c._dup?' <span class="hc-badge">No se suma</span>':'')+'</div>';
       h += '<div class="hc-rango">'+_hcHora(c._desde)+' → '+_hcHora(c.fecha)+'</div></div>';
-      h += '<div class="hc-neto"><span>Total ingresado</span><b>'+_pesos(c._i.total)+'</b></div></div>';
+      h += '<div class="hc-neto"><span>Total de ingresos</span><b>'+_pesos(c._i.total)+'</b></div></div>';
       if(c._dup) h += '<div class="hc-nota">Se guardó dos veces por doble toque. No se cuenta en el total del día ni del mes.</div>';
       if(r.tot_ventas !== undefined && !c._dup) {
         h += '<div class="hc-kpis">';
@@ -11156,7 +11133,7 @@ function pintarCierresMes() {
         h += '<div class="hc-kpi efe"><span>Ingresos menos gastos</span><b>'+_pesos(c._i.total-Number(r.tot_gastos||0))+'</b></div>';
         h += '</div>';
       }
-      const mets = c._i.medios;
+      const mets = c._i.medios.filter(x => x[1]);
       if(mets.length && !c._dup) h += '<div class="hc-mets"><span class="hc-mets-l">Cómo pagaron:</span>'+mets.map(kv=>'<span class="hc-chip">'+_escH(kv[0])+' <b>'+_pesos(kv[1])+'</b></span>').join('')+'</div>';
       h += '<div class="hc-acc"><button id="btn-'+tid+'" class="hc-btn prim" data-desde="'+c._desde+'" data-hasta="'+c.fecha+'" onclick="verMovimientosCierre(\''+tid+'\',this)">Ver todos los movimientos</button>';
       h += '<button class="hc-btn" data-cid="'+c.id+'" onclick="reimprimir(this.dataset.cid)">Recibo (imprimir o WhatsApp)</button></div>';
