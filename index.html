@@ -823,7 +823,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .ag-det-b .iv-check{display:flex;padding:4px 0}
 .ag-lbl{display:flex;flex-direction:column;gap:8px;font-size:13.5px;font-weight:700;color:#cbd5e1!important}
 .ag-ayuda{font-size:12.5px;line-height:1.5;color:#94a3b8!important;margin:2px 0}.ag-ayuda.lleno{color:#fbbf24!important;font-weight:700}.ag-ayuda.ok{color:#4ade80!important;font-weight:700}
-#ag-vent{position:fixed;left:16px;bottom:16px;z-index:250;width:280px;max-height:60vh;overflow-y:auto;background:#16213a!important;border:1.5px solid rgba(103,232,249,.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+#ag-vent{position:fixed;right:16px;bottom:16px;z-index:250;width:280px;max-height:60vh;overflow-y:auto;background:#16213a!important;border:1.5px solid rgba(103,232,249,.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
 #ag-vent.ag-late{border-color:rgba(251,191,36,.7)}
 #ag-vent.ag-late.rojo{border-color:rgba(248,113,113,.75)}
 #ag-vent.ag-late{animation-name:agVent}#ag-vent.ag-late.rojo{animation-name:agVentR}
@@ -838,8 +838,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 #ag-vent .ag-wa{flex-shrink:0;padding:8px 10px;font-size:12px}.ag-v-mas{width:100%;background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:10px 0 2px;cursor:pointer}
 #ag-vent.chica{width:auto;padding:0;border-radius:999px}#ag-vent.chica button{display:flex;align-items:center;gap:6px;background:none!important;border:none;padding:11px 15px;font-size:18px;cursor:pointer}#ag-vent.chica b{font-size:15px;color:#f1f5f9!important}
 #ag-vent.alta{bottom:150px}
-@media(min-width:768px){#ag-vent{left:calc(var(--ag-lado,232px) + 16px)}}
-@media(max-width:767px){#ag-vent:not(.chica){width:250px}#ag-vent>.ag-v-mas{display:none}#ag-vent{left:12px;bottom:calc(72px + env(safe-area-inset-bottom))}#ag-vent.alta{bottom:calc(200px + env(safe-area-inset-bottom))}}
+@media(max-width:767px){#ag-vent:not(.chica){width:250px}#ag-vent>.ag-v-mas{display:none}#ag-vent{right:12px;bottom:calc(72px + env(safe-area-inset-bottom))}#ag-vent.alta{bottom:calc(200px + env(safe-area-inset-bottom))}}
 @media print{#ag-vent{display:none!important}}
 @media(prefers-reduced-motion:reduce){.ag-late,#ag-vent.ag-late,.nav-item.ag-punto::after{animation:none!important}}
 /* ===== Cotizaciones ===== */
