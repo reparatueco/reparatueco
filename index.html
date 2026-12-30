@@ -809,11 +809,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .ag-bts{display:flex;gap:6px;flex-wrap:wrap}.ag-bts .ad-btn2{padding:8px 11px;font-size:12.5px}
 .ag-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(37,211,102,.14)!important;border:1px solid rgba(37,211,102,.45);color:#4ade80!important;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer}
 .ag-wa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
-.ag-sem{display:flex;align-items:stretch;gap:6px;margin-bottom:12px}.ag-flecha{background:none!important;border:none;color:#67e8f9!important;font-size:26px;width:26px;flex-shrink:0;cursor:pointer;padding:0}
-.ag-dias{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;min-width:0}
-.ag-dia{background:#111a2e!important;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:8px 0;font-family:var(--sans);cursor:pointer;min-width:0}
-.ag-dia span{display:block;font-size:11px;font-weight:700;color:#94a3b8!important}.ag-dia b{display:block;font-size:18px;color:#e2e8f0!important;line-height:1.3}.ag-dia small{font-size:11px;font-weight:700;color:#4ade80!important}
-.ag-dia.lleno small{color:#f87171!important}.ag-dia.dom:not(.on){opacity:.5}.ag-dia.on{border-color:#38bdf8;background:rgba(56,189,248,.16)!important}
+.ag-dia{font-family:var(--sans);cursor:pointer;min-width:0}
 .ag-dia-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 9px}.ag-dia-t b{font-size:15px;color:#e2e8f0!important}.ag-dia-t span{font-size:12px;color:#94a3b8!important}
 .ag-cita{display:flex;align-items:center;gap:12px;background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer}.ag-cita.hecha{opacity:.65}
 .ag-hora{width:62px;flex-shrink:0;font-family:var(--mono);font-size:16px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ag-hora small{display:block;font-family:var(--sans);font-size:11px;font-weight:600;color:#94a3b8!important}
@@ -840,7 +836,61 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 #ag-vent.alta{bottom:150px}
 @media(max-width:767px){#ag-vent:not(.chica){width:250px}#ag-vent>.ag-v-mas{display:none}#ag-vent{right:12px;bottom:calc(72px + env(safe-area-inset-bottom))}#ag-vent.alta{bottom:calc(200px + env(safe-area-inset-bottom))}}
 @media print{#ag-vent{display:none!important}}
-@media(prefers-reduced-motion:reduce){.ag-late,#ag-vent.ag-late,.nav-item.ag-punto::after{animation:none!important}}
+/* Agenda: colores vivos */
+.ag-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#0ea5e9,#0d9488 60%,#16a34a)!important;border-radius:18px;padding:20px;margin-bottom:12px;box-shadow:0 10px 30px rgba(14,165,233,.28);position:relative;overflow:hidden}
+.ag-hero::after{content:'';position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.1);right:-50px;top:-80px;pointer-events:none}
+.ag-hero-t{position:relative;z-index:1}.ag-hero small{display:block;font-size:13px;font-weight:600;color:#f0fdfa!important}.ag-hero-t b{display:block;font-size:23px;line-height:1.2;color:#fff!important;margin-top:3px}
+.ag-hero-b{position:relative;z-index:1;background:#fff!important;color:#075985!important;border:none;border-radius:13px;font-family:var(--sans);font-size:15px;font-weight:800;padding:14px 22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ag-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.ag-n{border:none;border-radius:15px;padding:13px 6px;font-family:var(--sans);cursor:pointer;text-align:center;min-width:0}
+.ag-n b{display:block;font-size:28px;line-height:1.1;color:inherit!important}.ag-n span{font-size:12px;font-weight:700;color:inherit!important}
+.ag-n.azul{background:linear-gradient(145deg,#1d4ed8,#2563eb)!important;color:#fff!important}.ag-n.verde{background:linear-gradient(145deg,#15803d,#0f766e)!important;color:#fff!important}
+.ag-n.ambar{background:linear-gradient(145deg,#fbbf24,#fb923c)!important;color:#2b1600!important}.ag-n.rojo{background:linear-gradient(145deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:16px;color:#fff!important}
+.ag-av.c0{background:#7c3aed!important}.ag-av.c1{background:#0369a1!important}.ag-av.c2{background:#be185d!important}.ag-av.c3{background:#15803d!important}.ag-av.c4{background:#c2410c!important}.ag-av.c5{background:#4338ca!important}
+@keyframes agCamp{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(16deg)}20%,40%{transform:rotate(-16deg)}}
+.ag-camp{display:inline-block;transform-origin:50% 10%;animation:agCamp 2.4s ease-in-out infinite}
+.ag-caja{padding:0;overflow:hidden;border-width:1.5px}.ag-caja .ag-fila{margin:9px}
+.ag-caja-t{display:flex;align-items:center;gap:9px;font-size:15px;margin:0;padding:12px 14px;background:linear-gradient(100deg,#fbbf24,#fb923c)!important;color:#2b1600!important}.ag-caja-t span{font-size:19px}
+.ag-caja.rojo .ag-caja-t{background:linear-gradient(100deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-wa{background:#15803d!important;border-color:#22c55e;color:#fff!important}
+.ag-dos{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+.ag-cal{background:#111a2e!important;border:1px solid rgba(103,232,249,.28);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ag-cal-t{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#6d28d9,#2563eb)!important;padding:10px 12px}.ag-cal-t b{font-size:18px;color:#fff!important}
+.ag-cal-t button{width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.2)!important;color:#fff!important;font-size:24px;line-height:1;cursor:pointer}.ag-cal-t button:disabled{opacity:.35;cursor:default}
+.ag-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:12px}.ag-cal-s{text-align:center;font-size:12px;font-weight:800;color:#a5b4fc!important;padding-bottom:2px}
+.ag-dia{position:relative;min-height:76px;padding:7px;text-align:left;border-radius:12px;background:#1a2540!important;border:2px solid transparent;overflow:hidden}
+.ag-dia b{display:inline-block;font-size:16px;line-height:1.3;color:#e2e8f0!important}
+.ag-dia em{position:absolute;top:6px;right:6px;min-width:22px;height:22px;border-radius:999px;background:rgba(0,0,0,.35)!important;color:#fff!important;font-style:normal;font-size:12.5px;font-weight:800;line-height:22px;text-align:center}
+.ag-dia .ag-dia-n{display:block;font-size:11.5px;font-weight:700;line-height:1.3;color:#fff!important;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-dia.libre,.ag-ley .libre{background:linear-gradient(150deg,#15803d,#0f766e)!important}.ag-dia.medio,.ag-ley .medio{background:linear-gradient(150deg,#c2410c,#b45309)!important}.ag-dia.lleno,.ag-ley .lleno{background:linear-gradient(150deg,#dc2626,#be185d)!important}
+.ag-dia:is(.libre,.medio,.lleno) b{color:#fff!important}.ag-dia.dom:not(.on){opacity:.55}.ag-dia.paso{opacity:.5}
+.ag-dia.hoy{border-color:#fbbf24}.ag-dia.on{border-color:#fff;box-shadow:0 0 0 3px rgba(56,189,248,.65);opacity:1}
+.ag-ley{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:0 12px 13px}.ag-ley span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#cbd5e1!important}.ag-ley i{width:13px;height:13px;border-radius:4px}
+.ag-dia-t b{font-size:17px}.ag-dia-t button{background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12px;font-weight:700;padding:4px 0;cursor:pointer}
+.ag-cita{border-left:5px solid #38bdf8;padding:13px 12px}.ag-cita.verde{border-left-color:#4ade80}.ag-cita.ambar{border-left-color:#fbbf24}.ag-cita.rojo{border-left-color:#f87171}
+.ag-hora{width:70px;text-align:center;background:rgba(56,189,248,.13)!important;border-radius:11px;padding:9px 0;font-size:17px}
+.ag-libre{background:#111a2e!important;border:1px solid rgba(74,222,128,.4);border-radius:14px;padding:12px;margin-bottom:12px}.ag-libre>div:first-child{font-size:13px;font-weight:700;color:#86efac!important;margin-bottom:9px}
+.ag-horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}.ag-horas button{background:linear-gradient(150deg,#15803d,#0f766e)!important;color:#fff!important;border:none;border-radius:10px;font-family:var(--sans);font-size:13px;font-weight:700;padding:11px 4px;cursor:pointer}
+.ag-otra{width:100%;background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:13px;font-weight:700;padding:11px 0 2px;cursor:pointer}
+.ag-vacio span{display:block;font-size:40px;margin-bottom:6px}
+.ag-home{background:linear-gradient(120deg,#0369a1,#0f766e)!important;border:1.5px solid rgba(103,232,249,.5);padding:14px;border-radius:17px}
+.ag-home-ico{flex-direction:column;width:52px;height:54px;background:#fff!important;border-radius:12px;overflow:hidden;justify-content:flex-start}.ag-home-ico small{width:100%;background:#dc2626!important;color:#fff!important;font-size:10.5px;font-weight:800;text-transform:uppercase;text-align:center;padding:2px 0}.ag-home-ico b{font-size:24px;line-height:1.35;color:#0f172a!important}
+.ag-home-t b{font-size:17px;color:#fff!important}.ag-home-t>span{font-size:13px;color:#e0f2fe!important}
+.ag-al{background:#fbbf24!important;color:#2b1600!important}.ag-al.rojo{background:#dc2626!important;color:#fff!important}
+.ag-home .ad-btn2{background:#fff!important;color:#075985!important;border:none;flex-shrink:0}
+#ag-vent{padding:0;overflow:hidden auto;border-width:2px;width:310px;animation:agEntra .45s cubic-bezier(.2,1.3,.4,1)}
+#ag-vent.ag-late{animation:agEntra .45s cubic-bezier(.2,1.3,.4,1),agVent 1.6s ease-in-out .45s infinite}#ag-vent.ag-late.rojo{animation:agEntra .45s cubic-bezier(.2,1.3,.4,1),agVentR 1.6s ease-in-out .45s infinite}
+@keyframes agEntra{from{transform:translateY(40px) scale(.92);opacity:0}}
+.ag-v-cab{justify-content:flex-start;gap:11px;padding:13px 14px;background:linear-gradient(110deg,#0369a1,#0f766e)!important;color:#fff!important}.ag-v-cab>div{flex:1}.ag-v-cab b{display:block;font-size:16.5px;color:inherit!important}.ag-v-cab small{font-size:12px;font-weight:600;color:inherit!important}.ag-v-cab .ag-camp{font-size:26px}
+#ag-vent.ag-late .ag-v-cab{background:linear-gradient(110deg,#fbbf24,#fb923c)!important;color:#2b1600!important}#ag-vent.ag-late.rojo .ag-v-cab{background:linear-gradient(110deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-v-cab button{margin:-4px -6px 0 0;align-self:flex-start;color:inherit!important}
+.ag-v-cuerpo{padding:9px 12px 12px}.ag-v-f{padding:8px 9px}.ag-v-f>div{flex:1}.ag-v-f .ag-av{width:32px;height:32px;font-size:14px}
+.ag-v-nov{background:#dc2626!important;border-color:#f87171;color:#fff!important}
+#ag-vent.chica{background:linear-gradient(110deg,#0369a1,#0f766e)!important}#ag-vent.chica.ag-late{background:linear-gradient(110deg,#fbbf24,#fb923c)!important}#ag-vent.chica.ag-late.rojo{background:linear-gradient(110deg,#dc2626,#be185d)!important}#ag-vent.chica.ag-late:not(.rojo) b{color:#2b1600!important}
+@media(max-width:1100px){.ag-dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.ag-cal-g{gap:5px;padding:10px 8px}.ag-dia{min-height:52px;padding:4px 0;text-align:center}.ag-dia .ag-dia-n{display:none}.ag-dia em{position:static;display:block;width:22px;margin:1px auto 0;height:20px;line-height:20px}#ag-vent:not(.chica){width:270px}#ag-vent .ag-v-cuerpo>.ag-v-mas{display:none}.ag-v-cab{padding:10px 12px}.ag-hero{padding:17px}.ag-hero-t b{font-size:20px}.ag-hero-b{width:100%}.ag-nums{gap:7px}.ag-n b{font-size:24px}.ag-n span{font-size:11px}.ag-cita{gap:9px}}
+@media(prefers-reduced-motion:reduce){.ag-camp,#ag-vent,.ag-late,#ag-vent.ag-late,#ag-vent.ag-late.rojo,.nav-item.ag-punto::after{animation:none!important}}
 /* ===== Cotizaciones ===== */
 .ct-num{width:64px;flex-shrink:0;font-family:var(--mono);font-size:13px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ct-num small{display:block;font-family:var(--sans);font-size:10.5px;font-weight:600;color:#94a3b8!important}
 .ct-est{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;vertical-align:middle}
@@ -3197,6 +3247,7 @@ async function guardarOrden() {
 // Alertas (parpadean hasta atenderlas): amarillo = falta recordar la cita; rojo = no vino y falta escribirle.
 const AG_ESPERA_DIAS = 3;      // días de espera entre el primer mensaje a quien no vino y el último intento
 const AG_HORA_INI = 9, AG_HORA_FIN = 19;
+const AG_LIBRE_INI = 10, AG_LIBRE_FIN = 18;   // horas que se ofrecen con un toque en el calendario
 const _AG_DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const _AG_MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 let agCitas = [], agCupos = 5, agDia = null, agDesde = null, _agGuardando = false, _citaParaOrden = null, _agError = '';
@@ -3253,11 +3304,16 @@ function agPosponer(si) {
   agPintarVentana();
   if(si) setTimeout(agPintarVentana, AG_POSPONER_MIN*60e3 + 500);
 }
-function agIrAgenda(f) { if(f) { agDia = f; agDesde = _agHoy(); } goScreen('agenda', document.getElementById('nav-agenda')); }
+function agIrAgenda(f) { if(f) agDia = f; goScreen('agenda', document.getElementById('nav-agenda')); }
+// Círculo de color con la inicial (el color sale del nombre, siempre el mismo para la misma persona)
+function _agAvatar(c) {
+  const n = String(c.nombre || '?').trim(); let t = 0; for(const x of n) t += x.codePointAt(0);
+  return '<i class="ag-av c'+(t % 6)+'">'+_escA((n[0] || '?').toUpperCase())+'</i>';
+}
 function _agVentGrupo(titulo, l, fecha) {
   if(!l.length) return '';
   return '<button class="ag-v-t" onclick="agIrAgenda(\''+fecha+'\')">'+titulo+' <span>'+l.length+(l.length === 1 ? ' cita' : ' citas')+'</span>'+(l.length > _agVentFilas() ? '<i>Ver todas</i>' : '')+'</button>'
-    + l.slice(0, _agVentFilas()).map(c => '<div class="ag-v-f" onclick="agVer('+c.id+')"><div><b>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(c.confirmo ? ' · Confirmó' : c.recordatorio_at ? ' · Ya se le recordó' : '')+'</small></div>'
+    + l.slice(0, _agVentFilas()).map(c => '<div class="ag-v-f" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div><b>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(c.confirmo ? ' · Confirmó' : c.recordatorio_at ? ' · Ya se le recordó' : '')+'</small></div>'
       +(_agPorRecordar(c) ? _agBotonWa('recordatorio', c, 'Recordar') : '')+'</div>').join('');
 }
 function agPintarVentana() {
@@ -3272,12 +3328,12 @@ function agPintarVentana() {
   // En Nueva orden sale encogida para no tapar el formulario, salvo que la abran
   const chica = cerrada || (pant === 'screen-recepcion' && !_agVentAbierta);
   v.className = (chica ? 'chica' : '')+(tareas ? ' ag-late' : '')+(nov ? ' rojo' : '')+(pant === 'screen-recepcion' ? ' alta' : '');
-  if(chica) { v.innerHTML = '<button onclick="agPosponer(false)" aria-label="Ver citas pendientes">🔔<b>'+(tareas || total)+'</b></button>'; return; }
-  v.innerHTML = '<div class="ag-v-cab"><span>🔔 Citas pendientes</span><button onclick="agPosponer(true)" aria-label="Encoger">✕</button></div>'
+  if(chica) { v.innerHTML = '<button onclick="agPosponer(false)" aria-label="Ver citas pendientes"><span class="ag-camp">🔔</span><b>'+(tareas || total)+'</b></button>'; return; }
+  v.innerHTML = '<div class="ag-v-cab"><span class="ag-camp">🔔</span><div><b>'+(tareas ? 'Tienes '+tareas+(tareas === 1 ? ' pendiente' : ' pendientes') : 'Citas del día')+'</b><small>'+(tareas ? 'Escríbeles por WhatsApp' : 'Todos ya están avisados')+'</small></div><button onclick="agPosponer(true)" aria-label="Encoger">✕</button></div><div class="ag-v-cuerpo">'
     + _agVentGrupo('Hoy', hoy, _agHoy())
     + _agVentGrupo(prox === _agMas(_agHoy(), 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(prox).getUTCDay()], man, prox)
     + (nov ? '<button class="ag-v-nov" onclick="agIrAgenda()">'+nov+(nov === 1 ? ' persona no vino' : ' personas no vinieron')+': escribirle'+(nov === 1 ? '' : 's')+'</button>' : '')
-    + '<button class="ag-v-mas" onclick="agIrAgenda()">Abrir la agenda</button>';
+    + '<button class="ag-v-mas" onclick="agIrAgenda()">Abrir la agenda</button></div>';
 }
 function agPintarAlertas(ocultar) {
   if(ocultar) document.getElementById('ag-vent')?.remove(); else agPintarVentana();
@@ -3291,10 +3347,10 @@ function agPintarAlertas(ocultar) {
   const hoy = agCitas.filter(c => c.fecha === _agHoy() && (c.estado === 'agendada' || c.estado === 'llego'));
   const faltan = hoy.filter(c => c.estado === 'agendada').length;
   el.innerHTML = '<div class="ag-home'+(nN ? ' ag-late rojo' : nR ? ' ag-late' : '')+'" onclick="goScreen(\'agenda\',document.getElementById(\'nav-agenda\'))">'
-    +'<div class="ag-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg></div>'
+    +'<div class="ag-home-ico"><small>'+_AG_MES[_agD(_agHoy()).getUTCMonth()].slice(0, 3)+'</small><b>'+_agD(_agHoy()).getUTCDate()+'</b></div>'
     +'<div class="ag-home-t"><b>Agenda</b><span>'+(hoy.length ? 'Hoy: '+hoy.length+(hoy.length === 1 ? ' cita' : ' citas')+(faltan < hoy.length ? ' · '+(faltan ? 'faltan '+faltan : 'ya llegaron') : '') : 'Hoy no hay citas')+'</span>'
     +(nR || nN ? '<div class="ag-home-al">'+(nN ? '<span class="ag-al rojo">'+nN+(nN === 1 ? ' no vino' : ' no vinieron')+'</span>' : '')+(nR ? '<span class="ag-al">'+nR+' por recordar</span>' : '')+'</div>' : '')+'</div>'
-    +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita()">＋ Cita</button></div>';
+    +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita()">＋ Nueva cita</button></div>';
 }
 
 // ---------- Mensajes ----------
@@ -3334,46 +3390,77 @@ function agMarcarEnviado(tipo, id) {
 async function renderAgenda() {
   const el = document.getElementById('agenda-contenido'); if(!el) return;
   if(!agDia || agDia < _agHoy()) agDia = _agHoy();
-  agDesde = agDesde && agDesde >= _agHoy() ? agDesde : _agHoy();
+  agDesde = agDia;
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando agenda...</div>';
   try { await agCargar(); } catch(e) { el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return; }
   agRepintar();
 }
-function agVerDia(f) { agDia = f; if(f < agDesde || f > _agMas(agDesde, 6)) agDesde = f; agPintar(); }
-function agSemana(n) { const f = _agMas(agDesde, 7*n), h = _agHoy(); agDesde = n < 0 && f < h && agDesde > h ? h : f; agDia = agDesde; agPintar(); }
+function agVerDia(f) { agDia = f; agDesde = f; agPintar(); }
+function agMes(n) {
+  const d = _agD(agDesde.slice(0, 7)+'-01'); d.setUTCMonth(d.getUTCMonth() + n);
+  const m = d.toISOString().slice(0, 7); if(m < _agHoy().slice(0, 7)) return;
+  agDesde = m+'-01'; agDia = m === _agHoy().slice(0, 7) ? _agHoy() : agDesde; agPintar();
+}
+// Calendario del mes: cada día se colorea según qué tan lleno está. En computador también salen los nombres.
+function _agCalendario() {
+  const mes = agDesde.slice(0, 7), uno = _agD(mes+'-01'), hoy = _agHoy(), ini = _agMas(mes+'-01', -((uno.getUTCDay() + 6) % 7));
+  const nom = _AG_MES[uno.getUTCMonth()];
+  let h = '<div class="ag-cal"><div class="ag-cal-t"><button onclick="agMes(-1)" aria-label="Mes anterior"'+(mes <= hoy.slice(0, 7) ? ' disabled' : '')+'>‹</button><b>'+nom[0].toUpperCase()+nom.slice(1)+' '+uno.getUTCFullYear()+'</b><button onclick="agMes(1)" aria-label="Mes siguiente">›</button></div><div class="ag-cal-g">'
+    + ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x => '<span class="ag-cal-s">'+x+'</span>').join('');
+  for(let i = 0; i < 42; i++) {
+    const f = _agMas(ini, i);
+    if(i % 7 === 0 && i > 0 && f.slice(0, 7) > mes) break;
+    if(f.slice(0, 7) !== mes) { h += '<span></span>'; continue; }
+    const l = _agDelDia(f).filter(c => c.estado !== 'cerrada'), n = l.length, paso = f < hoy;
+    const niv = !n ? '' : n >= agCupos ? ' lleno' : n >= agCupos*0.6 ? ' medio' : ' libre';
+    h += '<button class="ag-dia'+niv+(f === agDia ? ' on' : '')+(f === hoy ? ' hoy' : '')+(paso ? ' paso' : '')+(_agD(f).getUTCDay() === 0 ? ' dom' : '')+'" onclick="agVerDia(\''+f+'\')" aria-label="'+_agFechaTxt(f)+', '+n+(n === 1 ? ' cita' : ' citas')+'">'
+      +'<b>'+_agD(f).getUTCDate()+'</b>'+(n ? '<em>'+n+'</em><span class="ag-dia-n">'+l.slice(0, 2).map(c => _escA(c.nombre.trim().split(/\s+/)[0])).join('<br>')+(n > 2 ? '<br>+'+(n - 2) : '')+'</span>' : '')+'</button>';
+  }
+  return h+'</div><div class="ag-ley"><span><i class="libre"></i>Hay cupo</span><span><i class="medio"></i>Casi lleno</span><span><i class="lleno"></i>Lleno</span></div></div>';
+}
 function agPintar() {
   const el = document.getElementById('agenda-contenido'); if(!el) return;
   const hoy = _agHoy(), rec = agPorRecordar(), nov = agNoVinieron();
-  let h = '<div class="ag-barra"><button class="ad-btn" onclick="agAbrirCita()">＋ Nueva cita</button>'
-    +'<button class="ad-btn2" '+(esAdminActual() ? 'onclick="agAbrirCupos()"' : 'disabled')+'>'+agCupos+' citas por día'+(esAdminActual() ? ' · Cambiar' : '')+'</button></div>';
+  const nHoy = _agDelDia(hoy).filter(c => c.estado !== 'cerrada').length, prox = _agProximo(), nProx = _agDelDia(prox).filter(c => c.estado !== 'cerrada').length;
+  const tit = _agFechaTxt(hoy);
+  let h = '<div class="ag-hero"><div class="ag-hero-t"><small>'+tit[0].toUpperCase()+tit.slice(1)+'</small><b>'+(nHoy ? (nHoy === 1 ? 'Hoy viene 1 cliente' : 'Hoy vienen '+nHoy+' clientes') : 'Hoy no hay citas')+'</b></div>'
+    +'<button class="ag-hero-b" onclick="agAbrirCita()">＋ Nueva cita</button></div>'
+    +'<div class="ag-nums"><button class="ag-n azul" onclick="agVerDia(\''+hoy+'\')"><b>'+nHoy+'</b><span>Hoy</span></button>'
+    +'<button class="ag-n verde" onclick="agVerDia(\''+prox+'\')"><b>'+nProx+'</b><span>'+(prox === _agMas(hoy, 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(prox).getUTCDay()])+'</span></button>'
+    +'<button class="ag-n ambar" onclick="document.querySelector(\'.ag-caja:not(.rojo)\')?.scrollIntoView({behavior:\'smooth\'})"><b>'+rec.length+'</b><span>Por recordar</span></button>'
+    +'<button class="ag-n rojo" onclick="document.querySelector(\'.ag-caja.rojo\')?.scrollIntoView({behavior:\'smooth\'})"><b>'+nov.length+'</b><span>No vinieron</span></button></div>';
+  const cab = h;
   if(nov.length) {
     const tarea = nov.some(_agNoVinoTarea);
-    h += '<div class="ag-caja rojo'+(tarea ? ' ag-late' : '')+'"><div class="ag-caja-t">No vinieron ('+nov.length+')</div>'
+    h += '<div class="ag-caja rojo'+(tarea ? ' ag-late' : '')+'"><div class="ag-caja-t"><span>😕</span>No vinieron ('+nov.length+')</div>'
       + nov.map(c => {
         const t = _agNoVinoTarea(c), d = _agHace(c.seguimiento2_at || c.seguimiento1_at);
         const est = c.seguimiento2_at ? 'Último mensaje '+_cliHace(c.seguimiento2_at) : c.seguimiento1_at ? 'Le escribiste '+_cliHace(c.seguimiento1_at)+(t ? ' y no ha vuelto' : '') : 'Falta escribirle';
-        return '<div class="ag-fila" onclick="agVer('+c.id+')"><div class="ag-info"><b>'+(t ? '<i class="ag-bola ag-late rojo"></i>' : '')+_escA(c.nombre)+'</b><small>Era el '+_agFechaTxt(c.fecha)+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small><small>'+est+'</small></div>'
+        return '<div class="ag-fila" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div class="ag-info"><b>'+(t ? '<i class="ag-bola ag-late rojo"></i>' : '')+_escA(c.nombre)+'</b><small>Era el '+_agFechaTxt(c.fecha)+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small><small>'+est+'</small></div>'
           +'<div class="ag-bts">'+(t && c.tel ? _agBotonWa(c.seguimiento1_at ? 'seguimiento2' : 'seguimiento1', c, c.seguimiento1_at ? 'Último intento' : 'Escribirle') : '')
           +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita('+c.id+')">Otra fecha</button></div></div>';
       }).join('')+'</div>';
   }
   if(rec.length) {
     const dia = rec[0].fecha === _agMas(hoy, 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(rec[0].fecha).getUTCDay()];
-    h += '<div class="ag-caja ag-late"><div class="ag-caja-t">'+dia+(rec.length === 1 ? ' viene 1 persona' : ' vienen '+rec.length+' personas')+': falta recordarles</div>'
-      + rec.map(c => '<div class="ag-fila" onclick="agVer('+c.id+')"><div class="ag-info"><b><i class="ag-bola ag-late"></i>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small></div><div class="ag-bts">'+_agBotonWa('recordatorio', c, 'Recordar')+'</div></div>').join('')+'</div>';
+    h += '<div class="ag-caja ag-late"><div class="ag-caja-t"><span class="ag-camp">🔔</span>'+dia+(rec.length === 1 ? ' viene 1 persona' : ' vienen '+rec.length+' personas')+': falta recordarles</div>'
+      + rec.map(c => '<div class="ag-fila" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div class="ag-info"><b><i class="ag-bola ag-late"></i>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small></div><div class="ag-bts">'+_agBotonWa('recordatorio', c, 'Recordar')+'</div></div>').join('')+'</div>';
   }
-  // Semana con cupos
-  h += '<div class="ag-sem"><button class="ag-flecha" onclick="agSemana(-1)" aria-label="Semana anterior">‹</button><div class="ag-dias">';
-  for(let i = 0; i < 7; i++) {
-    const f = _agMas(agDesde, i), n = _agDelDia(f).filter(c => c.estado !== 'cerrada').length, d = _agD(f);
-    h += '<button class="ag-dia'+(f === agDia ? ' on' : '')+(n >= agCupos ? ' lleno' : '')+(d.getUTCDay() === 0 ? ' dom' : '')+'" onclick="agVerDia(\''+f+'\')"><span>'+(f === hoy ? 'hoy' : _AG_DIA[d.getUTCDay()].slice(0, 3))+'</span><b>'+d.getUTCDate()+'</b><small>'+(n >= agCupos ? 'lleno' : n+'/'+agCupos)+'</small></button>';
-  }
-  h += '</div><button class="ag-flecha" onclick="agSemana(1)" aria-label="Semana siguiente">›</button></div>';
+  const avisos = h.slice(cab.length); // las alertas van debajo del calendario
+  h = cab + '<div class="ag-dos"><div>'+_agCalendario()+'</div><div>';
   const l = _agDelDia(agDia), activas = l.filter(c => c.estado !== 'cerrada').length;
   const t = _agFechaTxt(agDia);
-  h += '<div class="ag-dia-t"><b>'+(agDia === hoy ? 'Hoy, ' : '')+(agDia === hoy ? t : t[0].toUpperCase()+t.slice(1))+'</b><span>'+(activas >= agCupos ? 'Día lleno' : 'Quedan '+(agCupos - activas)+' cupos')+'</span></div>';
-  h += l.length ? l.map(agTarjeta).join('') : '<div class="ad-vacio">No hay citas este día.<br><button class="ad-btn2" style="margin-top:10px" onclick="agAbrirCita(null,\''+agDia+'\')">＋ Agendar aquí</button></div>';
-  el.innerHTML = h;
+  h += '<div class="ag-dia-t"><b>'+(agDia === hoy ? 'Hoy, ' : '')+(agDia === hoy ? t : t[0].toUpperCase()+t.slice(1))+'</b><span>'+(activas >= agCupos ? 'Día lleno' : 'Quedan '+(agCupos - activas)+' cupos')+(esAdminActual() ? ' · <button onclick="agAbrirCupos()">Cambiar cupos</button>' : '')+'</span></div>';
+  // Agendar desde el calendario: se toca el día y luego una hora libre
+  if(agDia >= hoy) {
+    const ocup = l.filter(c => c.hora && c.estado === 'agendada').map(c => c.hora.slice(0, 2)), ahora = agDia === hoy ? new Date(Date.now() - 5*3600e3).getUTCHours() : -1;
+    let ch = '';
+    for(let x = AG_LIBRE_INI; x <= AG_LIBRE_FIN; x++) { const hh = String(x).padStart(2, '0'); if(x > ahora && !ocup.includes(hh)) ch += '<button onclick="agAbrirCita(null,\''+agDia+'\',\''+hh+':00\')">'+_agHora(hh+':00')+'</button>'; }
+    h += '<div class="ag-libre"><div>'+(ch ? 'Toca una hora libre para agendar' : 'Ya no quedan horas libres')+'</div>'+(ch ? '<div class="ag-horas">'+ch+'</div>' : '')
+      +'<button class="ag-otra" onclick="agAbrirCita(null,\''+agDia+'\')">＋ Agendar a otra hora</button></div>';
+  }
+  h += l.length ? l.map(agTarjeta).join('') : '<div class="ad-vacio ag-vacio"><span>📅</span>No hay citas este día.</div>';
+  el.innerHTML = h + '</div></div>' + avisos;
 }
 function agTarjeta(c) {
   let tags = '';
@@ -3383,7 +3470,8 @@ function agTarjeta(c) {
   else if(c.recordatorio_at) tags += '<span class="iv-tag amb">Recordado, sin respuesta</span>';
   else if(!c.confirmacion_at) tags += '<span class="iv-tag">Sin avisarle la cita</span>';
   if(c.veces_no_vino) tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">Ya faltó '+c.veces_no_vino+(c.veces_no_vino === 1 ? ' vez' : ' veces')+'</span>';
-  return '<div class="ag-cita'+(c.estado === 'agendada' ? '' : ' hecha')+'" onclick="agVer('+c.id+')"><div class="ag-hora">'+(c.hora ? _agHora(c.hora).replace(' ', '<small> ')+'</small>' : '<small>Sin hora</small>')+'</div>'
+  const col = c.estado === 'llego' || (c.estado === 'agendada' && c.confirmo) ? ' verde' : c.estado === 'cerrada' ? ' rojo' : c.recordatorio_at ? ' ambar' : '';
+  return '<div class="ag-cita'+col+(c.estado === 'agendada' ? '' : ' hecha')+'" onclick="agVer('+c.id+')"><div class="ag-hora">'+(c.hora ? _agHora(c.hora).replace(' ', '<small> ')+'</small>' : '<small>Sin hora</small>')+'</div>'
     +'<div class="ag-info"><b>'+_escA(c.nombre)+'</b><small>'+_escA([_agVeh(c), c.servicio].filter(Boolean).join(' · ') || 'Sin detalles')+'</small><div class="iv-tags">'+tags+'</div></div>'
     +(c.estado === 'agendada' && c.fecha <= _agHoy() ? '<button class="ad-btn ag-llego" onclick="event.stopPropagation();agLlego('+c.id+')">Llegó</button>' : '')+'</div>';
 }
@@ -3432,12 +3520,12 @@ async function agGuardarCupos() {
 
 // ---------- Nueva cita / cambiar ----------
 let _agTelT = null, _agSobrecupo = '';
-function agAbrirCita(id, fecha) {
+function agAbrirCita(id, fecha, hora) {
   document.getElementById('ag-ver')?.remove();
   const c = id ? agCitas.find(x => x.id === id) : null; _agSobrecupo = '';
   const f = c ? (c.fecha < _agHoy() ? '' : c.fecha) : (fecha || (document.getElementById('screen-agenda')?.classList.contains('active') ? agDia : ''));
   let horas = '<option value="">Sin hora fija</option>';
-  for(let m = AG_HORA_INI*60; m <= AG_HORA_FIN*60; m += 30) { const v = String(Math.floor(m/60)).padStart(2, '0')+':'+String(m%60).padStart(2, '0'); horas += '<option value="'+v+'"'+(c && c.hora && c.hora.slice(0, 5) === v ? ' selected' : '')+'>'+_agHora(v)+'</option>'; }
+  for(let m = AG_HORA_INI*60; m <= AG_HORA_FIN*60; m += 30) { const v = String(Math.floor(m/60)).padStart(2, '0')+':'+String(m%60).padStart(2, '0'); horas += '<option value="'+v+'"'+((c ? (c.hora || '').slice(0, 5) : hora) === v ? ' selected' : '')+'>'+_agHora(v)+'</option>'; }
   const serv = c && c.servicio && !SERVICIOS_TALLER.includes(c.servicio) ? [c.servicio].concat(SERVICIOS_TALLER) : SERVICIOS_TALLER;
   const v = k => c ? _escA(c[k]) : '';
   invModal(_invCab(c ? 'Cambiar la cita' : 'Nueva cita')
@@ -12779,7 +12867,7 @@ aplicarConfig();
 <script>
 /* Estilo oscuro: oscurece fondos claros y aclara textos oscuros que vienen escritos dentro del HTML o del JS */
 (function(){
-  const SKIP = '.rec-color,.rte-ico,.om-main,.om-bola,.abg-acc .abg-go,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
+  const SKIP = '.ag-hero-b,.ag-n,.ag-n *,.ag-al,.ag-caja-t,.ag-home-ico *,.ag-home-ico,.ag-home .ad-btn2,.ag-v-cab,.ag-v-cab *,#ag-vent.chica b,.ag-num,.rec-color,.rte-ico,.om-main,.om-bola,.abg-acc .abg-go,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
   function rgb(s){ const m = s && s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
   function lum(c){ return (0.2126*c.r+0.7152*c.g+0.0722*c.b)/255; }
   function hsl(c){ let r=c.r/255,g=c.g/255,b=c.b/255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2; if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h = mx===r?(g-b)/d+(g<b?6:0) : mx===g?(b-r)/d+2 : (r-g)/d+4; h*=60; } return {h,s,l}; }
