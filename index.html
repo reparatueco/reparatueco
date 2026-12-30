@@ -11190,7 +11190,7 @@ function msgCierre(r) {
     m += '*'+x.tt+': '+$(x.v)+'*\n';
     if(x.nota) m += '_'+x.nota+'_\n';
   });
-  m += '\n━━━━━━━━━━━━\n💰 *TOTAL INGRESADO HOY: '+$(ing.total)+'*\n';
+  m += '\n━━━━━━━━━━━━\nTotal ingresado hoy: '+$(ing.total)+'\nMenos gastos: '+(totG > 0 ? '-' : '')+$(totG)+'\n💰 *INGRESOS MENOS GASTOS: '+$(ing.total-totG).replace('$-','-$')+'*\n_Suma todos los medios de pago, no solo el efectivo._\n';
   return m;
 }
 
@@ -11224,8 +11224,7 @@ function htmlCierreTurno(r) {
   h += '<div class="c nota">'+(r.desde||'—')+' → '+(r.hasta||'—')+'</div>';
   if(r.cerrado_por) h += '<div class="c">Cerró: '+r.cerrado_por+'</div>';
   h += '<div class="dash"></div>';
-  const cajaTotal = '<div class="box"><div>TOTAL INGRESADO HOY</div><div class="big">'+$(ing.total)+'</div></div>';
-  h += cajaTotal;
+  h += '<div class="box"><div>TOTAL INGRESADO HOY</div><div class="big">'+$(ing.total)+'</div></div>';
   ing.items.forEach(x => { h += fila(x.t+cant(x.n), $(x.v)); });
   if(ing.medios.length) {
     h += '<div class="dash"></div><div class="b">CÓMO PAGARON</div>';
@@ -11251,7 +11250,9 @@ function htmlCierreTurno(r) {
     h += fila(x.tt, $(x.v), 'b');
     if(x.nota) h += '<div class="nota">'+x.nota+'</div>';
   });
-  h += '<div class="dash"></div>'+cajaTotal;
+  // Al final: la cuenta completa del día, con todos los medios de pago (no es el efectivo del cajón)
+  h += '<div class="dash"></div>'+fila('TOTAL INGRESADO HOY', $(ing.total), 'b')+fila('MENOS GASTOS', totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
+  h += '<div class="box"><div>INGRESOS MENOS GASTOS</div><div class="big">'+_pesos(ing.total-totGastos).replace('$-','-$')+'</div><div class="nota">Todos los medios de pago, no solo el efectivo</div></div>';
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
   return h + '</body></html>';
