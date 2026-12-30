@@ -2,6 +2,7 @@
 -- Pegar completo en Supabase > SQL Editor > Run. Se puede correr más de una vez sin problema.
 -- Solo AGREGA funciones y una tabla pequeña de ajustes. NO borra ninguna orden, ni fotos, ni datos.
 -- Fotos de órdenes pendientes, en proceso o listas NUNCA entran en la lista de borrar.
+-- Solo se miran las carpetas de órdenes (ORD-...): las fotos del inventario (inventario/) no se tocan.
 -- Las funciones solo responden al Administrador (con su llave de sesión).
 
 -- 1) Tabla de ajustes del taller (aquí se anota cuándo fue la última limpieza)
@@ -46,6 +47,7 @@ begin
   ), arch as (
     select s.name, (s.metadata->>'size')::bigint sz, coalesce(s.metadata->>'mimetype', '') mt, s.created_at
       from storage.objects s where s.bucket_id = 'fotos-bicicletas'
+       and s.name ~ '^ORD-[^/]+/'   -- solo carpetas de órdenes: nunca inventario/ ni otras
   )
   select distinct on (a.name) a.name, r.id,
          case when r.id is null then 'suelta'
@@ -116,8 +118,9 @@ begin
   return (select json_build_object(
       'bytes', coalesce(sum((metadata->>'size')::bigint), 0),
       'archivos', count(*),
-      'pesadas', count(*) filter (where (metadata->>'size')::bigint > 400000
-                                    and coalesce(metadata->>'mimetype', '') like 'image/%'),
+      'pesadas', count(*) filter (where (metadata->>'size')::bigint > 400000 and name ~ '^ORD-[^/]+/'
+                                    and coalesce(metadata->>'mimetype', '') like 'image/%'
+                                    and coalesce(metadata->>'mimetype', '') not in ('image/heic', 'image/heif')),
       'ultima_limpieza', (select cambiado from public.ajustes where clave = 'ultima_limpieza_fotos'))
     from storage.objects where bucket_id = 'fotos-bicicletas');
 end $$;
@@ -134,6 +137,7 @@ begin
   select s.name, (s.metadata->>'size')::bigint
     from storage.objects s
    where s.bucket_id = 'fotos-bicicletas'
+     and s.name ~ '^ORD-[^/]+/'   -- solo fotos de órdenes: las del inventario no se tocan
      and coalesce(s.metadata->>'mimetype', '') like 'image/%'
      and coalesce(s.metadata->>'mimetype', '') not in ('image/heic', 'image/heif')
      and (s.metadata->>'size')::bigint > p_min_bytes

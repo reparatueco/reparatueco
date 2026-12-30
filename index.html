@@ -12196,6 +12196,8 @@ async function cargarEspacioFotos() {
 
 // Borra en Supabase los archivos de la lista y quita sus enlaces de las órdenes.
 async function _borrarArchivosFotos(lista, alAvanzar) {
+  // Seguridad: solo archivos dentro de carpetas de órdenes (nunca inventario/ u otras)
+  lista = (lista || []).filter(f => /^ORD-[^/]+\//.test(f.ruta || ''));
   const rutas = lista.map(f => f.ruta);
   let borrados = 0, bytes = 0;
   const porRuta = {}; lista.forEach(f => porRuta[f.ruta] = f.bytes || 0);
@@ -12222,8 +12224,9 @@ async function limpiarFotosAntiguas() {
   if(dias < 30) { showToast('Mínimo 30 días por seguridad'); return; }
   if(resultEl) resultEl.textContent = 'Buscando fotos viejas...';
   try {
-    const { data: lista, error } = await db.rpc('fotos_limpieza_lista', { p_dias: dias });
+    const { data: listaBD, error } = await db.rpc('fotos_limpieza_lista', { p_dias: dias });
     if(error) throw error;
+    const lista = (listaBD || []).filter(f => /^ORD-[^/]+\//.test(f.ruta || ''));
     if(!lista || !lista.length) { if(resultEl) resultEl.textContent = 'No hay fotos viejas para borrar.'; return; }
     const suma = m => lista.filter(f => f.motivo === m).reduce((a, f) => a + (Number(f.bytes) || 0), 0);
     const cuenta = m => lista.filter(f => f.motivo === m).length;
@@ -12279,6 +12282,7 @@ async function achicarFotosGuardadas() {
       for(const f of lote) {
         if(!_achicando) break;
         try {
+          if(!/^ORD-[^/]+\//.test(f.ruta || '')) throw new Error('no es foto de orden');
           const { data: pub } = db.storage.from('fotos-bicicletas').getPublicUrl(f.ruta);
           const resp = await fetch(pub.publicUrl + '?a=' + Date.now());
           if(!resp.ok) throw new Error('no se pudo descargar');
