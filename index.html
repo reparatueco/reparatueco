@@ -12204,13 +12204,25 @@ async function _borrarArchivosFotos(lista, alAvanzar) {
   return { borrados, bytes };
 }
 
+// Supabase entrega máximo 1000 filas por consulta: se pide la lista por páginas hasta tenerla completa.
+async function _listaLimpiezaCompleta(dias) {
+  const PAG = 1000; let todo = [];
+  for(let off = 0; ; off += PAG) {
+    const { data, error } = await db.rpc('fotos_limpieza_lista', { p_dias: dias }).range(off, off + PAG - 1);
+    if(error) return off === 0 ? { data: null, error } : { data: todo, error: null };
+    todo = todo.concat(data || []);
+    if(!data || data.length < PAG) break;
+  }
+  return { data: todo, error: null };
+}
+
 async function limpiarFotosAntiguas() {
   const dias = Number(document.getElementById('limpieza-dias')?.value || 60);
   const resultEl = document.getElementById('limpieza-resultado');
   if(dias < 30) { showToast('Mínimo 30 días por seguridad'); return; }
   if(resultEl) resultEl.textContent = 'Buscando fotos viejas...';
   try {
-    const { data: listaBD, error } = await db.rpc('fotos_limpieza_lista', { p_dias: dias });
+    const { data: listaBD, error } = await _listaLimpiezaCompleta(dias);
     if(error) throw error;
     const lista = (listaBD || []).filter(f => /^ORD-[^/]+\//.test(f.ruta || ''));
     if(!lista || !lista.length) { if(resultEl) resultEl.textContent = 'No hay fotos viejas para borrar.'; return; }
@@ -12241,7 +12253,7 @@ async function limpiezaFotosMensual() {
   const { data, error } = await db.rpc('fotos_espacio');
   if(error || !data || !data.ultima_limpieza) return;
   if(Date.now() - Date.parse(data.ultima_limpieza) < 30 * 24 * 3600 * 1000) return;
-  const { data: lista, error: e2 } = await db.rpc('fotos_limpieza_lista', { p_dias: 60 });
+  const { data: lista, error: e2 } = await _listaLimpiezaCompleta(60);
   if(e2 || !lista) return;
   if(!lista.length) { await db.rpc('limpieza_anotar'); return; }
   const r = await _borrarArchivosFotos(lista);
