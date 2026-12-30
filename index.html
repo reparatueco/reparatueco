@@ -785,6 +785,112 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .sr-item{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important}.sr-item span{flex:1}.sr-item b{font-family:var(--mono);color:#4ade80!important}
 .sr-total{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;color:#94a3b8!important}.sr-total b{font-family:var(--mono);font-size:22px;color:#4ade80!important}.sr-total small{font-size:11px}
 .vt-recibo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:-6px 0 16px;cursor:pointer}.vt-recibo input{width:18px;height:18px}
+/* ===== Agenda de citas ===== */
+@keyframes agLate{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(251,191,36,.28)}}
+@keyframes agLateR{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(248,113,113,.32)}}
+.ag-late{animation:agLate 1.6s ease-in-out infinite}.ag-late.rojo{animation-name:agLateR}
+/* Las cajas grandes solo laten en el borde, para que el texto se lea bien */
+@keyframes agBorde{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 0 4px rgba(251,191,36,.4)}}
+@keyframes agBordeR{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 0 4px rgba(248,113,113,.45)}}
+.ag-caja.ag-late,.ag-home.ag-late{animation-name:agBorde}.ag-caja.ag-late.rojo,.ag-home.ag-late.rojo{animation-name:agBordeR}
+.ag-num{margin-left:auto;background:#fbbf24!important;color:#1c1400!important;border-radius:999px;font-size:11px;font-weight:800;min-width:20px;padding:2px 6px;text-align:center}.ag-num.rojo{background:#f87171!important;color:#2a0505!important}
+.nav-item.ag-punto{position:relative}.nav-item.ag-punto::after{content:'';position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#fbbf24;animation:agLate 1.6s ease-in-out infinite}.nav-item.ag-punto.rojo::after{background:#f87171;animation-name:agLateR}
+.ag-home{display:flex;align-items:center;gap:12px;background:#111827!important;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.ag-home.ag-late{border-color:rgba(251,191,36,.55)}.ag-home.ag-late.rojo{border-color:rgba(248,113,113,.6)}
+.ag-home-ico{width:40px;height:40px;border-radius:11px;background:rgba(56,189,248,.14)!important;color:#38bdf8!important;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ag-home-t{flex:1;min-width:0}.ag-home-t b{display:block;font-size:14.5px;color:#f1f5f9!important}.ag-home-t>span{font-size:12px;color:#94a3b8!important}
+.ag-home-al{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.ag-al{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:#fbbf24!important;background:rgba(251,191,36,.14)!important}.ag-al.rojo{color:#f87171!important;background:rgba(248,113,113,.14)!important}
+.ag-barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.ag-barra .ad-btn{flex:1}.ag-barra .ad-btn2:disabled{cursor:default;opacity:.8}
+.ag-caja{border:1px solid rgba(251,191,36,.5);background:#111a2e!important;border-radius:14px;padding:12px;margin-bottom:14px}.ag-caja.rojo{border-color:rgba(248,113,113,.55)}
+.ag-caja-t{font-size:14px;font-weight:800;color:#fbbf24!important;margin-bottom:8px}.ag-caja.rojo .ag-caja-t{color:#fca5a5!important}
+.ag-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0b1222!important;border-radius:10px;padding:10px;margin-top:7px;cursor:pointer}
+.ag-info{flex:1;min-width:140px}.ag-info b{display:flex;align-items:center;gap:7px;font-size:14px;color:#e2e8f0!important}.ag-info small{display:block;font-size:12px;color:#94a3b8!important;margin-top:2px}
+.ag-bola{width:9px;height:9px;border-radius:50%;background:#fbbf24!important;flex-shrink:0}.ag-bola.rojo{background:#f87171!important}
+.ag-bts{display:flex;gap:6px;flex-wrap:wrap}.ag-bts .ad-btn2{padding:8px 11px;font-size:12.5px}
+.ag-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(37,211,102,.14)!important;border:1px solid rgba(37,211,102,.45);color:#4ade80!important;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.ag-wa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.ag-dia{font-family:var(--sans);cursor:pointer;min-width:0}
+.ag-dia-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 9px}.ag-dia-t b{font-size:15px;color:#e2e8f0!important}.ag-dia-t span{font-size:12px;color:#94a3b8!important}
+.ag-cita{display:flex;align-items:center;gap:12px;background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer}.ag-cita.hecha{opacity:.65}
+.ag-hora{width:62px;flex-shrink:0;font-family:var(--mono);font-size:16px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ag-hora small{display:block;font-family:var(--sans);font-size:11px;font-weight:600;color:#94a3b8!important}
+.ag-llego{padding:10px 14px!important;font-size:13px!important}
+.ag-det>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.ag-det span{color:#94a3b8!important}.ag-det b{color:#e2e8f0!important;text-align:right}
+.ag-det-b{display:flex;flex-direction:column;gap:9px;margin-top:14px}.ag-det-b .ag-wa{padding:11px;font-size:13.5px}
+.ag-det-b .iv-check{display:flex;padding:4px 0}
+.ag-lbl{display:flex;flex-direction:column;gap:8px;font-size:13.5px;font-weight:700;color:#cbd5e1!important}
+.ag-ayuda{font-size:12.5px;line-height:1.5;color:#94a3b8!important;margin:2px 0}.ag-ayuda.lleno{color:#fbbf24!important;font-weight:700}.ag-ayuda.ok{color:#4ade80!important;font-weight:700}
+#ag-vent{position:fixed;right:16px;bottom:16px;z-index:250;width:280px;max-height:60vh;overflow-y:auto;background:#16213a!important;border:1.5px solid rgba(103,232,249,.45);border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+#ag-vent.ag-late{border-color:rgba(251,191,36,.7)}
+#ag-vent.ag-late.rojo{border-color:rgba(248,113,113,.75)}
+#ag-vent.ag-late{animation-name:agVent}#ag-vent.ag-late.rojo{animation-name:agVentR}
+@keyframes agVent{0%,100%{box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 5px rgba(251,191,36,.4)}}
+@keyframes agVentR{0%,100%{box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 5px rgba(248,113,113,.45)}}
+.ag-v-cab{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#fbbf24!important}.ag-v-cab span{color:inherit!important}
+.ag-v-cab button{background:none!important;border:none;color:#cbd5e1!important;font-size:16px;width:34px;height:34px;margin:-6px -8px -4px 0;cursor:pointer}
+.ag-v-t{display:block;width:100%;text-align:left;background:none!important;border:none;padding:4px 0;font-family:var(--sans);cursor:pointer;font-size:12.5px;font-weight:800;color:#e2e8f0!important;margin:3px 0 2px}.ag-v-t span{font-weight:600;color:#a8b5c8!important}.ag-v-t i{float:right;font-style:normal;color:#67e8f9!important}
+.ag-v-f{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b1222!important;border-radius:10px;padding:7px 9px;margin-bottom:5px;cursor:pointer}.ag-v-f>div{min-width:0}
+.ag-v-f b{display:block;font-size:13.5px;color:#f1f5f9!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag-v-f small{font-size:11.5px;color:#a8b5c8!important}
+.ag-v-nov{width:100%;background:rgba(248,113,113,.14)!important;border:1px solid rgba(248,113,113,.5);border-radius:10px;color:#fca5a5!important;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:9px;margin-top:5px;cursor:pointer}
+#ag-vent .ag-wa{flex-shrink:0;padding:8px 10px;font-size:12px}.ag-v-mas{width:100%;background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:10px 0 2px;cursor:pointer}
+#ag-vent.chica{width:auto;padding:0;border-radius:999px}#ag-vent.chica button{display:flex;align-items:center;gap:6px;background:none!important;border:none;padding:11px 15px;font-size:18px;cursor:pointer}#ag-vent.chica b{font-size:15px;color:#f1f5f9!important}
+#ag-vent.alta{bottom:150px}
+@media(max-width:767px){#ag-vent:not(.chica){width:250px}#ag-vent>.ag-v-mas{display:none}#ag-vent{right:12px;bottom:calc(72px + env(safe-area-inset-bottom))}#ag-vent.alta{bottom:calc(200px + env(safe-area-inset-bottom))}}
+@media print{#ag-vent{display:none!important}}
+/* Agenda: colores vivos */
+.ag-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#0ea5e9,#0d9488 60%,#16a34a)!important;border-radius:18px;padding:20px;margin-bottom:12px;box-shadow:0 10px 30px rgba(14,165,233,.28);position:relative;overflow:hidden}
+.ag-hero::after{content:'';position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.1);right:-50px;top:-80px;pointer-events:none}
+.ag-hero-t{position:relative;z-index:1}.ag-hero small{display:block;font-size:13px;font-weight:600;color:#f0fdfa!important}.ag-hero-t b{display:block;font-size:23px;line-height:1.2;color:#fff!important;margin-top:3px}
+.ag-hero-b{position:relative;z-index:1;background:#fff!important;color:#075985!important;border:none;border-radius:13px;font-family:var(--sans);font-size:15px;font-weight:800;padding:14px 22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ag-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.ag-n{border:none;border-radius:15px;padding:13px 6px;font-family:var(--sans);cursor:pointer;text-align:center;min-width:0}
+.ag-n b{display:block;font-size:28px;line-height:1.1;color:inherit!important}.ag-n span{font-size:12px;font-weight:700;color:inherit!important}
+.ag-n.azul{background:linear-gradient(145deg,#1d4ed8,#2563eb)!important;color:#fff!important}.ag-n.verde{background:linear-gradient(145deg,#15803d,#0f766e)!important;color:#fff!important}
+.ag-n.ambar{background:linear-gradient(145deg,#fbbf24,#fb923c)!important;color:#2b1600!important}.ag-n.rojo{background:linear-gradient(145deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:16px;color:#fff!important}
+.ag-av.c0{background:#7c3aed!important}.ag-av.c1{background:#0369a1!important}.ag-av.c2{background:#be185d!important}.ag-av.c3{background:#15803d!important}.ag-av.c4{background:#c2410c!important}.ag-av.c5{background:#4338ca!important}
+@keyframes agCamp{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(16deg)}20%,40%{transform:rotate(-16deg)}}
+.ag-camp{display:inline-block;transform-origin:50% 10%;animation:agCamp 2.4s ease-in-out infinite}
+.ag-caja{padding:0;overflow:hidden;border-width:1.5px}.ag-caja .ag-fila{margin:9px}
+.ag-caja-t{display:flex;align-items:center;gap:9px;font-size:15px;margin:0;padding:12px 14px;background:linear-gradient(100deg,#fbbf24,#fb923c)!important;color:#2b1600!important}.ag-caja-t span{font-size:19px}
+.ag-caja.rojo .ag-caja-t{background:linear-gradient(100deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-wa{background:#15803d!important;border-color:#22c55e;color:#fff!important}
+.ag-dos{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+.ag-cal{background:#111a2e!important;border:1px solid rgba(103,232,249,.28);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ag-cal-t{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#6d28d9,#2563eb)!important;padding:10px 12px}.ag-cal-t b{font-size:18px;color:#fff!important}
+.ag-cal-t button{width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.2)!important;color:#fff!important;font-size:24px;line-height:1;cursor:pointer}.ag-cal-t button:disabled{opacity:.35;cursor:default}
+.ag-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:12px}.ag-cal-s{text-align:center;font-size:12px;font-weight:800;color:#a5b4fc!important;padding-bottom:2px}
+.ag-dia{position:relative;min-height:76px;padding:7px;text-align:left;border-radius:12px;background:#1a2540!important;border:2px solid transparent;overflow:hidden}
+.ag-dia b{display:inline-block;font-size:16px;line-height:1.3;color:#e2e8f0!important}
+.ag-dia em{position:absolute;top:6px;right:6px;min-width:22px;height:22px;border-radius:999px;background:rgba(0,0,0,.35)!important;color:#fff!important;font-style:normal;font-size:12.5px;font-weight:800;line-height:22px;text-align:center}
+.ag-dia .ag-dia-n{display:block;font-size:11.5px;font-weight:700;line-height:1.3;color:#fff!important;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-dia.libre,.ag-ley .libre{background:linear-gradient(150deg,#15803d,#0f766e)!important}.ag-dia.medio,.ag-ley .medio{background:linear-gradient(150deg,#c2410c,#b45309)!important}.ag-dia.lleno,.ag-ley .lleno{background:linear-gradient(150deg,#dc2626,#be185d)!important}
+.ag-dia:is(.libre,.medio,.lleno) b{color:#fff!important}.ag-dia.dom:not(.on){opacity:.55}.ag-dia.paso{opacity:.5}
+.ag-dia.hoy{border-color:#fbbf24}.ag-dia.on{border-color:#fff;box-shadow:0 0 0 3px rgba(56,189,248,.65);opacity:1}
+.ag-ley{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:0 12px 13px}.ag-ley span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#cbd5e1!important}.ag-ley i{width:13px;height:13px;border-radius:4px}
+.ag-dia-t b{font-size:17px}.ag-dia-t button{background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:12px;font-weight:700;padding:4px 0;cursor:pointer}
+.ag-cita{border-left:5px solid #38bdf8;padding:13px 12px}.ag-cita.verde{border-left-color:#4ade80}.ag-cita.ambar{border-left-color:#fbbf24}.ag-cita.rojo{border-left-color:#f87171}
+.ag-hora{width:70px;text-align:center;background:rgba(56,189,248,.13)!important;border-radius:11px;padding:9px 0;font-size:17px}
+.ag-libre{background:#111a2e!important;border:1px solid rgba(74,222,128,.4);border-radius:14px;padding:12px;margin-bottom:12px}.ag-libre>div:first-child{font-size:13px;font-weight:700;color:#86efac!important;margin-bottom:9px}
+.ag-horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}.ag-horas button{background:linear-gradient(150deg,#15803d,#0f766e)!important;color:#fff!important;border:none;border-radius:10px;font-family:var(--sans);font-size:13px;font-weight:700;padding:11px 4px;cursor:pointer}
+.ag-otra{width:100%;background:none!important;border:none;color:#67e8f9!important;font-family:var(--sans);font-size:13px;font-weight:700;padding:11px 0 2px;cursor:pointer}
+.ag-vacio span{display:block;font-size:40px;margin-bottom:6px}
+.ag-home{background:linear-gradient(120deg,#0369a1,#0f766e)!important;border:1.5px solid rgba(103,232,249,.5);padding:14px;border-radius:17px}
+.ag-home-ico{flex-direction:column;width:52px;height:54px;background:#fff!important;border-radius:12px;overflow:hidden;justify-content:flex-start}.ag-home-ico small{width:100%;background:#dc2626!important;color:#fff!important;font-size:10.5px;font-weight:800;text-transform:uppercase;text-align:center;padding:2px 0}.ag-home-ico b{font-size:24px;line-height:1.35;color:#0f172a!important}
+.ag-home-t b{font-size:17px;color:#fff!important}.ag-home-t>span{font-size:13px;color:#e0f2fe!important}
+.ag-al{background:#fbbf24!important;color:#2b1600!important}.ag-al.rojo{background:#dc2626!important;color:#fff!important}
+.ag-home .ad-btn2{background:#fff!important;color:#075985!important;border:none;flex-shrink:0}
+#ag-vent{padding:0;overflow:hidden auto;border-width:2px;width:310px;animation:agEntra .45s cubic-bezier(.2,1.3,.4,1)}
+#ag-vent.ag-late{animation:agEntra .45s cubic-bezier(.2,1.3,.4,1),agVent 1.6s ease-in-out .45s infinite}#ag-vent.ag-late.rojo{animation:agEntra .45s cubic-bezier(.2,1.3,.4,1),agVentR 1.6s ease-in-out .45s infinite}
+@keyframes agEntra{from{transform:translateY(40px) scale(.92);opacity:0}}
+.ag-v-cab{justify-content:flex-start;gap:11px;padding:13px 14px;background:linear-gradient(110deg,#0369a1,#0f766e)!important;color:#fff!important}.ag-v-cab>div{flex:1}.ag-v-cab b{display:block;font-size:16.5px;color:inherit!important}.ag-v-cab small{font-size:12px;font-weight:600;color:inherit!important}.ag-v-cab .ag-camp{font-size:26px}
+#ag-vent.ag-late .ag-v-cab{background:linear-gradient(110deg,#fbbf24,#fb923c)!important;color:#2b1600!important}#ag-vent.ag-late.rojo .ag-v-cab{background:linear-gradient(110deg,#dc2626,#be185d)!important;color:#fff!important}
+.ag-v-cab button{margin:-4px -6px 0 0;align-self:flex-start;color:inherit!important}
+.ag-v-cuerpo{padding:9px 12px 12px}.ag-v-f{padding:8px 9px}.ag-v-f>div{flex:1}.ag-v-f .ag-av{width:32px;height:32px;font-size:14px}
+.ag-v-nov{background:#dc2626!important;border-color:#f87171;color:#fff!important}
+#ag-vent.chica{background:linear-gradient(110deg,#0369a1,#0f766e)!important}#ag-vent.chica.ag-late{background:linear-gradient(110deg,#fbbf24,#fb923c)!important}#ag-vent.chica.ag-late.rojo{background:linear-gradient(110deg,#dc2626,#be185d)!important}#ag-vent.chica.ag-late:not(.rojo) b{color:#2b1600!important}
+@media(max-width:1100px){.ag-dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.ag-cal-g{gap:5px;padding:10px 8px}.ag-dia{min-height:52px;padding:4px 0;text-align:center}.ag-dia .ag-dia-n{display:none}.ag-dia em{position:static;display:block;width:22px;margin:1px auto 0;height:20px;line-height:20px}#ag-vent:not(.chica){width:270px}#ag-vent .ag-v-cuerpo>.ag-v-mas{display:none}.ag-v-cab{padding:10px 12px}.ag-hero{padding:17px}.ag-hero-t b{font-size:20px}.ag-hero-b{width:100%}.ag-nums{gap:7px}.ag-n b{font-size:24px}.ag-n span{font-size:11px}.ag-cita{gap:9px}}
+@media(prefers-reduced-motion:reduce){.ag-camp,#ag-vent,.ag-late,#ag-vent.ag-late,#ag-vent.ag-late.rojo,.nav-item.ag-punto::after{animation:none!important}}
 /* ===== Cotizaciones ===== */
 .ct-num{width:64px;flex-shrink:0;font-family:var(--mono);font-size:13px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ct-num small{display:block;font-family:var(--sans);font-size:10.5px;font-weight:600;color:#94a3b8!important}
 .ct-est{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;vertical-align:middle}
@@ -1074,6 +1180,7 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .al-cuenta + .rp-pregunta,.al-aviso + .rp-pregunta{margin-top:12px}
 .rp-pregunta{font-size:13px;font-weight:700;color:#cbd5e1!important;text-align:center;margin-top:4px}
 .rp-wa-off{opacity:.6}.rp-wa-ayuda{font-size:12.5px;line-height:1.45;color:#cbd5e1!important;margin-top:8px;text-align:center}
+.rp-wa-chat{display:block;font-size:12.5px;font-weight:600;color:#7dd3fc!important;text-align:center;text-decoration:underline;padding:10px 4px 2px}
 .rp-wa-caja{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
 .rp-mini{background:none;border:1px solid rgba(56,189,248,.35);border-radius:8px;color:#7dd3fc;font-size:11px;font-weight:600;padding:3px 7px;cursor:pointer;font-family:var(--sans)}
 .cd-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1160,6 +1267,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       </button>
       <button class="sidebar-nav-item" id="nav-panel" onclick="goScreen('panel',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Órdenes
+      </button>
+      <button class="sidebar-nav-item" id="nav-agenda" onclick="goScreen('agenda',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>Agenda <span class="ag-num" id="ag-badge" style="display:none"></span>
       </button>
       <button class="sidebar-nav-item" id="nav-cotizaciones" onclick="goScreen('cotizaciones',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M14.5 12.2c-.4-.7-1.3-1-2.5-1-1.4 0-2.3.6-2.3 1.5 0 2.2 4.8 1.2 4.8 3.4 0 .9-1 1.6-2.5 1.6-1.2 0-2.1-.4-2.6-1.1"/></svg>Cotizaciones
@@ -1278,6 +1388,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
         <button type="button" id="home-busca-x" onclick="const i=document.getElementById('home-busca-input');i.value='';buscarOrdenHome('');i.focus();" aria-label="Borrar">✕</button>
       </div>
       <div id="home-busca-res"></div>
+
+      <!-- Agenda: citas de hoy y alertas que parpadean -->
+      <div id="home-agenda"></div>
 
       <!-- Anotar un gasto mío (solo administrador) -->
       <div id="home-gasto"></div>
@@ -1632,6 +1745,15 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <div id="inventario-contenido"></div>
     </div>
 
+    <!-- AGENDA -->
+    <div id="screen-agenda" class="screen">
+      <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <button onclick="goScreen('home',document.getElementById('nav-home'))" class="ad-volver">‹ Inicio</button>
+        <div class="section-title" style="margin:0;">Agenda de citas</div>
+      </div>
+      <div id="agenda-contenido"></div>
+    </div>
+
     <!-- COTIZACIONES -->
     <div id="screen-cotizaciones" class="screen">
       <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
@@ -1913,7 +2035,7 @@ function cerrarSesion(porVencimiento) {
       headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json'}, body:'{}'})
       .catch(() => {}).finally(() => { SESION = null; });
   } else { SESION = null; }
-  usuarioActual = null;
+  usuarioActual = null; agCitas = []; _agCerrada = 0; agPintarVentana();
   document.body.classList.remove('recepcion-mode');
   borrarSesionLocal();
   mostrarLogin();
@@ -2704,6 +2826,8 @@ function goScreen(name, el) {
   if(name==='admin'){ renderAdmin(); }
   if(name==='inventario'){ renderScreenInventario(); }
   if(name==='cotizaciones'){ renderCotizaciones(); }
+  if(name==='agenda'){ renderAgenda(); }
+  _agVentAbierta = false; agPintarVentana();
   abrirGrupoDe(el);
   if(name==='config'){
     const sc = document.getElementById('screen-config');
@@ -3100,6 +3224,7 @@ async function guardarOrden() {
     if(error){ showToast('❌ '+error.message); btn.textContent='Guardar orden'; btn.disabled=false; prog.style.display='none'; return; }
     // Registrar cliente — silencioso, nunca bloquea el guardado
     try { await registrarCliente({nombre, apellido, tel, documento}); } catch(e) { console.warn('Cliente:', e.message); }
+    if(_citaParaOrden) { const cita = _citaParaOrden; _citaParaOrden = null; document.getElementById('rec-cita-aviso')?.remove(); await agUnirOrden(cita, ordenNum); }
     if(cotOrigen) { await cotMarcarOrden(cotOrigen, ordenNum); _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
     document.querySelector('#rec-gar-aviso .ad-x')?.remove(); // ya quedó unida: no se puede quitar
     actualizarBadge();
@@ -3128,6 +3253,397 @@ async function guardarOrden() {
   }
 }
 
+
+// ===== AGENDA DE CITAS =====
+// Tabla citas (supabase/15_agenda.sql). Los mensajes salen por WhatsApp con un toque; no se envía nada solo.
+// Alertas (parpadean hasta atenderlas): amarillo = falta recordar la cita; rojo = no vino y falta escribirle.
+const AG_ESPERA_DIAS = 3;      // días de espera entre el primer mensaje a quien no vino y el último intento
+const AG_HORA_INI = 9, AG_HORA_FIN = 19;
+const AG_LIBRE_INI = 10, AG_LIBRE_FIN = 18;   // horas que se ofrecen con un toque en el calendario
+const _AG_DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const _AG_MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let agCitas = [], agCupos = 5, agDia = null, agDesde = null, _agGuardando = false, _citaParaOrden = null, _agError = '';
+const _agHoy = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0, 10);   // fecha de Colombia
+const _agD = f => new Date(f+'T12:00:00Z');
+const _agMas = (f, n) => { const d = _agD(f); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const _agFechaTxt = f => { const d = _agD(f); return _AG_DIA[d.getUTCDay()]+' '+d.getUTCDate()+' de '+_AG_MES[d.getUTCMonth()]; };
+const _agHora = h => { if(!h) return ''; const [a, m] = h.split(':').map(Number); return ((a % 12) || 12)+':'+String(m).padStart(2, '0')+(a < 12 ? ' a. m.' : ' p. m.'); };
+const _agHace = t => t ? Math.floor((Date.now() - new Date(t).getTime()) / 864e5) : null;
+const _agVeh = c => [c.marca, c.referencia].filter(Boolean).join(' ');
+const _agPuede = () => esAdminActual() || esRecepcionActual();
+// Próximo día de trabajo: el sábado se recuerda a los del lunes (domingo no se abre)
+const _agProximo = () => { const m = _agMas(_agHoy(), 1); return _agD(m).getUTCDay() === 0 ? _agMas(m, 1) : m; };
+function _agPorRecordar(c) {
+  // Si la cita se dio hoy mismo, el cliente ya sabe la fecha: no hace falta recordarle.
+  return c.estado === 'agendada' && !c.recordatorio_at && !!c.tel && c.fecha > _agHoy() && c.fecha <= _agProximo()
+    && new Date(new Date(c.agendada_at).getTime() - 5*3600e3).toISOString().slice(0, 10) < _agHoy();
+}
+const _agNoVino = c => c.estado === 'agendada' && c.fecha < _agHoy() && !(c.seguimiento2_at && _agHace(c.seguimiento2_at) >= AG_ESPERA_DIAS);
+const _agNoVinoTarea = c => _agNoVino(c) && (!c.seguimiento1_at || (!c.seguimiento2_at && _agHace(c.seguimiento1_at) >= AG_ESPERA_DIAS));
+
+async function agCargar() {
+  const H = {headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY}};
+  const [rc, ra] = await Promise.all([
+    fetchTodo(SUPA_URL+'/rest/v1/citas?select=*&fecha=gte.'+_agMas(_agHoy(), -90)+'&order=fecha.asc', H),
+    fetch(SUPA_URL+'/rest/v1/agenda_ajustes?select=cupos&id=eq.1', H)
+  ]);
+  if(!rc.ok) throw new Error(rc.status === 404 ? 'Falta crear la agenda en Supabase (archivo 15_agenda.sql)' : 'No se pudo leer la agenda (revisa el internet)');
+  agCitas = await rc.json();
+  if(ra.ok) { const a = await ra.json(); if(a[0]) agCupos = a[0].cupos; }
+}
+const _agOrden = l => l.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '99').localeCompare(b.hora || '99') || a.id - b.id);
+const _agDelDia = f => _agOrden(agCitas.filter(c => c.fecha === f && c.estado !== 'cancelada'));
+const agPorRecordar = () => _agOrden(agCitas.filter(_agPorRecordar));
+const agNoVinieron = () => _agOrden(agCitas.filter(_agNoVino));
+
+// ---------- Alertas: menú e Inicio ----------
+async function agActualizarAlertas() {
+  if(!_agPuede()) { agPintarAlertas(true); return; }
+  try { await agCargar(); agPintarAlertas(); } catch(e) { agPintarAlertas(!agCitas.length); }
+}
+// La ventanita se revisa cada 5 minutos y al volver a la app
+setInterval(() => { if(!document.hidden && _agPuede()) agActualizarAlertas(); }, 5*60e3);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && _agPuede()) agActualizarAlertas(); });
+
+// ---------- Ventanita en la esquina (sale al abrir la app y en cualquier pantalla) ----------
+// Muestra las citas de hoy y las del día siguiente. Con la ✕ se encoge a una campanita;
+// si falta escribirle a alguien, se abre sola a los 30 minutos.
+const AG_POSPONER_MIN = 30;
+const _agVentFilas = () => window.innerWidth < 768 ? 1 : 3; // en el celular, una por día para no tapar media pantalla
+let _agVentAbierta = false, _agCerrada = 0;
+function agPosponer(si) {
+  _agVentAbierta = !si; _agCerrada = si ? Date.now() : 0;
+  agPintarVentana();
+  if(si) setTimeout(agPintarVentana, AG_POSPONER_MIN*60e3 + 500);
+}
+function agIrAgenda(f) { if(f) agDia = f; goScreen('agenda', document.getElementById('nav-agenda')); }
+// Círculo de color con la inicial (el color sale del nombre, siempre el mismo para la misma persona)
+function _agAvatar(c) {
+  const n = String(c.nombre || '?').trim(); let t = 0; for(const x of n) t += x.codePointAt(0);
+  return '<i class="ag-av c'+(t % 6)+'">'+_escA((n[0] || '?').toUpperCase())+'</i>';
+}
+function _agVentGrupo(titulo, l, fecha) {
+  if(!l.length) return '';
+  return '<button class="ag-v-t" onclick="agIrAgenda(\''+fecha+'\')">'+titulo+' <span>'+l.length+(l.length === 1 ? ' cita' : ' citas')+'</span>'+(l.length > _agVentFilas() ? '<i>Ver todas</i>' : '')+'</button>'
+    + l.slice(0, _agVentFilas()).map(c => '<div class="ag-v-f" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div><b>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(c.confirmo ? ' · Confirmó' : c.recordatorio_at ? ' · Ya se le recordó' : '')+'</small></div>'
+      +(_agPorRecordar(c) ? _agBotonWa('recordatorio', c, 'Recordar') : '')+'</div>').join('');
+}
+function agPintarVentana() {
+  let v = document.getElementById('ag-vent');
+  const pant = document.querySelector('.screen.active')?.id, ver = _agPuede() && pant !== 'screen-agenda', prox = _agProximo();
+  const del = f => ver ? _agDelDia(f).filter(c => c.estado === 'agendada') : [];
+  const hoy = del(_agHoy()), man = del(prox).sort((a, b) => _agPorRecordar(b) - _agPorRecordar(a)), nov = ver ? agCitas.filter(_agNoVinoTarea).length : 0;
+  const tareas = nov + (ver ? agPorRecordar().length : 0), total = hoy.length + man.length + nov;
+  if(!total) { v?.remove(); return; }
+  if(!v) { v = document.createElement('div'); v.id = 'ag-vent'; v.setAttribute('role', 'status'); document.body.appendChild(v); }
+  const cerrada = _agCerrada && !(tareas && Date.now() - _agCerrada >= AG_POSPONER_MIN*60e3);
+  // En Nueva orden sale encogida para no tapar el formulario, salvo que la abran
+  const chica = cerrada || (pant === 'screen-recepcion' && !_agVentAbierta);
+  v.className = (chica ? 'chica' : '')+(tareas ? ' ag-late' : '')+(nov ? ' rojo' : '')+(pant === 'screen-recepcion' ? ' alta' : '');
+  if(chica) { v.innerHTML = '<button onclick="agPosponer(false)" aria-label="Ver citas pendientes"><span class="ag-camp">🔔</span><b>'+(tareas || total)+'</b></button>'; return; }
+  v.innerHTML = '<div class="ag-v-cab"><span class="ag-camp">🔔</span><div><b>'+(tareas ? 'Tienes '+tareas+(tareas === 1 ? ' pendiente' : ' pendientes') : 'Citas del día')+'</b><small>'+(tareas ? 'Escríbeles por WhatsApp' : 'Todos ya están avisados')+'</small></div><button onclick="agPosponer(true)" aria-label="Encoger">✕</button></div><div class="ag-v-cuerpo">'
+    + _agVentGrupo('Hoy', hoy, _agHoy())
+    + _agVentGrupo(prox === _agMas(_agHoy(), 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(prox).getUTCDay()], man, prox)
+    + (nov ? '<button class="ag-v-nov" onclick="agIrAgenda()">'+nov+(nov === 1 ? ' persona no vino' : ' personas no vinieron')+': escribirle'+(nov === 1 ? '' : 's')+'</button>' : '')
+    + '<button class="ag-v-mas" onclick="agIrAgenda()">Abrir la agenda</button></div>';
+}
+function agPintarAlertas(ocultar) {
+  if(ocultar) document.getElementById('ag-vent')?.remove(); else agPintarVentana();
+  const nR = ocultar ? 0 : agPorRecordar().length, nN = ocultar ? 0 : agCitas.filter(_agNoVinoTarea).length;
+  const b = document.getElementById('ag-badge');
+  if(b) { b.style.display = nR + nN ? '' : 'none'; b.textContent = nR + nN; b.className = 'ag-num ag-late'+(nN ? ' rojo' : ''); }
+  // En el celular el menú está dentro de "Más"
+  const mas = document.getElementById('bn-mas'); if(mas) { mas.classList.toggle('ag-punto', nR + nN > 0); mas.classList.toggle('rojo', nN > 0); }
+  const el = document.getElementById('home-agenda'); if(!el) return;
+  if(ocultar) { el.innerHTML = ''; return; }
+  const hoy = agCitas.filter(c => c.fecha === _agHoy() && (c.estado === 'agendada' || c.estado === 'llego'));
+  const faltan = hoy.filter(c => c.estado === 'agendada').length;
+  el.innerHTML = '<div class="ag-home'+(nN ? ' ag-late rojo' : nR ? ' ag-late' : '')+'" onclick="goScreen(\'agenda\',document.getElementById(\'nav-agenda\'))">'
+    +'<div class="ag-home-ico"><small>'+_AG_MES[_agD(_agHoy()).getUTCMonth()].slice(0, 3)+'</small><b>'+_agD(_agHoy()).getUTCDate()+'</b></div>'
+    +'<div class="ag-home-t"><b>Agenda</b><span>'+(hoy.length ? 'Hoy: '+hoy.length+(hoy.length === 1 ? ' cita' : ' citas')+(faltan < hoy.length ? ' · '+(faltan ? 'faltan '+faltan : 'ya llegaron') : '') : 'Hoy no hay citas')+'</span>'
+    +(nR || nN ? '<div class="ag-home-al">'+(nN ? '<span class="ag-al rojo">'+nN+(nN === 1 ? ' no vino' : ' no vinieron')+'</span>' : '')+(nR ? '<span class="ag-al">'+nR+' por recordar</span>' : '')+'</div>' : '')+'</div>'
+    +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita()">＋ Nueva cita</button></div>';
+}
+
+// ---------- Mensajes ----------
+function msgCita(tipo, c) {
+  const taller = cfg.nombre || 'ReparaTuEco', nom = String(c.nombre || '').trim().split(/\s+/)[0] || '';
+  const cuando = '*'+_agFechaTxt(c.fecha)+'*'+(c.hora ? ' a las *'+_agHora(c.hora)+'*' : '');
+  const datos = WA_LINEA+'\n📅 *Día:* '+_agFechaTxt(c.fecha)+'\n'+(c.hora ? '🕒 *Hora:* '+_agHora(c.hora)+'\n' : '')
+    +(_agVeh(c) ? '🛴 *Vehículo:* '+_agVeh(c)+'\n' : '')+(c.servicio ? '🔧 *Servicio:* '+c.servicio+'\n' : '')
+    +(cfg.dir ? '📍 *Dirección:* '+cfg.dir+'\n' : '')+WA_LINEA+'\n\n';
+  if(tipo === 'confirmacion') return '¡Hola '+nom+'! 👋\n\nTu cita en *'+taller+'* quedó agendada ✅\n'+datos+'Si no puedes venir, avísanos por aquí y te damos otra fecha. ¡Te esperamos! ⚡';
+  if(tipo === 'recordatorio') return '¡Hola '+nom+'! 👋\n\nTe recordamos tu cita en *'+taller+'*:\n'+datos+'¿Nos confirmas que vienes? Responde *SÍ*, o escríbenos si necesitas cambiar la fecha. 🙌';
+  if(tipo === 'seguimiento1') return '¡Hola '+nom+'! 👋\n\nTe esperábamos en *'+taller+'* el '+cuando+' y no te vimos. ¿Todo bien?\n\nSi todavía necesitas el servicio, dinos qué día te queda bien y te agendamos de nuevo. 🛴⚡';
+  return '¡Hola '+nom+'! 👋\n\nSeguimos pendientes de tu cita en *'+taller+'*. Si quieres que te guardemos un nuevo cupo, respóndenos por aquí. Si ya no lo necesitas, no hay problema. ¡Gracias! 🙌';
+}
+const _agUrlWa = (tipo, c) => 'https://api.whatsapp.com/send?phone='+_cotTel(c.tel)+'&text='+encodeURIComponent(msgCita(tipo, c));
+// Enlace de verdad (no window.open) para que el iPhone no lo bloquee
+const _agBotonWa = (tipo, c, txt, clase) => '<a class="ag-wa '+(clase || '')+'" href="'+_escA(_agUrlWa(tipo, c))+'" target="_blank" rel="noopener" onclick="event.stopPropagation();agMarcarEnviado(\''+tipo+'\','+c.id+')">'+_ICO_WA+txt+'</a>';
+async function _agCambiar(id, cambios) {
+  const r = await db.from('citas').update(cambios).eq('id', id).select();
+  if(r.error) throw r.error;
+  if(!r.data || !r.data.length) throw new Error('No se pudo guardar. Sal y vuelve a entrar con tu PIN.');
+  const i = agCitas.findIndex(c => c.id === id); if(i >= 0) agCitas[i] = r.data[0]; else agCitas.push(r.data[0]);
+  agRepintar();
+  return r.data[0];
+}
+function agRepintar() {
+  agPintarAlertas();
+  if(document.getElementById('screen-agenda')?.classList.contains('active')) agPintar();
+}
+function agMarcarEnviado(tipo, id) {
+  const col = {confirmacion:'confirmacion_at', recordatorio:'recordatorio_at', seguimiento1:'seguimiento1_at', seguimiento2:'seguimiento2_at'}[tipo];
+  // Espera un momento para no quitar el enlace mientras el celular abre WhatsApp
+  setTimeout(() => _agCambiar(id, {[col]: new Date().toISOString()}).catch(e => showToast('❌ '+(e.message || 'No se pudo guardar'))), 400);
+}
+
+// ---------- Pantalla ----------
+async function renderAgenda() {
+  const el = document.getElementById('agenda-contenido'); if(!el) return;
+  if(!agDia || agDia < _agHoy()) agDia = _agHoy();
+  agDesde = agDia;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando agenda...</div>';
+  try { await agCargar(); } catch(e) { el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return; }
+  agRepintar();
+}
+function agVerDia(f) { agDia = f; agDesde = f; agPintar(); }
+function agMes(n) {
+  const d = _agD(agDesde.slice(0, 7)+'-01'); d.setUTCMonth(d.getUTCMonth() + n);
+  const m = d.toISOString().slice(0, 7); if(m < _agHoy().slice(0, 7)) return;
+  agDesde = m+'-01'; agDia = m === _agHoy().slice(0, 7) ? _agHoy() : agDesde; agPintar();
+}
+// Calendario del mes: cada día se colorea según qué tan lleno está. En computador también salen los nombres.
+function _agCalendario() {
+  const mes = agDesde.slice(0, 7), uno = _agD(mes+'-01'), hoy = _agHoy(), ini = _agMas(mes+'-01', -((uno.getUTCDay() + 6) % 7));
+  const nom = _AG_MES[uno.getUTCMonth()];
+  let h = '<div class="ag-cal"><div class="ag-cal-t"><button onclick="agMes(-1)" aria-label="Mes anterior"'+(mes <= hoy.slice(0, 7) ? ' disabled' : '')+'>‹</button><b>'+nom[0].toUpperCase()+nom.slice(1)+' '+uno.getUTCFullYear()+'</b><button onclick="agMes(1)" aria-label="Mes siguiente">›</button></div><div class="ag-cal-g">'
+    + ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x => '<span class="ag-cal-s">'+x+'</span>').join('');
+  for(let i = 0; i < 42; i++) {
+    const f = _agMas(ini, i);
+    if(i % 7 === 0 && i > 0 && f.slice(0, 7) > mes) break;
+    if(f.slice(0, 7) !== mes) { h += '<span></span>'; continue; }
+    const l = _agDelDia(f).filter(c => c.estado !== 'cerrada'), n = l.length, paso = f < hoy;
+    const niv = !n ? '' : n >= agCupos ? ' lleno' : n >= agCupos*0.6 ? ' medio' : ' libre';
+    h += '<button class="ag-dia'+niv+(f === agDia ? ' on' : '')+(f === hoy ? ' hoy' : '')+(paso ? ' paso' : '')+(_agD(f).getUTCDay() === 0 ? ' dom' : '')+'" onclick="agVerDia(\''+f+'\')" aria-label="'+_agFechaTxt(f)+', '+n+(n === 1 ? ' cita' : ' citas')+'">'
+      +'<b>'+_agD(f).getUTCDate()+'</b>'+(n ? '<em>'+n+'</em><span class="ag-dia-n">'+l.slice(0, 2).map(c => _escA(c.nombre.trim().split(/\s+/)[0])).join('<br>')+(n > 2 ? '<br>+'+(n - 2) : '')+'</span>' : '')+'</button>';
+  }
+  return h+'</div><div class="ag-ley"><span><i class="libre"></i>Hay cupo</span><span><i class="medio"></i>Casi lleno</span><span><i class="lleno"></i>Lleno</span></div></div>';
+}
+function agPintar() {
+  const el = document.getElementById('agenda-contenido'); if(!el) return;
+  const hoy = _agHoy(), rec = agPorRecordar(), nov = agNoVinieron();
+  const nHoy = _agDelDia(hoy).filter(c => c.estado !== 'cerrada').length, prox = _agProximo(), nProx = _agDelDia(prox).filter(c => c.estado !== 'cerrada').length;
+  const tit = _agFechaTxt(hoy);
+  let h = '<div class="ag-hero"><div class="ag-hero-t"><small>'+tit[0].toUpperCase()+tit.slice(1)+'</small><b>'+(nHoy ? (nHoy === 1 ? 'Hoy viene 1 cliente' : 'Hoy vienen '+nHoy+' clientes') : 'Hoy no hay citas')+'</b></div>'
+    +'<button class="ag-hero-b" onclick="agAbrirCita()">＋ Nueva cita</button></div>'
+    +'<div class="ag-nums"><button class="ag-n azul" onclick="agVerDia(\''+hoy+'\')"><b>'+nHoy+'</b><span>Hoy</span></button>'
+    +'<button class="ag-n verde" onclick="agVerDia(\''+prox+'\')"><b>'+nProx+'</b><span>'+(prox === _agMas(hoy, 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(prox).getUTCDay()])+'</span></button>'
+    +'<button class="ag-n ambar" onclick="document.querySelector(\'.ag-caja:not(.rojo)\')?.scrollIntoView({behavior:\'smooth\'})"><b>'+rec.length+'</b><span>Por recordar</span></button>'
+    +'<button class="ag-n rojo" onclick="document.querySelector(\'.ag-caja.rojo\')?.scrollIntoView({behavior:\'smooth\'})"><b>'+nov.length+'</b><span>No vinieron</span></button></div>';
+  const cab = h;
+  if(nov.length) {
+    const tarea = nov.some(_agNoVinoTarea);
+    h += '<div class="ag-caja rojo'+(tarea ? ' ag-late' : '')+'"><div class="ag-caja-t"><span>😕</span>No vinieron ('+nov.length+')</div>'
+      + nov.map(c => {
+        const t = _agNoVinoTarea(c), d = _agHace(c.seguimiento2_at || c.seguimiento1_at);
+        const est = c.seguimiento2_at ? 'Último mensaje '+_cliHace(c.seguimiento2_at) : c.seguimiento1_at ? 'Le escribiste '+_cliHace(c.seguimiento1_at)+(t ? ' y no ha vuelto' : '') : 'Falta escribirle';
+        return '<div class="ag-fila" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div class="ag-info"><b>'+(t ? '<i class="ag-bola ag-late rojo"></i>' : '')+_escA(c.nombre)+'</b><small>Era el '+_agFechaTxt(c.fecha)+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small><small>'+est+'</small></div>'
+          +'<div class="ag-bts">'+(t && c.tel ? _agBotonWa(c.seguimiento1_at ? 'seguimiento2' : 'seguimiento1', c, c.seguimiento1_at ? 'Último intento' : 'Escribirle') : '')
+          +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita('+c.id+')">Otra fecha</button></div></div>';
+      }).join('')+'</div>';
+  }
+  if(rec.length) {
+    const dia = rec[0].fecha === _agMas(hoy, 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(rec[0].fecha).getUTCDay()];
+    h += '<div class="ag-caja ag-late"><div class="ag-caja-t"><span class="ag-camp">🔔</span>'+dia+(rec.length === 1 ? ' viene 1 persona' : ' vienen '+rec.length+' personas')+': falta recordarles</div>'
+      + rec.map(c => '<div class="ag-fila" onclick="agVer('+c.id+')">'+_agAvatar(c)+'<div class="ag-info"><b><i class="ag-bola ag-late"></i>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small></div><div class="ag-bts">'+_agBotonWa('recordatorio', c, 'Recordar')+'</div></div>').join('')+'</div>';
+  }
+  const avisos = h.slice(cab.length); // las alertas van debajo del calendario
+  h = cab + '<div class="ag-dos"><div>'+_agCalendario()+'</div><div>';
+  const l = _agDelDia(agDia), activas = l.filter(c => c.estado !== 'cerrada').length;
+  const t = _agFechaTxt(agDia);
+  h += '<div class="ag-dia-t"><b>'+(agDia === hoy ? 'Hoy, ' : '')+(agDia === hoy ? t : t[0].toUpperCase()+t.slice(1))+'</b><span>'+(activas >= agCupos ? 'Día lleno' : 'Quedan '+(agCupos - activas)+' cupos')+(esAdminActual() ? ' · <button onclick="agAbrirCupos()">Cambiar cupos</button>' : '')+'</span></div>';
+  // Agendar desde el calendario: se toca el día y luego una hora libre
+  if(agDia >= hoy) {
+    const ocup = l.filter(c => c.hora && c.estado === 'agendada').map(c => c.hora.slice(0, 2)), ahora = agDia === hoy ? new Date(Date.now() - 5*3600e3).getUTCHours() : -1;
+    let ch = '';
+    for(let x = AG_LIBRE_INI; x <= AG_LIBRE_FIN; x++) { const hh = String(x).padStart(2, '0'); if(x > ahora && !ocup.includes(hh)) ch += '<button onclick="agAbrirCita(null,\''+agDia+'\',\''+hh+':00\')">'+_agHora(hh+':00')+'</button>'; }
+    h += '<div class="ag-libre"><div>'+(ch ? 'Toca una hora libre para agendar' : 'Ya no quedan horas libres')+'</div>'+(ch ? '<div class="ag-horas">'+ch+'</div>' : '')
+      +'<button class="ag-otra" onclick="agAbrirCita(null,\''+agDia+'\')">＋ Agendar a otra hora</button></div>';
+  }
+  h += l.length ? l.map(agTarjeta).join('') : '<div class="ad-vacio ag-vacio"><span>📅</span>No hay citas este día.</div>';
+  el.innerHTML = h + '</div></div>' + avisos;
+}
+function agTarjeta(c) {
+  let tags = '';
+  if(c.estado === 'llego') tags += '<span class="iv-tag" style="color:#4ade80!important;border-color:rgba(74,222,128,.45)">Llegó'+(c.orden_id ? ' · '+_escA(c.orden_id) : '')+'</span>';
+  else if(c.estado === 'cerrada') tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">No vino</span>';
+  else if(c.confirmo) tags += '<span class="iv-tag" style="color:#4ade80!important;border-color:rgba(74,222,128,.45)">Confirmó que viene</span>';
+  else if(c.recordatorio_at) tags += '<span class="iv-tag amb">Recordado, sin respuesta</span>';
+  else if(!c.confirmacion_at) tags += '<span class="iv-tag">Sin avisarle la cita</span>';
+  if(c.veces_no_vino) tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">Ya faltó '+c.veces_no_vino+(c.veces_no_vino === 1 ? ' vez' : ' veces')+'</span>';
+  const col = c.estado === 'llego' || (c.estado === 'agendada' && c.confirmo) ? ' verde' : c.estado === 'cerrada' ? ' rojo' : c.recordatorio_at ? ' ambar' : '';
+  return '<div class="ag-cita'+col+(c.estado === 'agendada' ? '' : ' hecha')+'" onclick="agVer('+c.id+')"><div class="ag-hora">'+(c.hora ? _agHora(c.hora).replace(' ', '<small> ')+'</small>' : '<small>Sin hora</small>')+'</div>'
+    +'<div class="ag-info"><b>'+_escA(c.nombre)+'</b><small>'+_escA([_agVeh(c), c.servicio].filter(Boolean).join(' · ') || 'Sin detalles')+'</small><div class="iv-tags">'+tags+'</div></div>'
+    +(c.estado === 'agendada' && c.fecha <= _agHoy() ? '<button class="ad-btn ag-llego" onclick="event.stopPropagation();agLlego('+c.id+')">Llegó</button>' : '')+'</div>';
+}
+
+// ---------- Detalle ----------
+function agVer(id) {
+  const c = agCitas.find(x => x.id === id); if(!c) return;
+  const abierta = c.estado === 'agendada', paso = c.fecha < _agHoy();
+  let h = _invCab(_escA(c.nombre));
+  h += '<div class="ag-det"><div><span>Cuándo</span><b>'+_agFechaTxt(c.fecha)+(c.hora ? ', '+_agHora(c.hora) : '')+'</b></div>'
+    +(c.tel ? '<div><span>Teléfono</span><b>'+_escA(c.tel)+'</b></div>' : '')+(_agVeh(c) ? '<div><span>Vehículo</span><b>'+_escA(_agVeh(c))+'</b></div>' : '')
+    +(c.servicio ? '<div><span>Servicio</span><b>'+_escA(c.servicio)+'</b></div>' : '')+(c.nota ? '<div><span>Nota</span><b>'+_escA(c.nota)+'</b></div>' : '')
+    +(c.orden_id ? '<div><span>Orden</span><b>'+_escA(c.orden_id)+'</b></div>' : '')+'</div>';
+  if(c.orden_id) h += '<div class="iv-pie"><button class="ad-btn2" onclick="document.getElementById(\'ag-ver\').remove();abrirModalTecnico(\''+_escA(c.orden_id)+'\')">Abrir la orden</button></div>';
+  if(abierta) {
+    h += '<div class="ag-det-b">';
+    if(c.fecha <= _agHoy()) h += '<button class="ad-btn" onclick="agLlego('+id+')">Llegó: crear la orden</button>';
+    if(!paso) h += '<label class="iv-check"><input type="checkbox" '+(c.confirmo ? 'checked' : '')+' onchange="agConfirmo('+id+',this.checked)"> El cliente confirmó que viene</label>';
+    if(c.tel && !paso) h += _agBotonWa('confirmacion', c, c.confirmacion_at ? 'Enviar otra vez la cita' : 'Avisarle la cita')
+      + (c.fecha > _agHoy() ? _agBotonWa('recordatorio', c, c.recordatorio_at ? 'Recordar otra vez' : 'Enviar recordatorio') : '');
+    if(c.tel) h += '<a class="ad-btn2" style="text-align:center;text-decoration:none" href="tel:'+_escA(c.tel)+'">Llamar</a>';
+    h += '<button class="ad-btn2" onclick="agAbrirCita('+id+')">Cambiar fecha o datos</button>'
+      +'<button class="ad-btn2" onclick="agTerminar('+id+',\'llego\')">Sí vino, sin crear orden</button>'
+      +'<button class="ad-btn2 ct-no" onclick="agTerminar('+id+',\''+(paso ? 'cerrada' : 'cancelada')+'\')">'+(paso ? 'No vino, no insistir más' : 'Cancelar la cita')+'</button></div>';
+  }
+  invModal(h, '', 'ag-ver');
+}
+async function agConfirmo(id, si) { try { await _agCambiar(id, {confirmo: si}); showToast(si ? '✅ Confirmado' : 'Quitado'); } catch(e) { showToast('❌ '+e.message); } }
+async function agTerminar(id, estado) {
+  try { await _agCambiar(id, {estado}); document.getElementById('ag-ver')?.remove(); showToast('✅ Guardado'); } catch(e) { showToast('❌ '+e.message); }
+}
+
+// ---------- Cupos ----------
+function agAbrirCupos() {
+  invModal(_invCab('Citas por día')+'<label class="ag-lbl">¿Cuántas citas quieren dar cada día?<input id="ag-cupos" class="iv-in" type="number" inputmode="numeric" min="1" max="100" value="'+agCupos+'"></label>'
+    +'<div class="ag-ayuda">Deja espacio para los que llegan sin cita. Si el día se llena, la app avisa, pero te deja agendar si tú quieres.</div>'
+    +'<div class="iv-pie"><button class="ad-btn" onclick="agGuardarCupos()">Guardar</button></div>', '', 'ag-cupos-ov');
+}
+async function agGuardarCupos() {
+  const n = parseInt(document.getElementById('ag-cupos').value, 10);
+  if(!(n >= 1 && n <= 100)) { showToast('⚠ Escribe un número entre 1 y 100'); return; }
+  const r = await db.from('agenda_ajustes').update({cupos:n}).eq('id', 1).select();
+  if(r.error || !r.data || !r.data.length) { showToast('❌ No se pudo guardar'); return; }
+  agCupos = n; document.getElementById('ag-cupos-ov')?.remove(); agRepintar(); showToast('✅ '+n+' citas por día');
+}
+
+// ---------- Nueva cita / cambiar ----------
+let _agTelT = null, _agSobrecupo = '';
+function agAbrirCita(id, fecha, hora) {
+  document.getElementById('ag-ver')?.remove();
+  const c = id ? agCitas.find(x => x.id === id) : null; _agSobrecupo = '';
+  const f = c ? (c.fecha < _agHoy() ? '' : c.fecha) : (fecha || (document.getElementById('screen-agenda')?.classList.contains('active') ? agDia : ''));
+  let horas = '<option value="">Sin hora fija</option>';
+  for(let m = AG_HORA_INI*60; m <= AG_HORA_FIN*60; m += 30) { const v = String(Math.floor(m/60)).padStart(2, '0')+':'+String(m%60).padStart(2, '0'); horas += '<option value="'+v+'"'+((c ? (c.hora || '').slice(0, 5) : hora) === v ? ' selected' : '')+'>'+_agHora(v)+'</option>'; }
+  const serv = c && c.servicio && !SERVICIOS_TALLER.includes(c.servicio) ? [c.servicio].concat(SERVICIOS_TALLER) : SERVICIOS_TALLER;
+  const v = k => c ? _escA(c[k]) : '';
+  invModal(_invCab(c ? 'Cambiar la cita' : 'Nueva cita')
+    +'<div class="iv-form"><label class="iv-full">Teléfono / WhatsApp<input id="ag-tel" class="iv-in" type="tel" inputmode="numeric" placeholder="3001234567" value="'+v('tel')+'" oninput="agAutollenar(this.value)"></label>'
+    +'<div id="ag-cli" class="iv-full" style="display:none"></div>'
+    +'<label class="iv-full">Nombre<input id="ag-nombre" class="iv-in" maxlength="80" placeholder="Ej: María García" value="'+v('nombre')+'"></label>'
+    +'<label>Marca<input id="ag-marca" class="iv-in" maxlength="60" placeholder="Opcional" value="'+v('marca')+'"></label>'
+    +'<label>Referencia<input id="ag-ref" class="iv-in" maxlength="60" placeholder="Opcional" value="'+v('referencia')+'"></label>'
+    +'<label class="iv-full">Servicio<select id="ag-serv" class="iv-in"><option value="">Por definir</option>'+serv.map(s => '<option'+(c && c.servicio === s ? ' selected' : '')+'>'+_escA(s)+'</option>').join('')+'</select></label>'
+    +'<label>Día<input id="ag-fecha" class="iv-in" type="date" min="'+_agHoy()+'" value="'+f+'" onchange="agAvisoDia()"></label>'
+    +'<label>Hora<select id="ag-hora" class="iv-in">'+horas+'</select></label>'
+    +'<div id="ag-dia-av" class="iv-full ag-ayuda"></div>'
+    +'<label class="iv-full">Nota<input id="ag-nota" class="iv-in" maxlength="200" placeholder="Ej: Dice que no prende" value="'+v('nota')+'"></label></div>'
+    +'<div class="iv-pie"><button class="ad-btn" id="ag-guardar" onclick="agGuardar('+(c ? c.id : 'null')+')">Guardar cita</button></div>', '', 'ag-form');
+  agAvisoDia();
+}
+function agAvisoDia() {
+  const f = document.getElementById('ag-fecha').value, el = document.getElementById('ag-dia-av'); if(!el) return;
+  document.getElementById('ag-guardar').textContent = _agSobrecupo && _agSobrecupo === f ? 'Agendar de todas formas' : 'Guardar cita';
+  if(!f) { el.textContent = ''; return; }
+  const n = agCitas.filter(c => c.fecha === f && (c.estado === 'agendada' || c.estado === 'llego')).length, t = _agFechaTxt(f);
+  el.className = 'iv-full ag-ayuda'+(n >= agCupos ? ' lleno' : '');
+  el.textContent = t[0].toUpperCase()+t.slice(1)+': '+(n >= agCupos ? 'ya está lleno ('+n+' de '+agCupos+').' : 'quedan '+(agCupos - n)+' cupos de '+agCupos+'.')+(_agD(f).getUTCDay() === 0 ? ' Ojo: es domingo.' : '');
+}
+function agAutollenar(valor) {
+  clearTimeout(_agTelT);
+  const el = document.getElementById('ag-cli'); if(telLimpio(valor).length < 7) { if(el) el.style.display = 'none'; return; }
+  _agTelT = setTimeout(async () => {
+    try {
+      const r = await cliBuscarPorTel(valor), t = telLimpio(valor);
+      if(!document.getElementById('ag-tel') || telLimpio(document.getElementById('ag-tel').value) !== t) return;
+      const otra = agCitas.find(c => c.tel === t && c.estado === 'agendada' && c.fecha >= _agHoy());
+      const set = (id, v) => { const e = document.getElementById(id); if(e && !e.value.trim() && v) e.value = v; };
+      let h = '';
+      if(r) {
+        if(_cliNombre(r.cli) !== 'Sin nombre') set('ag-nombre', _cliNombre(r.cli));
+        const o = r.ordenes[0]; if(o && !document.getElementById('ag-marca').value && !document.getElementById('ag-ref').value) { set('ag-marca', o.marca); set('ag-ref', o.referencia); }
+        const n = r.ordenes.filter(x => x.estado !== 'cancelada').length;
+        h = '✅ Cliente conocido'+(n ? ': ha venido '+n+(n === 1 ? ' vez' : ' veces') : '');
+      }
+      if(otra) h += (h ? '<br>' : '')+'⚠ Ya tiene cita el '+_agFechaTxt(otra.fecha);
+      el.innerHTML = h; el.className = 'iv-full ag-ayuda'+(otra ? ' lleno' : ' ok'); el.style.display = h ? '' : 'none';
+    } catch(e) {}
+  }, 400);
+}
+async function agGuardar(id) {
+  if(_agGuardando) return;
+  const v = k => (document.getElementById(k)?.value || '').trim();
+  const d = {nombre:v('ag-nombre'), tel:telLimpio(v('ag-tel')), marca:v('ag-marca'), referencia:v('ag-ref'), servicio:v('ag-serv'), fecha:v('ag-fecha'), hora:v('ag-hora') || null, nota:v('ag-nota')};
+  if(!d.nombre) { showToast('⚠ Escribe el nombre'); return; }
+  if(d.tel.length !== 10) { showToast('⚠ El teléfono debe tener 10 números'); return; }
+  if(!d.fecha) { showToast('⚠ Escoge el día'); return; }
+  if(d.fecha < _agHoy()) { showToast('⚠ Ese día ya pasó'); return; }
+  const antes = id ? agCitas.find(c => c.id === id) : null, mueve = !antes || antes.fecha !== d.fecha || (antes.hora || '').slice(0, 5) !== (d.hora || '');
+  const b = document.getElementById('ag-guardar');
+  _agGuardando = true; b.disabled = true;
+  try {
+    await agCargar(); // otra persona pudo agendar mientras tanto
+    const n = agCitas.filter(c => c.id !== id && c.fecha === d.fecha && (c.estado === 'agendada' || c.estado === 'llego')).length;
+    if(mueve && (!antes || antes.fecha !== d.fecha) && n >= agCupos && _agSobrecupo !== d.fecha) {
+      _agSobrecupo = d.fecha; agAvisoDia(); showToast('⚠ Ese día ya está lleno'); return;
+    }
+    if(antes && mueve) {
+      Object.assign(d, {agendada_at:new Date().toISOString(), confirmo:false, confirmacion_at:null, recordatorio_at:null, seguimiento1_at:null, seguimiento2_at:null});
+      if(antes.fecha < _agHoy()) d.veces_no_vino = (antes.veces_no_vino || 0) + 1;
+    }
+    let c;
+    if(id) c = await _agCambiar(id, d);
+    else {
+      const r = await db.from('citas').insert(Object.assign({creado_por:usuarioActual?.nombre || ''}, d)).select();
+      if(r.error) throw r.error;
+      c = r.data[0]; agCitas.push(c); agRepintar();
+    }
+    document.getElementById('ag-form')?.remove();
+    if(document.getElementById('screen-agenda')?.classList.contains('active')) agVerDia(c.fecha);
+    if(mueve) hojaReciboPago({ok:true, titulo:'Cita guardada', sub:_escA(c.nombre)+'<br><b>'+_agFechaTxt(c.fecha)+(c.hora ? ', '+_agHora(c.hora) : '')+'</b>', pregunta:'Avísale al cliente que quedó agendado',
+      tel:c.tel, mensaje:msgCita('confirmacion', c), waQue:'la confirmación', waBtn:'Enviar confirmación por WhatsApp', alEnviar:() => _agCambiar(c.id, {confirmacion_at:new Date().toISOString()})});
+    else showToast('✅ Cita guardada');
+  } catch(e) { showToast('❌ '+(e.message || 'No se pudo guardar')); }
+  finally { _agGuardando = false; b.disabled = false; }
+}
+
+// ---------- Llegó: abre Nueva orden con los datos ----------
+function agLlego(id) {
+  const c = agCitas.find(x => x.id === id); if(!c) return;
+  document.getElementById('ag-ver')?.remove();
+  resetRecepcion();
+  _citaParaOrden = c;
+  const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+  // Nombre y apellido van separados: si no, el autollenado por teléfono repetiría el apellido
+  const nom = c.nombre.trim().split(/\s+/);
+  set('r-tel', c.tel); set('r-nombre', nom[0]); set('r-apellido', nom.slice(1).join(' ')); set('r-marca', c.marca); set('r-referencia', c.referencia); set('r-desc', c.nota);
+  const otro = c.servicio && !SERVICIOS_TALLER.includes(c.servicio);
+  set('r-servicio', otro ? 'Otro' : c.servicio); if(otro) set('r-servicio-otro', c.servicio);
+  mostrarBadgeServicio(otro ? 'Otro' : c.servicio);
+  const d = document.createElement('div'); d.id = 'rec-cita-aviso'; d.className = 'ct-aviso';
+  d.innerHTML = '<span>📅 Viene de la cita de <b>'+_escA(c.nombre)+'</b>. Al guardar la orden, la cita queda como "Llegó".</span><button type="button" class="ad-x" onclick="_citaParaOrden=null;this.parentNode.remove()">Quitar</button>';
+  const p1 = document.getElementById('rec-p1'); p1.parentNode.insertBefore(d, p1);
+  goScreen('recepcion', document.getElementById('nav-recepcion'));
+  buscarClientePorTel(c.tel); pintarColoresRec(); revisarFaltantesRec();
+  showToast('Completa el color y las fotos, y guarda la orden');
+}
+async function agUnirOrden(cita, ordenId) {
+  try { await _agCambiar(cita.id, {estado:'llego', orden_id:ordenId}); }
+  catch(e) { showToast('⚠ La orden quedó guardada, pero la cita no se marcó como "Llegó"'); }
+}
 
 // ===== CLIENTES =====
 // La tabla clientes se llena sola: cada orden nueva crea su cliente (trigger en Supabase, archivo 07_clientes.sql).
@@ -3604,6 +4120,7 @@ function mostrarBadgeServicio(val) {
 }
 
 function resetRecepcion() {
+  _citaParaOrden = null; document.getElementById('rec-cita-aviso')?.remove();
   if(typeof _cotizParaOrden !== 'undefined') { _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
   _garantiaOrig = null; document.getElementById('rec-gar-aviso')?.remove();
   ['r-nombre','r-apellido','r-tel','r-documento','r-marca','r-referencia','r-color','r-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -5712,7 +6229,11 @@ function msgReciboVenta(v, lineasAb) {
   (v.items||[]).forEach(i => { const c = Number(i.cantidad||1); m += '• '+(c>1?c+' × ':'')+(i.nombre||'')+': '+_pesos(c*Number(i.precio_unitario||0))+'\n'; });
   m += '\n💰 *Total: '+_pesos(v.total)+'*\n';
   const partes = partesPagoVenta(v);
-  if(abonoAplicadoVenta(v) > 0) {
+  if(pagadaAntes(v)) {
+    m += '\n*Pagos recibidos:*\n';
+    lineasPagadaAntes(lineasAb).forEach(a => { m += '• '+a.t+': '+_pesos(a.v)+'\n'; });
+    m += '💵 Total pagado: *'+_pesos(v.total)+'*\n';
+  } else if(abonoAplicadoVenta(v) > 0) {
     m += '\n*Abonos anteriores:*\n';
     (lineasAb||[]).forEach(a => { m += '• '+a.t+': '+_pesos(a.v)+'\n'; });
     m += '💵 Pagado hoy: *'+_pesos(pagadoVenta(v))+'*'+(partes.length?' ('+_medioTxt(partes)+')':'')+'\n';
@@ -5735,11 +6256,54 @@ function msgReciboAbono(d) {
   return m + _pieMsgRecibo();
 }
 const _ICO_WA = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+// ----- Imagen del recibo (mismo diseño que el impreso) -----
+let _h2cCarga = null;
+function _cargarHtml2canvas() {
+  if(window.html2canvas) return Promise.resolve();
+  if(!_h2cCarga) _h2cCarga = new Promise((ok, mal) => {
+    const sc = document.createElement('script');
+    sc.src = 'html2canvas.min.js';
+    sc.onload = ok;
+    sc.onerror = () => { _h2cCarga = null; sc.remove(); mal(new Error('sin html2canvas')); };
+    document.head.appendChild(sc);
+  });
+  return _h2cCarga;
+}
+// Dibuja el recibo en un marco aislado (sin los estilos oscuros de la app) y devuelve un PNG.
+async function _imagenDeRecibo(html, nombre) {
+  await _cargarHtml2canvas();
+  const fr = document.createElement('iframe');
+  fr.setAttribute('sandbox', 'allow-same-origin'); // sin scripts
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:332px;height:10px;border:0;';
+  try {
+    await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; document.body.appendChild(fr); });
+    const doc = fr.contentDocument;
+    await Promise.all([...doc.images].map(im => im.decode ? im.decode().catch(() => {}) : null));
+    fr.style.height = doc.documentElement.scrollHeight+'px';
+    const cv = await window.html2canvas(doc.body, {scale:3, backgroundColor:'#ffffff', logging:false});
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    if(!blob) throw new Error('sin imagen');
+    return new File([blob], nombre+'.png', {type:'image/png'});
+  } finally { fr.remove(); }
+}
+function _esCelular() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+function _puedeCompartir(f) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[f]})); } catch(e) { return false; } }
+// Debe llamarse directo desde el toque, con la imagen ya lista.
+function _copiarImagen(f) {
+  try { return navigator.clipboard.write([new ClipboardItem({'image/png': f})]).then(() => true, () => false); }
+  catch(e) { return Promise.resolve(false); }
+}
+function _descargarArchivo(f) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 // op: {ok, titulo, sub, tel, imprimir(), mensaje (texto o promesa)}
+// Con imagen() (html del recibo) se envía la imagen; mensaje queda de respaldo si la imagen no se puede crear.
 // Opcionales: detalle (html), pregunta, waQue (qué se envía), alEnviar(). Sin imprimir() no sale el botón de imprimir.
 function hojaReciboPago(op) {
   document.querySelectorAll('.rp-fondo').forEach(x => x.remove());
-  let msgListo = null, enviado = false;
+  let msgListo = null, enviado = false, img = null;
   const pMsg = Promise.resolve(op.mensaje).then(t => (msgListo = t || '')).catch(() => (msgListo = ''));
   const ov = document.createElement('div');
   ov.className = 'cd-hoja-fondo rp-fondo';
@@ -5758,6 +6322,7 @@ function hojaReciboPago(op) {
   h += '<div class="rp-wa-caja"><label class="cd-lbl" for="rp-tel" style="margin-top:0">'+(op.waLbl||'WhatsApp del cliente')+'</label>';
   h += '<input id="rp-tel" class="cd-inp" type="tel" inputmode="numeric" placeholder="Ej: 3001234567" value="'+_escH(String(telIni||'').replace(/\D/g,'').replace(/^57(?=\d{10}$)/,''))+'">';
   h += '<a class="cd-hb cd-hb-wa rp-wa-off" id="rp-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px;text-decoration:none">'+_ICO_WA+'<span>Preparando '+(op.waQue||'el recibo')+'…</span></a>';
+  if(op.imagen) h += '<a class="rp-wa-chat" id="rp-chat" href="#" target="_blank" rel="noopener" style="display:none">¿No te sale '+(op.chatDe ? 'el contacto' : 'el cliente')+'? Abrir su chat y pegar la imagen</a>';
   h += '<div class="rp-wa-ayuda" id="rp-wa-ayuda" style="display:none"></div></div>';
   h += '<button class="cd-hb cd-hb-gris" id="rp-cerrar">'+(op.ok?'Listo, no enviar nada':'Cerrar')+'</button>';
   h += '</div></div>';
@@ -5767,16 +6332,67 @@ function hojaReciboPago(op) {
   if(bImp) bImp.onclick = () => { op.imprimir(); bImp.lastChild.textContent = 'Imprimir otra vez'; };
   // El botón de WhatsApp es un enlace de verdad (no window.open), así el iPhone y la app instalada no lo bloquean.
   const txtWa = op.waBtn || 'Enviar recibo por WhatsApp';
-  const urlWa = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value)+'&text='+encodeURIComponent(msgListo||'');
-  const pintarWa = () => { if(msgListo != null) bWa.href = urlWa(); };
+  const chatDe = op.chatDe || 'el cliente', delChat = ('de '+chatDe).replace('de el ','del ');
+  const guardarTel = () => { if(op.telKey) { try { localStorage.setItem(op.telKey, inTel.value.replace(/\D/g,'')); } catch(err) {} } };
+  const bChat = ov.querySelector('#rp-chat'), ayuda = ov.querySelector('#rp-wa-ayuda');
+  const urlChat = () => 'https://api.whatsapp.com/send?phone='+_cotTel(inTel.value);
+  const telOk = () => { if(_cotTel(inTel.value).length >= 12) return true; showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return false; };
+  const urlWa = () => urlChat()+'&text='+encodeURIComponent(msgListo||'');
+  const pintarWa = () => { if(img) { bWa.href = urlChat(); if(bChat) bChat.href = urlChat(); } else if(msgListo != null) bWa.href = urlWa(); };
   inTel.addEventListener('input', pintarWa);
-  pMsg.then(() => { bWa.classList.remove('rp-wa-off'); bWa.lastChild.textContent = txtWa; pintarWa(); });
+  const pImg = !op.imagen ? null : Promise.resolve().then(op.imagen).then(html => _imagenDeRecibo(html, op.imgNombre || 'Recibo')).then(f => { img = f; }).catch(err => console.error('Imagen del recibo:', err));
+  let listo = false;
+  Promise.all([pMsg, pImg]).then(() => {
+    listo = true;
+    bWa.classList.remove('rp-wa-off');
+    bWa.lastChild.textContent = !op.imagen ? txtWa : img ? (op.imgBtn || 'Enviar imagen del recibo') : 'Enviar recibo como texto';
+    if(op.imagen && !img) { ayuda.style.display = ''; ayuda.textContent = 'No se pudo crear la imagen del recibo. Puedes enviarlo como texto.'; }
+    if(img && _esCelular() && _puedeCompartir(img)) bChat.style.display = '';
+    pintarWa();
+  });
+  // Celular: se abre "Compartir" con la imagen y se elige WhatsApp y el chat.
+  const compartirImg = () => {
+    ayuda.style.display = '';
+    ayuda.innerHTML = 'Elige <b>WhatsApp</b>, busca el chat '+delChat+(inTel.value ? ' ('+_escH(inTel.value)+')' : '')+' y toca <b>Enviar</b>.';
+    navigator.share({files:[img]}).then(() => { bWa.lastChild.textContent = 'Enviar imagen otra vez'; }).catch(err => {
+      if(err && err.name === 'AbortError') return; // cerró la ventana de compartir
+      showToast('⚠ No se pudo compartir. Usa "Abrir su chat y pegar la imagen"');
+    });
+  };
+  const avisoPegar = copiada => {
+    ayuda.style.display = '';
+    ayuda.innerHTML = !copiada ? 'La imagen quedó en <b>Descargas</b>. Adjúntala en el chat '+delChat+' y toca <b>Enviar</b>.'
+      : _esCelular() ? 'La imagen ya está copiada. En el chat '+delChat+', mantén el dedo en la caja de texto, toca <b>Pegar</b> y luego <b>Enviar</b>.'
+      : 'La imagen ya está copiada. En el chat '+delChat+' presiona <b>Ctrl + V</b> y luego <b>Enviar</b>.';
+  };
+  // El enlace abre WhatsApp por sí solo (en el iPhone no se bloquea); aquí solo se copia la imagen.
+  if(bChat) bChat.onclick = e => {
+    if(!telOk()) { e.preventDefault(); return; }
+    bChat.href = urlChat();
+    guardarTel();
+    _copiarImagen(img).then(ok => { if(ok) avisoPegar(true); else showToast('⚠ No se pudo copiar la imagen. Usa el botón verde'); });
+  };
+  // Computador: primero se copia la imagen y después se abre el chat (si se abre antes, el navegador no deja copiar).
+  const copiarYAbrir = async () => {
+    const ok = await _copiarImagen(img);
+    if(!ok) _descargarArchivo(img);
+    avisoPegar(ok);
+    bWa.lastChild.textContent = 'Abrir el chat otra vez';
+    if(!window.open(urlChat(), '_blank')) showToast('⚠ El navegador bloqueó WhatsApp. Permite ventanas emergentes.');
+  };
   bWa.onclick = e => {
-    if(msgListo == null) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
+    if(!listo) { e.preventDefault(); showToast('Un momento, preparando '+(op.waQue||'el recibo')+'…'); return; }
+    if(img) {
+      e.preventDefault();
+      if(_cotTel(inTel.value).length >= 12) guardarTel();
+      if(_esCelular() && _puedeCompartir(img)) compartirImg();
+      else if(telOk()) copiarYAbrir();
+      return;
+    }
     const tel = _cotTel(inTel.value);
     if(tel.length < 12) { e.preventDefault(); showToast('⚠ Escribe el número de WhatsApp (10 dígitos)'); inTel.focus(); return; }
     bWa.href = urlWa();
-    if(op.telKey) { try { localStorage.setItem(op.telKey, inTel.value.replace(/\D/g,'')); } catch(err) {} }
+    guardarTel();
     // Copia el texto por si WhatsApp abre sin el mensaje: se puede pegar.
     try { if(navigator.clipboard) navigator.clipboard.writeText(msgListo).catch(() => {}); } catch(err) {}
     const ay = ov.querySelector('#rp-wa-ayuda');
@@ -5796,21 +6412,26 @@ function hojaReciboVenta(venta, recienGuardado, tituloOk) {
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? (tituloOk || 'Pago guardado') : 'Recibo de pago',
-    sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
+    sub: _escA(venta.cliente_nombre||'Cliente')+(venta.orden_id?' · '+_escH(venta.orden_id):'')+'<br>Total <b>'+_pesos(venta.total)+'</b>'+(pagadaAntes(venta)?' · ya estaba pagado':abonoAplicadoVenta(venta)>0?' · pagó hoy '+_pesos(hoy):''),
     tel: venta.cliente_tel,
     imprimir: () => imprimirReciboCaja(venta),
+    imagen: () => htmlReciboCaja(venta),
+    imgNombre: 'Recibo'+(venta.orden_id?' '+venta.orden_id:''),
     mensaje
   });
 }
 // Recibo de un abono de encargo. datos: {nombre, cc, tel, producto, total}
 function hojaReciboAbonoEncargo(datos, num, abono, totalAbonado, partes, fecha, recienGuardado) {
   const total = Number(datos.total||0), pendiente = Math.max(0, total - totalAbonado);
+  const recibo = [{...datos, nombre:(datos.nombre||'')+(num?' · '+num:'')}, abono, totalAbonado, total - totalAbonado, partes, fecha];
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
     sub: _escA(datos.nombre||'Cliente')+(num?' · '+_escH(num):'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
     tel: datos.tel,
-    imprimir: () => imprimirReciboAbono({...datos, nombre:(datos.nombre||'')+(num?' · '+num:'')}, abono, totalAbonado, total - totalAbonado, partes),
+    imprimir: () => imprimirReciboAbono(...recibo),
+    imagen: () => htmlReciboAbono(...recibo),
+    imgNombre: 'Recibo de abono'+(num?' '+num:''),
     mensaje: msgReciboAbono({nombre:datos.nombre, encargo:num, producto:datos.producto||'Encargo', fecha, abono, totalAbonado, total, pendiente, partes})
   });
 }
@@ -5829,12 +6450,15 @@ function hojaReciboAbonoOrden(abId, recienGuardado) {
   const partes = grupo.map(a => [a.metodo_pago||'efectivo', Number(a.valor||0)]);
   const det = _jsonSeguro(todos[idx].concepto).detalle || '';
   const d = {nombre:o.nombre, tel:o.tel, orden:o.id, servicio:o.servicio, fecha:todos[idx].fecha, abono, totalAbonado, total, pendiente, partes};
+  const recibo = [{nombre:(o.nombre||'')+' · '+(o.id||''), tel:o.tel, producto:(o.servicio||'Servicio')+(det?' — '+det:''), total}, abono, totalAbonado, total>0?pendiente:0, partes, todos[idx].fecha];
   hojaReciboPago({
     ok: recienGuardado,
     titulo: recienGuardado ? 'Abono guardado' : 'Recibo de abono',
     sub: _escA(o.nombre||'Cliente')+' · '+_escH(o.id||'')+'<br>Abono <b>'+_pesos(abono)+'</b>'+(total>0?' · queda debiendo '+_pesos(pendiente):''),
     tel: o.tel,
-    imprimir: () => imprimirReciboAbono({nombre:(o.nombre||'')+' · '+(o.id||''), tel:o.tel, producto:(o.servicio||'Servicio')+(det?' — '+det:''), total}, abono, totalAbonado, total>0?pendiente:0, partes),
+    imprimir: () => imprimirReciboAbono(...recibo),
+    imagen: () => htmlReciboAbono(...recibo),
+    imgNombre: 'Recibo de abono '+(o.id||''),
     mensaje: msgReciboAbono(d)
   });
 }
@@ -6561,8 +7185,13 @@ async function renderPanel() {
     }
 
     const nAprob = esperandoAdmin.length, nAvisar = listasParaAviso.length, nAutz = autzPend.length;
-    const nTareas = nAprob + nAvisar + nAutz + nQuietas;
+    if(_agPuede()) { try { await agCargar(); agPintarAlertas(); } catch(e) {} }
+    const nCitaR = _agPuede() ? agPorRecordar().length : 0, nCitaN = _agPuede() ? agCitas.filter(_agNoVinoTarea).length : 0;
+    const nTareas = nAprob + nAvisar + nAutz + nQuietas + nCitaR + nCitaN;
     const partes = [];
+    if(nCitaN) partes.push(`<span class="tq-chip ag-late rojo" style="--pc:#f87171">${nCitaN===1?'1 no vino a su cita':nCitaN+' no vinieron a su cita'}</span>`);
+    if(nCitaR) partes.push(`<span class="tq-chip ag-late" style="--pc:#fbbf24">${nCitaR===1?'1 cita':nCitaR+' citas'} por recordar</span>`);
+    if(nCitaR + nCitaN) alertasHTML = `<button class="ad-btn2" style="width:100%;margin-bottom:12px" onclick="goScreen('agenda',document.getElementById('nav-agenda'))">Abrir la agenda para escribirles</button>` + alertasHTML;
     if(nAprob) partes.push(`<span class="tq-chip" style="--pc:#fb923c">${nAprob} por aprobar</span>`);
     if(nAutz) partes.push(`<span class="tq-chip" style="--pc:#fbbf24">${nAutz} repuesto${nAutz!==1?'s':''} por autorizar</span>`);
     if(nAvisar) partes.push(`<span class="tq-chip" style="--pc:#4ade80">${nAvisar} cliente${nAvisar!==1?'s':''} por avisar</span>`);
@@ -8568,7 +9197,14 @@ async function imprimirReciboCaja(venta) {
   const w = window.open('','_blank','width=400,height=600');
   if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
   w.document.write('<p style="font-family:monospace;padding:16px;">Preparando recibo...</p>');
-  const aplicado = abonoAplicadoVenta(venta);
+  const html = await htmlReciboCaja(venta);
+  w.document.open();
+  w.document.write(html.replace('</body>', () => '<script>window.onload=()=>{window.print();}<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de venta. Lo usan la impresión y la imagen que se envía por WhatsApp.
+async function htmlReciboCaja(venta) {
+  const aplicado = abonoAplicadoVenta(venta), todoAntes = pagadaAntes(venta);
   let lineasAb = [];
   if(aplicado > 0) {
     const mapa = await abonosPreviosDeVentas([venta]).catch(() => ({}));
@@ -8585,8 +9221,7 @@ async function imprimirReciboCaja(venta) {
   if(venta.pago_transferencia>0) metodosStr.push('Transferencia: $'+Number(venta.pago_transferencia).toLocaleString('es-CO'));
   if(venta.pago_tarjeta>0) metodosStr.push('Tarjeta: $'+Number(venta.pago_tarjeta).toLocaleString('es-CO'));
 
-  w.document.open();
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
   <style>
     body{font-family:'Courier New',monospace;font-size:12px;margin:0;padding:16px;color:#000;max-width:300px;margin:0 auto;}
     .center{text-align:center;} .bold{font-weight:bold;} .line{border-top:1px dashed #000;margin:8px 0;}
@@ -8614,19 +9249,18 @@ async function imprimirReciboCaja(venta) {
   ${(()=>{const t=[...new Set(items.map(i=>i.tecnico).filter(Boolean))];return t.length?`<div class="row"><span>Técnico:</span><span>${t.join(', ')}</span></div>`:'';})()}
   <div class="line"></div>
   <div class="row total"><span>TOTAL</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
-  ${aplicado>0?`<div class="bold" style="margin-top:6px;">ABONOS ANTERIORES</div>
+  ${todoAntes?`<div class="row total"><span>TOTAL PAGADO</span><span>$${Number(venta.total).toLocaleString('es-CO')}</span></div>
+  <div class="center bold" style="margin-top:6px;border:1px solid #000;padding:3px;">PAGADO COMPLETO ✓</div>`:aplicado>0?`<div class="bold" style="margin-top:6px;">ABONOS ANTERIORES</div>
   ${lineasAb.map(a=>`<div class="row"><span>${a.t}</span><span>-$${Number(a.v).toLocaleString('es-CO')}</span></div>`).join('')}
   <div class="row bold"><span>PAGADO HOY</span><span>$${pagadoVenta(venta).toLocaleString('es-CO')}</span></div>
   <div class="center bold" style="margin-top:6px;border:1px solid #000;padding:3px;">PAGADO COMPLETO ✓</div>`:''}
   <div class="line"></div>
   <div class="bold" style="margin-bottom:4px;">FORMA DE PAGO</div>
-  ${metodosStr.map(m=>`<div>${m}</div>`).join('')}
+  ${todoAntes?lineasPagadaAntes(lineasAb).map(a=>`<div class="row"><span>${a.t}</span><span>$${Number(a.v).toLocaleString('es-CO')}</span></div>`).join(''):metodosStr.map(m=>`<div>${m}</div>`).join('')}
   <div class="line"></div>
   <div class="center" style="margin-top:12px;">Gracias por su compra</div>
   <div class="center">ReparaTuEco 🚲⚡</div>
-  <script>window.onload=()=>{window.print();}<\/script>
-  </body></html>`);
-  w.document.close();
+  </body></html>`;
 }
 
 async function cargarVentasHoy() {
@@ -9930,6 +10564,7 @@ async function procesarCodigoBarras(codigo) {
 
 // ===== HOME SCREEN =====
 async function renderHome() {
+  agActualizarAlertas();
   actualizarBadgeCalif();
   // Saludo por hora
   const h = new Date().getHours();
@@ -10374,7 +11009,11 @@ function hojaReciboCierre(r, recienCerrado) {
     waLbl: 'Enviar a este WhatsApp',
     waBtn: 'Enviar cierre por WhatsApp',
     telKey: 'rp_tel_cierre',
-    imprimir: () => imprimirCierreTurno(r, [], [], []),
+    imprimir: () => imprimirCierreTurno(r),
+    imagen: () => htmlCierreTurno(r),
+    imgNombre: 'Cierre de caja',
+    imgBtn: 'Enviar imagen del cierre',
+    chatDe: 'quien lo recibe',
     mensaje: msgCierre(r)
   });
 }
@@ -10426,7 +11065,16 @@ function msgCierre(r) {
   return m;
 }
 
-function imprimirCierreTurno(r, ventas, ordenes, movs) {
+function imprimirCierreTurno(r) {
+  const w = window.open('','_blank','width=380,height=600');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
+  w.document.write(htmlCierreTurno(r).replace('</body>', () =>
+    '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
+    '<script>setTimeout(function(){window.print();},500);<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de cierre. Lo usan la impresión y la imagen que se envía por WhatsApp.
+function htmlCierreTurno(r) {
   // Recibo CORTO: el detalle de cada venta/gasto se ve en la app (Historial de cierres).
   const $ = n => '$' + Number(n||0).toLocaleString('es-CO');
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
@@ -10519,12 +11167,7 @@ function imprimirCierreTurno(r, ventas, ordenes, movs) {
   }
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
-  h += '<div class="c" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>';
-  h += '<script>setTimeout(function(){window.print();},500);<\/script>';
-  h += '</body></html>';
-  const w = window.open('','_blank','width=380,height=600');
-  w.document.write(h);
-  w.document.close();
+  return h + '</body></html>';
 }
 
 // ===== HISTORIAL DE CIERRES =====
@@ -10682,6 +11325,9 @@ async function abonosPreviosDeVentas(ventas) {
   });
   return res;
 }
+// Todo se pagó antes de entregar: el recibo muestra el total pagado y cuándo, no "Pagado hoy $0".
+function pagadaAntes(v) { return abonoAplicadoVenta(v) > 0 && pagadoVenta(v) === 0; }
+function lineasPagadaAntes(lineas) { return (lineas||[]).map(a => ({t: a.t.replace(/^\S+ abono /, 'Pago '), v: a.v})); }
 // Arma las líneas del detalle: abonos anteriores numerados y, si no cuadran con lo aplicado, una línea "Otros abonos".
 function lineasAbonosVenta(v, lista) {
   const aplicado = abonoAplicadoVenta(v);
@@ -11379,15 +12025,24 @@ async function _encEntregadoAntes(i) {
   finally { _encOcupado = false; renderAbonos(); }
 }
 
-function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
+function imprimirReciboAbono(...args) {
+  const w = window.open('','_blank','width=380,height=520');
+  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
+  w.document.write(htmlReciboAbono(...args).replace('</body>', () =>
+    '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
+    '<script>setTimeout(()=>window.print(),500);<\/script></body>'));
+  w.document.close();
+}
+// Diseño del recibo de abono. Lo usan la impresión y la imagen que se envía por WhatsApp.
+// cuando = fecha en que se hizo el abono (no la de hoy, si se vuelve a sacar el recibo después).
+function htmlReciboAbono(datos, abono, totalAbonado, pendiente, partes, cuando) {
   const lineasPago = (partes && partes.length) ? (partes.length > 1
     ? '<div class="row"><span>Pagó (mixto):</span><span></span></div>' + partes.map(x=>'<div class="row"><span>&nbsp;&nbsp;'+_nombreMetAb(x[0])+'</span><span>$'+Number(x[1]).toLocaleString('es-CO')+'</span></div>').join('')
     : '<div class="row"><span>Pagó con:</span><span>'+_nombreMetAb(partes[0][0])+'</span></div>') : '';
-  const fecha = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
-  const hora = new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
-  const w = window.open('','_blank','width=380,height=520');
-  if(!w) { showToast('⚠ El navegador bloqueó la ventana del recibo. Permite ventanas emergentes.'); return; }
-  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
+  const dia = new Date(cuando || Date.now());
+  const fecha = dia.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  const hora = dia.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
   '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:16px;}'+
   '.center{text-align:center;}.bold{font-weight:bold;}.line{border-top:1px dashed #000;margin:8px 0;}'+
   '.row{display:flex;justify-content:space-between;margin:3px 0;}'+
@@ -11412,7 +12067,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
   '<div class="line"></div>'+
   '<div class="row"><span>Valor total:</span><span>$'+Number(datos.total||0).toLocaleString('es-CO')+'</span></div>'+
   '<div class="row"><span>Abono anterior:</span><span>$'+(totalAbonado-abono).toLocaleString('es-CO')+'</span></div>'+
-  '<div class="row bold"><span>Abono de hoy:</span><span>$'+abono.toLocaleString('es-CO')+'</span></div>'+
+  '<div class="row bold"><span>Este abono:</span><span>$'+abono.toLocaleString('es-CO')+'</span></div>'+
   lineasPago+
   '<div class="row bold"><span>Total abonado:</span><span>$'+totalAbonado.toLocaleString('es-CO')+'</span></div>'+
   '<div class="line"></div>'+
@@ -11421,10 +12076,7 @@ function imprimirReciboAbono(datos, abono, totalAbonado, pendiente, partes) {
   '<div class="line"></div>'+
   '<div class="center" style="margin-top:8px;">Gracias por su abono</div>'+
   '<div class="center">'+EMPRESA.nombre+' 🚲⚡</div>'+
-  '<div class="center" style="margin-top:10px;"><button onclick="window.print()" style="padding:8px 20px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Imprimir</button></div>'+
-  '<script>setTimeout(()=>window.print(),500);<\/script>'+
-  '</body></html>');
-  w.document.close();
+  '</body></html>';
 }
 
 function reciboUltimoAbono(i) {
@@ -12321,7 +12973,7 @@ aplicarConfig();
 <script>
 /* Estilo oscuro: oscurece fondos claros y aclara textos oscuros que vienen escritos dentro del HTML o del JS */
 (function(){
-  const SKIP = '.rec-color,.rte-ico,.om-main,.om-bola,.abg-acc .abg-go,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
+  const SKIP = '.ag-hero-b,.ag-n,.ag-n *,.ag-al,.ag-caja-t,.ag-home-ico *,.ag-home-ico,.ag-home .ad-btn2,.ag-v-cab,.ag-v-cab *,#ag-vent.chica b,.ag-num,.rec-color,.rte-ico,.om-main,.om-bola,.abg-acc .abg-go,img,video,canvas,svg,svg *,input,select,textarea,option,#login-screen,#login-screen *';
   function rgb(s){ const m = s && s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
   function lum(c){ return (0.2126*c.r+0.7152*c.g+0.0722*c.b)/255; }
   function hsl(c){ let r=c.r/255,g=c.g/255,b=c.b/255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2; if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h = mx===r?(g-b)/d+(g<b?6:0) : mx===g?(b-r)/d+2 : (r-g)/d+4; h*=60; } return {h,s,l}; }
