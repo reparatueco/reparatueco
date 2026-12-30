@@ -6270,6 +6270,27 @@ function _cargarHtml2canvas() {
   return _h2cCarga;
 }
 // Dibuja el recibo en un marco aislado (sin los estilos oscuros de la app) y devuelve un PNG.
+// WhatsApp encoge las fotos por el lado más largo: un recibo muy alto llega angosto y borroso.
+// Si es muy alto se acomoda en dos columnas (corta en la línea punteada o el renglón más cercano a la mitad).
+function _reciboEnColumnas(doc) {
+  const b = doc.body, hijos = [...b.children], alto = b.scrollHeight;
+  if(alto < 850 || hijos.length < 6) return false;
+  const cortes = hijos.map((e, i) => ({i, y: e.offsetTop, raya: e.classList.contains('dash')})).slice(1);
+  // Dejar el corte en una raya si queda cerca de la mitad; si no, en un renglón que no sea la nota ("Por: …") del anterior.
+  const cerca = l => l.sort((x, y) => Math.abs(x.y-alto/2) - Math.abs(y.y-alto/2))[0];
+  const raya = cerca(cortes.filter(c => c.raya && Math.abs(c.y-alto/2) < alto*0.1));
+  const corte = raya || cerca(cortes.filter(c => !hijos[c.i].classList.contains('nota')));
+  if(!corte) return false;
+  const cols = [hijos.slice(0, corte.i), hijos.slice(raya ? corte.i+1 : corte.i)].map((l, k) => {
+    const d = doc.createElement('div');
+    d.style.cssText = 'width:300px;flex:none;'+(k ? 'border-left:1px dashed #000;padding-left:16px;margin-left:16px;' : '');
+    l.forEach(e => d.appendChild(e));
+    return d;
+  });
+  b.style.cssText = 'display:flex;align-items:stretch;max-width:none;width:633px;margin:0;';
+  cols.forEach(d => b.appendChild(d));
+  return true;
+}
 async function _imagenDeRecibo(html, nombre) {
   await _cargarHtml2canvas();
   const fr = document.createElement('iframe');
@@ -6280,8 +6301,9 @@ async function _imagenDeRecibo(html, nombre) {
     await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; document.body.appendChild(fr); });
     const doc = fr.contentDocument;
     await Promise.all([...doc.images].map(im => im.decode ? im.decode().catch(() => {}) : null));
-    fr.style.height = doc.documentElement.scrollHeight+'px';
-    const cv = await window.html2canvas(doc.body, {scale:3, backgroundColor:'#ffffff', logging:false});
+    if(_reciboEnColumnas(doc)) fr.style.width = '657px';
+    fr.style.height = doc.body.scrollHeight+'px';
+    const cv = await window.html2canvas(doc.body, {scale:4, backgroundColor:'#ffffff', logging:false});
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
     if(!blob) throw new Error('sin imagen');
     return new File([blob], nombre+'.png', {type:'image/png'});
@@ -8397,10 +8419,10 @@ function cotImprimir(id) {
   if(!w) { showToast('⚠ Permite las ventanas emergentes para imprimir'); return; }
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cotización ${cotNum(c.id)}</title>
   <style>
-    body{font-family:'Courier New',monospace;font-size:12px;margin:0 auto;padding:16px;color:#000;max-width:300px;}
+    body{${LETRA_RECIBO}margin:0 auto;padding:12px;max-width:300px;}
     .center{text-align:center;} .bold{font-weight:bold;} .line{border-top:1px dashed #000;margin:8px 0;}
     .row{display:flex;justify-content:space-between;gap:8px;margin:3px 0;} .row span:last-child{white-space:nowrap}
-    .total{font-size:15px;font-weight:bold;} .small{font-size:10.5px;}
+    .total{font-size:18px;font-weight:bold;} .small{font-size:12.5px;}
     @media print{body{padding:0;}}
   </style></head><body>
   <div class="center" style="margin-bottom:6px;"><img src="${LOGO_B64}" style="height:70px;width:auto;object-fit:contain;" alt="Logo"></div>
@@ -8476,6 +8498,9 @@ async function cotMarcarOrden(c, ordenId) {
 }
 
 // ===== CAJA MODULE =====
+// Letra de los recibos (papel e imagen de WhatsApp): gruesa, negra y grande.
+// Courier New tiene el trazo muy delgado: la impresora térmica lo saca gris y WhatsApp lo vuelve borroso.
+const LETRA_RECIBO = 'font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;line-height:1.3;color:#000;';
 const EMPRESA = {
   nombre: 'ReparaTuEco',
   subtitulo: 'Especialistas en movilidad Electrica',
@@ -9223,14 +9248,14 @@ async function htmlReciboCaja(venta) {
 
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo</title>
   <style>
-    body{font-family:'Courier New',monospace;font-size:12px;margin:0;padding:16px;color:#000;max-width:300px;margin:0 auto;}
+    body{${LETRA_RECIBO}padding:12px;max-width:300px;margin:0 auto;}
     .center{text-align:center;} .bold{font-weight:bold;} .line{border-top:1px dashed #000;margin:8px 0;}
-    .row{display:flex;justify-content:space-between;margin:3px 0;}
-    .total{font-size:15px;font-weight:bold;}
+    .row{display:flex;justify-content:space-between;gap:8px;margin:3px 0;}.row>span:last-child{text-align:right;}
+    .total{font-size:18px;font-weight:bold;}
     @media print{body{padding:0;}}
   </style></head><body>
   <div class="center" style="margin-bottom:6px;"><img src="${LOGO_B64}" style="height:70px;width:auto;object-fit:contain;" alt="Logo"></div>
-  <div class="center bold" style="font-size:15px;">${EMPRESA.nombre}</div>
+  <div class="center bold" style="font-size:18px;">${EMPRESA.nombre}</div>
   <div class="center">${EMPRESA.subtitulo}</div>
   <div class="center">${EMPRESA.direccion}</div>
   <div class="center">Tel: ${EMPRESA.tel}</div>
@@ -9659,9 +9684,14 @@ async function renderCajaDelDia(el) {
       const det = ['Ventas '+_pesos(x.v)];
       if(x.i) det.push('+ ingresos '+_pesos(x.i));
       if(x.g) det.push('− gastos '+_pesos(x.g));
-      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo en el cajón':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
+      html += '<button type="button" class="cd-medio '+x.k+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+(x.k==='efectivo'?'Efectivo de ventas y servicios':metNombres[x.k])+'</span><b>'+_pesos(x.neto)+'</b><span class="cd-medio-det">'+det.join(' ')+'</span></button>';
     });
     html += '</div>';
+
+    // El mismo efectivo que sale en el recibo de cierre (con abonos y accesorios)
+    const efAb = todosCaja.filter(m=>(m.tipo==='abono'||m.tipo==='abono_orden')&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
+    const efAcc = Number(accTurno.porMetodo.efectivo||0);
+    if(efAb || efAcc) html += '<div class="cd-nota" style="margin-top:0">💵 Efectivo en el cajón, con abonos y accesorios: <b>'+_pesos(medios[0].neto+efAb+efAcc)+'</b></div>';
 
     // 3) Ventas del turno (plegado). La lista la llena cargarVentasHoy()
     const icoV = '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
@@ -10787,8 +10817,9 @@ async function confirmarCierreTurno() {
       fetch(SUPA_URL+'/rest/v1/ventas?select=pago_efectivo,fecha,tipo&fecha=gte.'+inicioDiaEnc2, {headers:hH}),
       fetch(SUPA_URL+'/rest/v1/caja?select=tipo,valor,metodo_pago,fecha&fecha=gte.'+inicioDiaEnc2, {headers:hH})
     ]);
-    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada' && !esAccesorio(v)) : [];
-    const mm2 = rm2.ok ? (await rm2.json()).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
+    // Mismo efectivo del recibo: incluye abonos y accesorios
+    const vv2 = rv2.ok ? (await rv2.json()).filter(v=>v.tipo!=='anulada') : [];
+    const mm2 = rm2.ok ? (await rm2.json()).map(m=>['abono','abono_orden'].includes(m.tipo) ? {...m, tipo:'ingreso'} : m).filter(m=>['ingreso','gasto'].includes(m.tipo)) : [];
     const efVentas = vv2.reduce((s,v)=>s+Number(v.pago_efectivo||0),0);
     const efIngresos = mm2.filter(m=>m.tipo==='ingreso'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
     const efGastos = mm2.filter(m=>m.tipo==='gasto'&&(!m.metodo_pago||m.metodo_pago==='efectivo')).reduce((s,m)=>s+Number(m.valor||0),0);
@@ -10797,9 +10828,9 @@ async function confirmarCierreTurno() {
   box.innerHTML = '<div style="font-size:20px;text-align:center;margin-bottom:10px;">🔒</div>'+
     '<div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:8px;">Cerrar turno</div>'+
     '<div style="background:#f0faf5;border:1px solid rgba(22,163,74,0.3);border-radius:10px;padding:14px;margin-bottom:14px;text-align:center;">'+
-    '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-bottom:4px;">💵 EFECTIVO EN CAJA</div>'+
+    '<div style="font-size:11px;color:#16a34a;font-weight:600;margin-bottom:4px;">💵 EFECTIVO EN EL CAJÓN</div>'+
     '<div style="font-family:monospace;font-size:24px;font-weight:700;color:#16a34a;">$'+cfEfectivo.toLocaleString('es-CO')+'</div>'+
-    '<div style="font-size:11px;color:#6b7280;margin-top:4px;">(Ventas efectivo + ingresos - gastos)</div></div>'+
+    '<div style="font-size:11px;color:#6b7280;margin-top:4px;">Ventas, servicios, abonos y accesorios en efectivo, menos gastos</div></div>'+
     '<div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px;">Se registrará el cierre y la caja quedará en cero para el siguiente turno.</div>';
   const btnOk = document.createElement('button');
   btnOk.textContent = 'Confirmar cierre';
@@ -10948,6 +10979,7 @@ async function cierreCajaTurno() {
     num_mostrador: ventas.filter(v=>!v.orden_id).length,
     num_servicios: ventas.filter(v=>v.orden_id).length,
     num_gastos: gastos.length,
+    ing_por_metodo: ingresos.reduce((o,m) => { const k = m.metodo_pago||'efectivo'; o[k] = (o[k]||0) + Number(m.valor||0); return o; }, {}),
     tot_abonos_aplicados: resumen.tot_abonos_aplicados,
     tot_accesorios: accTurno.total, num_accesorios: accTurno.num,
     acc_por_metodo: accTurno.porMetodo,
@@ -11004,7 +11036,7 @@ function hojaReciboCierre(r, recienCerrado) {
   hojaReciboPago({
     ok: recienCerrado,
     titulo: recienCerrado ? 'Caja cerrada' : 'Recibo del cierre',
-    sub: _escH(r.fecha_dia||'')+'<br>Efectivo en el cajón <b>'+_pesos(r.efectivo_en_caja)+'</b>',
+    sub: _escH(r.fecha_dia||'')+'<br>Efectivo en el cajón <b>'+_pesos(ingresadoCierre(r).efectivo)+'</b>',
     impTxt: 'Imprimir recibo del cierre',
     waLbl: 'Enviar a este WhatsApp',
     waBtn: 'Enviar cierre por WhatsApp',
@@ -11017,51 +11049,76 @@ function hojaReciboCierre(r, recienCerrado) {
     mensaje: msgCierre(r)
   });
 }
+// Todo lo que ingresó en el turno en UN solo total (servicios + mostrador + abonos + accesorios + otros ingresos),
+// con cada ítem y por medio de pago. Lo usan el recibo impreso, la imagen y el texto de WhatsApp.
+// efectivo = TODO el efectivo que debe haber: ventas y servicios + abonos + accesorios + ingresos − gastos en efectivo.
+// Lo guardado en efectivo_en_caja sigue siendo sin abonos ni accesorios (así los cierres viejos también se leen bien).
+function ingresadoCierre(r) {
+  const n = v => Number(v||0);
+  const items = [];
+  const totM = n(r.tot_ventas_mostrador), totS = n(r.tot_ventas_servicios);
+  if(totM + totS === 0 && n(r.tot_ventas) > 0) items.push({t:'Ventas', n:r.ventas, v:n(r.tot_ventas)}); // cierres viejos sin desglose
+  else {
+    items.push({t:'Servicios entregados', n:r.num_servicios, v:totS});
+    items.push({t:'Ventas mostrador', n:r.num_mostrador, v:totM});
+  }
+  items.push({t:'Abonos', n:r.num_abonos, v:n(r.tot_abonos)});
+  items.push({t:'Accesorios', n:r.num_accesorios, v:n(r.tot_accesorios)});
+  if(n(r.tot_ingresos) > 0) items.push({t:'Otros ingresos', v:n(r.tot_ingresos)});
+  const total = items.reduce((s,x) => s+x.v, 0);
+  const abMet = {};
+  (r.abonos_det||[]).forEach(a => { const k = a.m||'efectivo'; abMet[k] = (abMet[k]||0) + n(a.v); });
+  const met = {};
+  [r.por_metodo, abMet, r.acc_por_metodo, r.ing_por_metodo].forEach(o => Object.entries(o||{}).forEach(kv => { if(n(kv[1]) > 0) met[kv[0]] = (met[kv[0]]||0) + n(kv[1]); }));
+  const medios = MET_PAGO_ORDEN.filter(k => met[k]).concat(Object.keys(met).filter(k => !MET_PAGO_ORDEN.includes(k))).map(k => [nombreMetodo(k), met[k]]);
+  // Cierres viejos no guardaban el medio de todo: se dice, para que la suma siempre dé el total.
+  const falta = total - medios.reduce((s,x) => s+x[1], 0);
+  if(medios.length && falta > 0) medios.push(['Sin medio anotado', falta]);
+  const efectivo = n(r.efectivo_en_caja) + n(abMet.efectivo) + n((r.acc_por_metodo||{}).efectivo);
+  // La cuenta "recibido − gastos" solo se muestra si el cierre guardó todo el detalle y da exacto.
+  const gEf = (r.gastos_det||[]).filter(g => (g.m||'efectivo') === 'efectivo').reduce((s,g) => s+n(g.v), 0);
+  const cuenta = gEf > 0 && n(met.efectivo) - gEf === efectivo ? _pesos(met.efectivo)+' recibido − '+_pesos(gEf)+' de gastos' : '';
+  return {items, total, medios, efectivo, cuenta};
+}
 function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
   const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
-  const totM = Number(r.tot_ventas_mostrador||0), totS = Number(r.tot_ventas_servicios||0);
-  const totV = Number(r.tot_ventas || (totM+totS)), totI = Number(r.tot_ingresos||0), totG = Number(r.tot_gastos||0);
+  const ing = ingresadoCierre(r), totG = Number(r.tot_gastos||0);
   const totAb = Number(r.tot_abonos||0), totAp = Number(r.tot_abonos_aplicados||0);
   let m = '🧾 *CIERRE DE CAJA* · '+EMPRESA.nombre+'\n';
   if(r.fecha_dia) m += '📅 '+r.fecha_dia+'\n';
   m += '🕐 '+(r.desde||'—')+' → '+(r.hasta||'—')+'\n';
   if(r.cerrado_por) m += '👤 Cerró: '+r.cerrado_por+'\n';
-  m += '\n*LO VENDIDO*\n';
-  m += '• Ventas mostrador'+cant(r.num_mostrador)+': '+$(totM)+'\n';
-  m += '• Servicios entregados'+cant(r.num_servicios)+': '+$(totS)+'\n';
-  if(totI > 0) m += '• Otros ingresos: '+$(totI)+'\n';
-  m += '💰 *Total vendido: '+$(totV+totI)+'*\n';
-  const mets = Object.entries(r.por_metodo||{}).filter(kv => Number(kv[1]) > 0);
-  if(mets.length) { m += '\n*Cómo pagaron*\n'; mets.forEach(kv => { m += '• '+nomMet(kv[0])+': '+$(kv[1])+'\n'; }); }
+  m += '\n💰 *TOTAL INGRESADO HOY: '+$(ing.total)+'*\n';
+  ing.items.forEach(x => { m += '• '+x.t+cant(x.n)+': '+$(x.v)+'\n'; });
+  if(ing.medios.length) { m += '\n*Cómo pagaron*\n'; ing.medios.forEach(x => { m += '• '+x[0]+': '+$(x[1])+'\n'; }); }
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   m += '\n*GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : gastosD.length)+': '+(totG > 0 ? '-' : '')+$(totG)+'*\n';
   gastosD.forEach(g => { m += '• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+': -'+$(g.v)+'\n'; });
-  m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(r.efectivo_en_caja)+'*\n';
-  if(totAb > 0 || totAp > 0) {
-    m += '\n━━━━━━━━━━━━\n*ABONOS*\n_La plata de abonos se guarda aparte: no está en el cajón._\n';
-    if(totAb > 0) {
-      m += '\n1️⃣ *Dejaron abono hoy'+cant(r.num_abonos)+': '+$(totAb)+'*\n_Pagaron una parte antes de recoger. No suma a lo vendido hoy._\n';
-      (r.abonos_det||[]).forEach(a => { m += '• '+a.c+' · '+nomMet(a.m)+': '+$(a.v)+'\n'; if(a.p) m += '   _Por: '+a.p+'_\n'; });
-    }
-    if(totAp > 0) {
-      const pagD = r.pagados_det || [];
-      m += '\n2️⃣ *Entregados hoy que ya habían abonado'+(pagD.length ? cant(pagD.length) : '')+'*\n_Lo que abonaron antes sale de la plata guardada de abonos. En lo vendido hoy solo está lo que pagaron hoy._\n';
-      pagD.forEach(x => {
-        m += '\n*'+x.o+(x.c ? ' · '+x.c : '')+'*'+(x.p ? '\n'+x.p : '')+'\n';
-        m += 'Valor total: '+$(x.t)+'\nYa había abonado:\n';
-        (x.ab||[]).forEach(a => { m += '   • '+a.t+': '+$(a.v)+'\n'; });
-        if(Number(x.h) > 0) m += 'Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+': '+$(x.h)+'\n';
-        m += '✅ Pagado completo\n';
-      });
-      m += '\n↩️ *Salió de los abonos guardados: '+$(totAp)+'*\n';
-    }
+  m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(ing.efectivo)+'*\n';
+  if(ing.cuenta) m += '_'+ing.cuenta+'_\n';
+  if(totAb > 0) {
+    m += '\n━━━━━━━━━━━━\n*ABONOS DE HOY'+cant(r.num_abonos)+'*\n';
+    (r.abonos_det||[]).forEach(a => { m += '• '+a.c+' · '+nomMet(a.m)+': '+$(a.v)+'\n'; if(a.p) m += '   _Por: '+a.p+'_\n'; });
+    m += '*Total abonos: '+$(totAb)+'*\n';
   }
   if(Number(r.tot_accesorios||0) > 0) {
-    m += '\n━━━━━━━━━━━━\n*ACCESORIOS (aparte)'+cant(r.num_accesorios)+': '+$(r.tot_accesorios)+'*\n';
+    m += '\n━━━━━━━━━━━━\n*ACCESORIOS DE HOY'+cant(r.num_accesorios)+'*\n';
     (r.acc_det||[]).forEach(d => { m += '• '+d.c+' x '+d.n+': '+$(d.v)+'\n'; });
-    m += '_Ingreso aparte, no está en el cajón del taller._\n';
+    m += '*Total accesorios: '+$(r.tot_accesorios)+'*\n';
   }
+  if(totAp > 0) {
+    const pagD = r.pagados_det || [];
+    m += '\n━━━━━━━━━━━━\n*ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'*\n_Solo para consultar. En el total de hoy está lo que pagaron hoy._\n';
+    pagD.forEach(x => {
+      m += '\n*'+x.o+(x.c ? ' · '+x.c : '')+'*'+(x.p ? '\n'+x.p : '')+'\n';
+      m += 'Valor total: '+$(x.t)+'\nYa había abonado:\n';
+      (x.ab||[]).forEach(a => { m += '   • '+a.t+': '+$(a.v)+'\n'; });
+      if(Number(x.h) > 0) m += 'Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+': '+$(x.h)+'\n';
+      m += '✅ Pagado completo\n';
+    });
+  }
+  m += '\n━━━━━━━━━━━━\n💰 *TOTAL INGRESADO HOY: '+$(ing.total)+'*\n';
   return m;
 }
 
@@ -11078,13 +11135,8 @@ function htmlCierreTurno(r) {
   // Recibo CORTO: el detalle de cada venta/gasto se ve en la app (Historial de cierres).
   const $ = n => '$' + Number(n||0).toLocaleString('es-CO');
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
-  const porMetodo = r.por_metodo || {};
-  const totMostrador = Number(r.tot_ventas_mostrador||0);
-  const totServs = Number(r.tot_ventas_servicios||0);
-  const totVentas = Number(r.tot_ventas || (totMostrador+totServs));
-  const totIng = Number(r.tot_ingresos||0);
+  const ing = ingresadoCierre(r);
   const totGastos = Number(r.tot_gastos||0);
-  const efectivoEnCaja = Number(r.efectivo_en_caja||0);
   const totAbonos = Number(r.tot_abonos||0);
   const numAbonos = Number(r.num_abonos||0);
   const totAplic = Number(r.tot_abonos_aplicados||0);
@@ -11093,78 +11145,60 @@ function htmlCierreTurno(r) {
 
   const fila = (a,b,cls) => '<div class="row'+(cls?' '+cls:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';
   let h = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cierre de caja</title>';
-  h += '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:12px;}';
+  h += '<style>body{'+LETRA_RECIBO+'max-width:300px;margin:0 auto;padding:12px;}';
   h += '.c{text-align:center;}.b{font-weight:bold;}.dash{border-top:1px dashed #000;margin:7px 0;}';
-  h += '.row{display:flex;justify-content:space-between;margin:2px 0;}.sub{padding-left:10px;}';
-  h += '.box{border:2px solid #000;padding:8px;margin:8px 0;text-align:center;}.big{font-size:18px;font-weight:bold;}';
-  h += '.nota{font-size:10px;}@media print{button{display:none;}}</style></head><body>';
-  h += '<div class="c b" style="font-size:14px;">'+EMPRESA.nombre+'</div>';
-  h += '<div class="c b" style="font-size:13px;margin-top:2px;">CIERRE DE CAJA</div>';
+  h += '.row{display:flex;justify-content:space-between;gap:8px;margin:2px 0;}.row>span:last-child{white-space:nowrap;}.sub{padding-left:10px;}.row .sub{display:block;}';
+  h += '.box{border:2px solid #000;padding:8px;margin:8px 0;text-align:center;}.big{font-size:24px;font-weight:bold;}';
+  h += '.nota{font-size:12.5px;}@media print{button{display:none;}}</style></head><body>';
+  h += '<div class="c b" style="font-size:18px;">'+EMPRESA.nombre+'</div>';
+  h += '<div class="c b" style="font-size:16px;margin-top:2px;">CIERRE DE CAJA</div>';
   h += '<div class="c" style="text-transform:capitalize;">'+fecha+'</div>';
-  h += '<div class="c">'+(r.desde||'—')+' → '+(r.hasta||'—')+'</div>';
+  h += '<div class="c nota">'+(r.desde||'—')+' → '+(r.hasta||'—')+'</div>';
   if(r.cerrado_por) h += '<div class="c">Cerró: '+r.cerrado_por+'</div>';
   h += '<div class="dash"></div>';
-  h += fila('Ventas mostrador'+cant(r.num_mostrador), $(totMostrador));
-  h += fila('Servicios entregados'+cant(r.num_servicios), $(totServs));
-  if(totIng>0) h += fila('Otros ingresos', $(totIng));
-  h += fila('TOTAL VENDIDO', $(totVentas+totIng), 'b');
-  const mets = Object.entries(porMetodo).filter(kv => Number(kv[1])>0);
-  if(mets.length) {
+  const cajaTotal = '<div class="box"><div>TOTAL INGRESADO HOY</div><div class="big">'+$(ing.total)+'</div></div>';
+  h += cajaTotal;
+  ing.items.forEach(x => { h += fila(x.t+cant(x.n), $(x.v)); });
+  if(ing.medios.length) {
     h += '<div class="dash"></div><div class="b">CÓMO PAGARON</div>';
-    mets.forEach(kv => { h += fila('<span class="sub">'+(metodos[kv[0]]||kv[0])+'</span>', $(kv[1])); });
+    ing.medios.forEach(x => { h += fila('<span class="sub">'+x[0]+'</span>', $(x[1])); });
   }
   h += '<div class="dash"></div>';
   const nomMet = m => metodos[m] || (m ? m.charAt(0).toUpperCase()+m.slice(1) : 'Efectivo');
   const gastosD = r.gastos_det || (r.gastos_detalle||[]).map(g => ({c:g.concepto, v:g.valor, m:g.metodo}));
   h += fila('GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : (gastosD.length||undefined)), totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
   gastosD.forEach(g => { h += fila('<span class="sub">• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+'</span>', '-'+$(g.v)); });
-  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(efectivoEnCaja)+'</div></div>';
+  h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(ing.efectivo)+'</div>'+(ing.cuenta ? '<div class="nota">'+ing.cuenta+'</div>' : '')+'</div>';
   const abonosD = r.abonos_det || [];
-  if(totAbonos>0 || totAplic>0) {
-    // Abonos en dos partes, con palabras simples (Leidy no entendía "abonos recibidos" vs "abonos usados").
-    h += '<div class="dash"></div><div class="c b" style="font-size:13px;">ABONOS</div>';
-    h += '<div class="nota c">La plata de abonos se guarda aparte: no está en el cajón.</div>';
-    if(totAbonos>0) {
-      h += '<div class="dash"></div>';
-      h += fila('1. DEJARON ABONO HOY'+cant(numAbonos), '', 'b');
-      h += '<div class="nota">Pagaron una parte antes de recoger. No suma a lo vendido hoy.</div>';
-      abonosD.forEach(a => {
-        h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
-        if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
-      });
-      h += '<div class="box"><div>ABONOS QUE ENTRARON HOY'+cant(numAbonos)+'</div><div class="big">'+$(totAbonos)+'</div></div>';
-      const abMet = {};
-      abonosD.forEach(a => { const k = a.m || 'efectivo'; abMet[k] = (abMet[k]||0) + Number(a.v||0); });
-      const abMets = Object.entries(abMet).filter(kv => kv[1] > 0);
-      if(abMets.length > 1 || (abMets.length === 1 && abMets[0][0] !== 'efectivo')) {
-        abMets.forEach(kv => { h += fila('<span class="sub">'+nomMet(kv[0])+'</span>', $(kv[1])); });
-      }
-    }
-    if(totAplic>0) {
-      const pagD = r.pagados_det || [];
-      h += '<div class="dash"></div>';
-      h += fila('2. ENTREGADOS HOY QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : ''), '', 'b');
-      h += '<div class="nota">Lo que abonaron antes sale de la plata guardada de abonos. En lo vendido hoy solo está lo que pagaron hoy.</div>';
-      pagD.forEach(x => {
-        h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
-        if(x.p) h += '<div class="nota">'+x.p+'</div>';
-        h += fila('<span class="sub">Valor total</span>', $(x.t));
-        h += '<div class="sub">Ya había abonado:</div>';
-        (x.ab||[]).forEach(a => { h += fila('<span class="sub">&nbsp;&nbsp;'+a.t+'</span>', $(a.v)); });
-        if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
-        h += '<div class="sub b">✓ PAGADO COMPLETO</div>';
-      });
-      h += '<div class="box"><div>SALIÓ DE LOS ABONOS GUARDADOS</div><div class="big">'+$(totAplic)+'</div></div>';
-    }
+  if(totAbonos>0) {
+    h += '<div class="dash"></div><div class="b">ABONOS DE HOY'+cant(numAbonos)+'</div>';
+    abonosD.forEach(a => {
+      h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
+      if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
+    });
+    h += fila('TOTAL ABONOS', $(totAbonos), 'b');
   }
   if(Number(r.tot_accesorios||0) > 0) {
-    h += '<div class="dash"></div>';
-    h += fila('ACCESORIOS (APARTE)'+cant(r.num_accesorios), $(r.tot_accesorios), 'b');
+    h += '<div class="dash"></div><div class="b">ACCESORIOS DE HOY'+cant(r.num_accesorios)+'</div>';
     (r.acc_det||[]).forEach(d => { h += fila('<span class="sub">• '+d.c+' x '+d.n+'</span>', $(d.v)); });
-    const accMets = Object.entries(r.acc_por_metodo||{}).filter(kv => Number(kv[1])>0);
-    accMets.forEach(kv => { h += fila('<span class="sub">'+(metodos[kv[0]]||kv[0])+'</span>', $(kv[1])); });
-    h += '<div class="nota">Ingreso aparte, no está en el cajón del taller.</div>';
+    h += fila('TOTAL ACCESORIOS', $(r.tot_accesorios), 'b');
   }
+  if(totAplic>0) {
+    // Sin recuadro ni total: esa plata ya se contó el día que la abonaron.
+    const pagD = r.pagados_det || [];
+    h += '<div class="dash"></div><div class="b">ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'</div>';
+    h += '<div class="nota">Solo para consultar. En el total de hoy está lo que pagaron hoy.</div>';
+    pagD.forEach(x => {
+      h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
+      if(x.p) h += '<div class="nota">'+x.p+'</div>';
+      h += fila('<span class="sub">Valor total</span>', $(x.t));
+      h += '<div class="sub">Ya había abonado:</div>';
+      (x.ab||[]).forEach(a => { h += fila('<span class="sub">&nbsp;&nbsp;'+a.t+'</span>', $(a.v)); });
+      if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
+      h += '<div class="sub b">✓ PAGADO COMPLETO</div>';
+    });
+  }
+  h += '<div class="dash"></div>'+cajaTotal;
   h += '<div class="dash"></div>';
   h += '<div class="c nota">Detalle completo en la app: Historial de cierres</div>';
   return h + '</body></html>';
@@ -11242,7 +11276,7 @@ function pintarCierresMes() {
         h += '<div class="hc-kpi"><span>Otros ingresos</span><b>'+_pesos(r.tot_ingresos)+'</b></div>';
         h += '<div class="hc-kpi neg"><span>Gastos</span><b>'+_pesos(r.tot_gastos)+'</b></div>';
         h += '<div class="hc-kpi abo"><span>Abonos guardados</span><b>'+_pesos(r.tot_abonos)+'</b><small>'+(r.num_abonos||0)+' abonos</small></div>';
-        h += '<div class="hc-kpi efe"><span>Efectivo en caja</span><b>'+_pesos(r.efectivo_en_caja)+'</b></div>';
+        h += '<div class="hc-kpi efe"><span>Efectivo en el cajón</span><b>'+_pesos(ingresadoCierre(r).efectivo)+'</b><small>con abonos y accesorios</small></div>';
         if(Number(r.tot_accesorios||0) > 0) h += '<div class="hc-kpi acc"><span>Accesorios (aparte)</span><b>'+_pesos(r.tot_accesorios)+'</b><small>'+(r.acc_det||[]).map(d=>d.c+' '+_escA(d.n)).join(', ')+'</small></div>';
         h += '</div>';
       }
@@ -12043,10 +12077,10 @@ function htmlReciboAbono(datos, abono, totalAbonado, pendiente, partes, cuando) 
   const fecha = dia.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
   const hora = dia.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Recibo Abono</title>'+
-  '<style>body{font-family:"Courier New",monospace;font-size:12px;color:#000;max-width:300px;margin:0 auto;padding:16px;}'+
+  '<style>body{'+LETRA_RECIBO+'max-width:300px;margin:0 auto;padding:12px;}'+
   '.center{text-align:center;}.bold{font-weight:bold;}.line{border-top:1px dashed #000;margin:8px 0;}'+
-  '.row{display:flex;justify-content:space-between;margin:3px 0;}'+
-  '.pend{font-size:14px;font-weight:bold;color:#cc6600;}@media print{button{display:none;}}</style></head><body>'+
+  '.row{display:flex;justify-content:space-between;gap:8px;margin:3px 0;}.row>span:last-child{text-align:right;}'+
+  '.pend{font-size:16px;font-weight:bold;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="center" style="margin-bottom:6px;"><img src="'+LOGO_B64+'" style="height:55px;width:auto;"></div>'+
   '<div class="center bold">'+EMPRESA.nombre+'</div>'+
   '<div class="center">'+EMPRESA.subtitulo+'</div>'+
