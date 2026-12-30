@@ -1093,11 +1093,17 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .mp-oculto{display:none!important}
 /* ===== Caja del día simple (cd-) ===== */
 .cd-total{background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(14,165,233,.12))!important;border:1px solid rgba(34,197,94,.45);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px}
-.cd-total span,.cd-efe span{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1!important;text-transform:uppercase;letter-spacing:.04em}
+.cd-total span{display:block;font-size:12.5px;font-weight:700;color:#cbd5e1!important;text-transform:uppercase;letter-spacing:.04em}
 .cd-total b{display:block;font-family:var(--mono);font-size:32px;font-weight:800;color:#4ade80!important;line-height:1.25}
-.cd-total small,.cd-efe small{font-size:12px;color:#94a3b8!important}
-.cd-efe{background:rgba(74,222,128,.07)!important;border:1.5px solid rgba(74,222,128,.45);border-radius:14px;padding:12px;text-align:center;margin:14px 0 10px}
-.cd-efe b{display:block;font-family:var(--mono);font-size:25px;font-weight:800;color:#4ade80!important;line-height:1.3}
+.cd-total small{font-size:12px;color:#94a3b8!important}
+.cd-efe{background:rgba(74,222,128,.07)!important;border:1.5px solid rgba(74,222,128,.45);border-radius:14px;padding:8px 14px;margin:0 0 10px}
+.cd-cuenta+.cd-efe{margin-top:12px}
+.cd-efe>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14px;color:#cbd5e1!important}
+.cd-efe b{font-family:var(--mono);font-size:15px;white-space:nowrap;color:#e2e8f0!important}.cd-efe b.cd-rojo{color:#f87171!important}
+.cd-efe .cd-ef-fin{border-top:1px solid rgba(74,222,128,.3);margin-top:4px;padding-top:9px;font-weight:800;color:#e2e8f0!important}.cd-efe .cd-ef-fin b{font-size:22px;color:#4ade80!important}
+.cd-letrero{border:1.5px solid rgba(34,197,94,.4);border-radius:18px;padding:12px;margin-bottom:20px;background:rgba(15,23,42,.6)!important}
+.cd-letrero .cd-medios{grid-template-columns:1fr 1fr;margin-bottom:14px}.cd-letrero .cd-medio.efectivo{grid-column:auto}.cd-letrero .cd-medio b,.cd-letrero .cd-medio.efectivo b{font-size:18px}
+.cd-letrero .cd-cuenta{margin-bottom:14px}.cd-letrero .cd-efe{margin-bottom:0}.cd-m-ab{cursor:default}.cd-m-ab b{color:#fbbf24!important}
 .cd-cuenta{background:var(--bg2)!important;border:1px solid var(--border);border-radius:14px;padding:8px 14px}
 .cd-cuenta>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:14px;color:#cbd5e1!important}
 .cd-cuenta b{font-family:var(--mono);font-size:15px;white-space:nowrap;color:#e2e8f0!important}.cd-cuenta b.cd-rojo{color:#f87171!important}
@@ -9622,7 +9628,7 @@ async function renderCajaDelDia(el) {
     };
 
     // Mismo orden, nombres y valores del recibo de cierre
-    let html = '<div class="cd-total" id="cd-total"><span>Total ingresado hoy</span><b>'+_pesos(ing.total)+'</b><small>'+_escH(horaDesde)+'</small></div>';
+    let html = htmlLetreroCaja(ing, g, r, horaDesde);
     html += '<div class="cd-tit">Lo que ingresó <small>Toca uno para ver el detalle</small></div>';
     const conAb = v => !esAccesorio(v) && abonoAplicadoVenta(v) > 0, nueva = v => !esAccesorio(v) && !conAb(v);
     html += grupo('serv', '', 'Servicios entregados', g.servicios.n, '', _pesos(g.servicios.v), deVentas('serv', activas.filter(v => nueva(v) && v.orden_id)));
@@ -9634,12 +9640,6 @@ async function renderCajaDelDia(el) {
     html += grupo('acc', 'cd-morado', 'Accesorios', r.num_accesorios, '', _pesos(r.tot_accesorios), deVentas('acc', activas.filter(esAccesorio)));
     if(ingresos.length) html += grupo('ing', '', 'Otros ingresos', ingresos.length, '', _pesos(r.tot_ingresos), ingresos.map(filaMov).join(''));
     if(anuladas.length) html += '<details class="cd-anuladas"><summary>'+anuladas.length+' venta'+(anuladas.length!==1?'s':'')+' anulada'+(anuladas.length!==1?'s':'')+' (no cuenta'+(anuladas.length!==1?'n':'')+')</summary>'+anuladas.map(cdFilaVenta).join('')+'</details>';
-
-    if(ing.medios.length) {
-      html += '<div class="cd-tit cd-tit-ap">Cómo pagaron <small>Toca uno para ver de dónde sale</small></div><div class="cd-medios">';
-      ing.medios.forEach(x => { html += '<button type="button" class="cd-medio '+_escH(x[3])+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+_escH(x[0])+'</span><b>'+_pesos(x[1])+'</b><span class="cd-medio-det">'+x[2].join('<br>')+'</span></button>'; });
-      html += '</div>';
-    }
 
     // Gastos, con el formulario para anotar gastos o ingresos adentro
     let fm = '';
@@ -9656,8 +9656,6 @@ async function renderCajaDelDia(el) {
     html += '<div class="cd-tit cd-tit-ap">Lo que salió</div>';
     html += grupo('mov', 'cd-gas', 'Gastos', gastos.length, 'Anotar gasto o ingreso', (totGastos?'−':'')+_pesos(totGastos), fm);
 
-    html += htmlEfectivoCajon(ing);
-    html += '<div class="cd-cuenta"><div><span>Total ingresado hoy</span><b>'+_pesos(ing.total)+'</b></div><div><span>Menos gastos</span><b class="cd-rojo">'+(totGastos?'−':'')+_pesos(totGastos)+'</b></div><div class="cd-cu-fin"><span>Ingresos menos gastos</span><b>'+_pesos(ing.total-totGastos)+'</b></div></div>';
     html += '<div style="margin-top:20px;"><button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #22c55e;color:#15803d;font-weight:700;" onclick="confirmarCierreTurno()">🔒 Cierre de turno</button></div>';
     el.innerHTML = html;
     llenarDetallesPago(el, activas);
@@ -10731,7 +10729,22 @@ async function confirmarCierreTurno() {
   ov.querySelector('#cd-cerrar-no').onclick = () => ov.remove();
 }
 function htmlEfectivoCajon(ing) {
-  return '<div class="cd-efe"><span>💵 Efectivo en el cajón</span><b>'+_pesos(ing.efectivo)+'</b>'+(ing.cuenta ? '<small>'+ing.cuenta+'</small>' : '')+'</div>';
+  const e = ing.ef;
+  return '<div class="cd-efe">'+(e ? '<div><span>Entró en efectivo</span><b>'+_pesos(e.entro)+'</b></div><div><span>Menos gastos pagados en efectivo</span><b class="cd-rojo">'+(e.gastos?'−':'')+_pesos(e.gastos)+'</b></div>' : '')
+    + '<div class="cd-ef-fin"><span>💵 Efectivo que debe haber en el cajón</span><b>'+_pesos(ing.efectivo)+'</b></div></div>';
+}
+// Letrero de arriba en Caja del día: toda la cuenta del turno en un solo cuadro.
+// Los medios de pago suman el total; los abonos son parte de ese mismo total, por eso van en su propio renglón.
+function htmlLetreroCaja(ing, g, r, sub) {
+  const gas = Number(r.tot_gastos||0), tit = (t, s) => '<div class="cd-tit">'+t+(s?' <small>'+s+'</small>':'')+'</div>';
+  let h = '<div class="cd-letrero"><div class="cd-total" id="cd-total"><span>Total ingresado hoy</span><b>'+_pesos(ing.total)+'</b><small>'+_escH(sub)+'</small></div>';
+  if(ing.medios.length) h += tit('Cómo entró esa plata')+'<div class="cd-medios">'
+    + ing.medios.map(x => '<button type="button" class="cd-medio '+_escH(x[3])+'" onclick="this.classList.toggle(\'on\')"><span class="cd-medio-n">'+_escH(x[0])+'</span><b>'+_pesos(x[1])+'</b><span class="cd-medio-det">'+x[2].join('<br>')+'</span></button>').join('')+'</div>';
+  h += tit('De ese total, en abonos', 'ya están sumados arriba')+'<div class="cd-medios">'
+    + '<div class="cd-medio cd-m-ab"><span class="cd-medio-n">Abonos recibidos</span><b>'+_pesos(r.tot_abonos)+'</b></div>'
+    + '<div class="cd-medio cd-m-ab"><span class="cd-medio-n">Abonos entregados</span><b>'+_pesos(g.entregados.v)+'</b></div></div>';
+  h += tit('La cuenta')+'<div class="cd-cuenta"><div><span>Total de ingresos</span><b>'+_pesos(ing.total)+'</b></div><div><span>Menos gastos</span><b class="cd-rojo">'+(gas?'−':'')+_pesos(gas)+'</b></div><div class="cd-cu-fin"><span>Ingresos menos gastos</span><b>'+_pesos(ing.total-gas)+'</b></div></div>';
+  return h+tit('Y de eso, en efectivo')+htmlEfectivoCajon(ing)+'</div>';
 }
 
 // Todo lo del turno actual. r tiene el mismo formato que se guarda en el cierre, así que Caja del día,
@@ -10968,7 +10981,9 @@ function ingresadoCierre(r) {
   // La cuenta "recibido − gastos" solo se muestra si el cierre guardó todo el detalle y da exacto.
   const gEf = (r.gastos_det||[]).filter(g => (g.m||'efectivo') === 'efectivo').reduce((s,g) => s+n(g.v), 0);
   const cuenta = gEf > 0 && n(met.efectivo) - gEf === efectivo ? _pesos(met.efectivo)+' recibido − '+_pesos(gEf)+' de gastos' : '';
-  return {items, total, medios, efectivo, cuenta};
+  // Lo mismo, por renglones: entró en efectivo − gastos pagados en efectivo = lo que debe haber
+  const ef = n(met.efectivo) - gEf === efectivo ? {entro:n(met.efectivo), gastos:gEf} : null;
+  return {items, total, medios, efectivo, cuenta, ef};
 }
 function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
