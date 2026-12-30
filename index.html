@@ -6271,25 +6271,36 @@ function _cargarHtml2canvas() {
 }
 // Dibuja el recibo en un marco aislado (sin los estilos oscuros de la app) y devuelve un PNG.
 // WhatsApp encoge las fotos por el lado más largo: un recibo muy alto llega angosto y borroso.
-// Si es muy alto se acomoda en dos columnas (corta en la línea punteada o el renglón más cercano a la mitad).
+// Si es muy alto se acomoda en 2 a 4 columnas, cortando solo en una línea punteada o entre dos renglones de una lista (.it).
+// Devuelve cuántas columnas quedaron.
 function _reciboEnColumnas(doc) {
   const b = doc.body, hijos = [...b.children], alto = b.scrollHeight;
-  if(alto < 850 || hijos.length < 6) return false;
-  const cortes = hijos.map((e, i) => ({i, y: e.offsetTop, raya: e.classList.contains('dash')})).slice(1);
-  // Dejar el corte en una raya si queda cerca de la mitad; si no, en un renglón que no sea la nota ("Por: …") del anterior.
-  const cerca = l => l.sort((x, y) => Math.abs(x.y-alto/2) - Math.abs(y.y-alto/2))[0];
-  const raya = cerca(cortes.filter(c => c.raya && Math.abs(c.y-alto/2) < alto*0.1));
-  const corte = raya || cerca(cortes.filter(c => !hijos[c.i].classList.contains('nota')));
-  if(!corte) return false;
-  const cols = [hijos.slice(0, corte.i), hijos.slice(raya ? corte.i+1 : corte.i)].map((l, k) => {
+  if(alto < 850) return 1;
+  // Menos columnas si la diferencia es poca: el lado más largo es el que manda.
+  const lado = n => Math.max(n*332, alto/n);
+  let n = 1;
+  for(let k = 2; k <= 4; k++) if(lado(k) < lado(n)*0.92) n = k;
+  const es = (e, c) => !!e && e.classList.contains(c), raya = e => es(e,'dash') || es(e,'line');
+  const cortes = hijos.map((e, i) => ({i, y: e.offsetTop, r: raya(e)})).filter(c => c.i && (c.r || (es(hijos[c.i],'it') && es(hijos[c.i-1],'it'))));
+  const usados = [];
+  for(let k = 1; k < n; k++) {
+    const ult = usados.length ? usados[usados.length-1].i : 0, meta = alto*k/n;
+    const dist = c => Math.abs(c.y-meta)*(c.r ? 0.6 : 1);
+    const c = cortes.filter(x => x.i > ult+1).sort((x, y) => dist(x)-dist(y))[0];
+    if(c) usados.push(c);
+  }
+  if(!usados.length) return 1;
+  const ini = [{i:0}].concat(usados);
+  const cols = ini.map((c, k) => {
     const d = doc.createElement('div');
     d.style.cssText = 'width:300px;flex:none;'+(k ? 'border-left:1px dashed #000;padding-left:16px;margin-left:16px;' : '');
-    l.forEach(e => d.appendChild(e));
+    hijos.slice(c.r ? c.i+1 : c.i, ini[k+1] ? ini[k+1].i : undefined).forEach(e => d.appendChild(e));
+    if(c.r) hijos[c.i].remove();
     return d;
   });
-  b.style.cssText = 'display:flex;align-items:stretch;max-width:none;width:633px;margin:0;';
+  b.style.cssText = 'display:flex;align-items:stretch;max-width:none;width:'+(cols.length*333-33)+'px;margin:0;';
   cols.forEach(d => b.appendChild(d));
-  return true;
+  return cols.length;
 }
 async function _imagenDeRecibo(html, nombre) {
   await _cargarHtml2canvas();
@@ -6301,7 +6312,8 @@ async function _imagenDeRecibo(html, nombre) {
     await new Promise(ok => { fr.onload = ok; fr.srcdoc = html; document.body.appendChild(fr); });
     const doc = fr.contentDocument;
     await Promise.all([...doc.images].map(im => im.decode ? im.decode().catch(() => {}) : null));
-    if(_reciboEnColumnas(doc)) fr.style.width = '657px';
+    const nCols = _reciboEnColumnas(doc);
+    if(nCols > 1) fr.style.width = (nCols*333-9)+'px';
     fr.style.height = doc.body.scrollHeight+'px';
     const cv = await window.html2canvas(doc.body, {scale:4, backgroundColor:'#ffffff', logging:false});
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
@@ -10960,7 +10972,7 @@ async function cierreCajaTurno() {
   // Ventas del turno que terminaron de pagar con abonos guardados (orden o encargo): detalle de cada abono
   const ventasConAb = ventas.filter(v => abonoAplicadoVenta(v) > 0);
   const abPrevios = ventasConAb.length ? await abonosPreviosDeVentas(ventasConAb).catch(() => ({})) : {};
-  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).concat(ventasConAb.map(v => v.orden_id)).filter(Boolean))];
+  const idsAbOrd = [...new Set(abonos.map(a => { try { return JSON.parse(a.concepto).orden_id; } catch(e) { return null; } }).concat(ventas.map(v => v.orden_id)).filter(Boolean))];
   if(idsAbOrd.length) {
     try {
       const rO = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+idsAbOrd.map(i=>'"'+i+'"').join(',')+')', {headers:H});
@@ -10984,6 +10996,7 @@ async function cierreCajaTurno() {
     tot_accesorios: accTurno.total, num_accesorios: accTurno.num,
     acc_por_metodo: accTurno.porMetodo,
     acc_det: accTurno.det.map(d => ({n: d.n, c: d.c, v: d.v})),
+    ...detalleVentasCierre(ventasTurno, nomOrden, servOrden, abPrevios),
     cerrado_por: usuarioActual?.nombre || '',
     gastos_det: gastos.map(g => ({c: g.concepto||'', v: Number(g.valor||0), m: g.metodo_pago||'efectivo'})),
     pagados_det: ventasConAb.map(v => {
@@ -11049,6 +11062,59 @@ function hojaReciboCierre(r, recienCerrado) {
     mensaje: msgCierre(r)
   });
 }
+// Detalle para el recibo: cada servicio, venta de mostrador y accesorio con qué se hizo, cómo pagó y cuánto entró hoy.
+// {c: quién, m: medio, d: qué se hizo, v: lo que entró hoy}; si ya había abonado: t (valor total) y ab (cada abono).
+function detalleVentasCierre(ventasTurno, nomOrden, servOrden, abPrevios) {
+  const lin = v => {
+    const enc = v.orden_id ? '' : encargoDeVenta(v), acc = esAccesorio(v);
+    const que = (v.items||[]).map(i => (Number(i.cantidad||1) > 1 ? i.cantidad+' x ' : '')+String(i.nombre||'').replace(/\s*\(encargo [^)]*\)/,'').trim()).filter(Boolean).join(', ') || String(servOrden[v.orden_id]||'').replace(/^Otro:\s*/,'');
+    const quien = [v.orden_id || (enc ? 'Encargo '+enc : ''), String(v.cliente_nombre || nomOrden[v.orden_id] || '').trim()].filter(Boolean).join(' · ');
+    const x = {c: quien, m: partesPagoVenta(v).map(p => nombreMetodo(p[0])).join(' + '), d: que.length > 200 ? que.slice(0,199)+'…' : que, v: acc ? Number(v.total||0) : cobradoVenta(v)};
+    if(!acc && abonoAplicadoVenta(v) > 0) { x.t = Number(v.total||0); x.ab = lineasAbonosVenta(v, (abPrevios||{})[v.id || v.orden_id || enc]); }
+    return x;
+  };
+  const l = ventasTurno.filter(v => v.tipo !== 'anulada').sort((a,b) => Date.parse(a.fecha) - Date.parse(b.fecha));
+  return {
+    serv_det: l.filter(v => !esAccesorio(v) && v.orden_id).map(lin),
+    most_det: l.filter(v => !esAccesorio(v) && !v.orden_id).map(lin),
+    accv_det: l.filter(esAccesorio).map(lin)
+  };
+}
+// Cierres guardados antes de tener este detalle: se arma con las ventas de ese turno.
+// Cada parte se usa solo si suma exactamente lo que quedó guardado en el cierre (una venta pudo corregirse después).
+async function completarDetalleCierre(r, desde, hasta) {
+  if(r.serv_det || !desde || !hasta) return r;
+  try {
+    const H = {'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+    const rv = await fetch(SUPA_URL+'/rest/v1/ventas?select=total,pago_efectivo,pago_nequi,pago_daviplata,pago_transferencia,pago_tarjeta,items,cliente_nombre,fecha,tipo,orden_id&fecha=gte.'+encodeURIComponent(desde)+'&fecha=lte.'+encodeURIComponent(hasta), {headers:H});
+    if(!rv.ok) return r;
+    const ventas = await rv.json(), nom = {}, serv = {};
+    const ids = [...new Set(ventas.map(v => v.orden_id).filter(Boolean))];
+    if(ids.length) {
+      const ro = await fetch(SUPA_URL+'/rest/v1/ordenes?select=id,nombre,servicio&id=in.('+ids.map(i=>'"'+i+'"').join(',')+')', {headers:H});
+      if(ro.ok) (await ro.json()).forEach(o => { nom[o.id] = o.nombre||''; serv[o.id] = o.servicio||''; });
+    }
+    const conAb = ventas.filter(v => v.tipo !== 'anulada' && !esAccesorio(v) && abonoAplicadoVenta(v) > 0);
+    const det = detalleVentasCierre(ventas, nom, serv, conAb.length ? await abonosPreviosDeVentas(conAb).catch(() => ({})) : {});
+    const cuadra = (l, n, t) => l.length === Number(n||0) && l.reduce((s,x) => s+x.v, 0) === Number(t||0);
+    const x = {...r};
+    if(cuadra(det.serv_det, r.num_servicios, r.tot_ventas_servicios)) x.serv_det = det.serv_det;
+    if(cuadra(det.most_det, r.num_mostrador, r.tot_ventas_mostrador)) x.most_det = det.most_det;
+    if(cuadra(det.accv_det, r.num_accesorios, r.tot_accesorios)) x.accv_det = det.accv_det;
+    return x;
+  } catch(e) { return r; }
+}
+// Las listas de abajo del recibo, en el mismo orden de arriba. Cada una lleva su total.
+function seccionesCierre(r) {
+  const sec = [
+    {t:'SERVICIOS ENTREGADOS', tt:'TOTAL SERVICIOS', n:r.num_servicios, v:r.tot_ventas_servicios, l:r.serv_det},
+    {t:'VENTAS MOSTRADOR', tt:'TOTAL MOSTRADOR', n:r.num_mostrador, v:r.tot_ventas_mostrador, l:r.most_det},
+    {t:'ABONOS DE HOY', tt:'TOTAL ABONOS', n:r.num_abonos, v:r.tot_abonos, l:(r.abonos_det||[]).map(a => ({c:a.c, m:nombreMetodo(a.m||'efectivo'), d:a.p, v:a.v}))},
+    {t:'ACCESORIOS', tt:'TOTAL ACCESORIOS', n:r.num_accesorios, v:r.tot_accesorios, l:r.accv_det || (r.acc_det||[]).map(d => ({c:d.c+' x '+d.n, v:d.v}))}
+  ];
+  // Mostrador y accesorios casi nunca tienen nombre de cliente: ahí lo primero es qué se vendió.
+  return sec.filter(x => (x.l||[]).length).map(x => ({...x, l:x.l.map(y => y.c ? y : {...y, c:y.d||'Venta', d:''})}));
+}
 // Todo lo que ingresó en el turno en UN solo total (servicios + mostrador + abonos + accesorios + otros ingresos),
 // con cada ítem y por medio de pago. Lo usan el recibo impreso, la imagen y el texto de WhatsApp.
 // efectivo = TODO el efectivo que debe haber: ventas y servicios + abonos + accesorios + ingresos − gastos en efectivo.
@@ -11084,7 +11150,7 @@ function msgCierre(r) {
   const $ = _pesos, nomMet = k => nombreMetodo(k||'efectivo');
   const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
   const ing = ingresadoCierre(r), totG = Number(r.tot_gastos||0);
-  const totAb = Number(r.tot_abonos||0), totAp = Number(r.tot_abonos_aplicados||0);
+  const totAp = Number(r.tot_abonos_aplicados||0);
   let m = '🧾 *CIERRE DE CAJA* · '+EMPRESA.nombre+'\n';
   if(r.fecha_dia) m += '📅 '+r.fecha_dia+'\n';
   m += '🕐 '+(r.desde||'—')+' → '+(r.hasta||'—')+'\n';
@@ -11097,17 +11163,16 @@ function msgCierre(r) {
   gastosD.forEach(g => { m += '• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+': -'+$(g.v)+'\n'; });
   m += '\n💵 *EFECTIVO EN EL CAJÓN: '+$(ing.efectivo)+'*\n';
   if(ing.cuenta) m += '_'+ing.cuenta+'_\n';
-  if(totAb > 0) {
-    m += '\n━━━━━━━━━━━━\n*ABONOS DE HOY'+cant(r.num_abonos)+'*\n';
-    (r.abonos_det||[]).forEach(a => { m += '• '+a.c+' · '+nomMet(a.m)+': '+$(a.v)+'\n'; if(a.p) m += '   _Por: '+a.p+'_\n'; });
-    m += '*Total abonos: '+$(totAb)+'*\n';
-  }
-  if(Number(r.tot_accesorios||0) > 0) {
-    m += '\n━━━━━━━━━━━━\n*ACCESORIOS DE HOY'+cant(r.num_accesorios)+'*\n';
-    (r.acc_det||[]).forEach(d => { m += '• '+d.c+' x '+d.n+': '+$(d.v)+'\n'; });
-    m += '*Total accesorios: '+$(r.tot_accesorios)+'*\n';
-  }
-  if(totAp > 0) {
+  seccionesCierre(r).forEach(x => {
+    m += '\n━━━━━━━━━━━━\n*'+x.t+cant(x.n)+'*\n';
+    x.l.forEach(y => {
+      m += '• '+y.c+(y.m ? ' · '+y.m : '')+': '+$(y.v)+'\n';
+      if(y.d) m += '   _'+y.d+'_\n';
+      if(y.t) { m += '   Valor total '+$(y.t)+'. Ya había abonado:\n'; (y.ab||[]).forEach(a => { m += '   - '+a.t+': '+$(a.v)+'\n'; }); }
+    });
+    m += '*'+x.tt+': '+$(x.v)+'*\n';
+  });
+  if(totAp > 0 && !(r.serv_det && r.most_det)) {
     const pagD = r.pagados_det || [];
     m += '\n━━━━━━━━━━━━\n*ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'*\n_Solo para consultar. En el total de hoy está lo que pagaron hoy._\n';
     pagD.forEach(x => {
@@ -11132,13 +11197,10 @@ function imprimirCierreTurno(r) {
 }
 // Diseño del recibo de cierre. Lo usan la impresión y la imagen que se envía por WhatsApp.
 function htmlCierreTurno(r) {
-  // Recibo CORTO: el detalle de cada venta/gasto se ve en la app (Historial de cierres).
   const $ = n => '$' + Number(n||0).toLocaleString('es-CO');
   const metodos = {efectivo:'Efectivo',nequi:'Nequi',daviplata:'Daviplata',transferencia:'Transferencia',tarjeta:'Tarjeta'};
   const ing = ingresadoCierre(r);
   const totGastos = Number(r.tot_gastos||0);
-  const totAbonos = Number(r.tot_abonos||0);
-  const numAbonos = Number(r.num_abonos||0);
   const totAplic = Number(r.tot_abonos_aplicados||0);
   const cant = n => (n===undefined||n===null) ? '' : ' ('+n+')';
   const fecha = r.fecha_dia || new Date().toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'long',year:'numeric',timeZone:'America/Bogota'});
@@ -11147,7 +11209,7 @@ function htmlCierreTurno(r) {
   let h = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cierre de caja</title>';
   h += '<style>body{'+LETRA_RECIBO+'max-width:300px;margin:0 auto;padding:12px;}';
   h += '.c{text-align:center;}.b{font-weight:bold;}.dash{border-top:1px dashed #000;margin:7px 0;}';
-  h += '.row{display:flex;justify-content:space-between;gap:8px;margin:2px 0;}.row>span:last-child{white-space:nowrap;}.sub{padding-left:10px;}.row .sub{display:block;}';
+  h += '.row{display:flex;justify-content:space-between;gap:8px;margin:2px 0;}.row>span:last-child{white-space:nowrap;}.sub{padding-left:10px;}.row .sub{display:block;}.det{padding-left:20px;margin-bottom:3px;}';
   h += '.box{border:2px solid #000;padding:8px;margin:8px 0;text-align:center;}.big{font-size:24px;font-weight:bold;}';
   h += '.nota{font-size:12.5px;}@media print{button{display:none;}}</style></head><body>';
   h += '<div class="c b" style="font-size:18px;">'+EMPRESA.nombre+'</div>';
@@ -11169,33 +11231,32 @@ function htmlCierreTurno(r) {
   h += fila('GASTOS'+cant(r.num_gastos!==undefined ? r.num_gastos : (gastosD.length||undefined)), totGastos>0 ? '-'+$(totGastos) : $(0), 'b');
   gastosD.forEach(g => { h += fila('<span class="sub">• '+(g.c||'Gasto')+(g.m && g.m!=='efectivo' ? ' ('+nomMet(g.m)+')' : '')+'</span>', '-'+$(g.v)); });
   h += '<div class="box"><div>EFECTIVO EN EL CAJÓN</div><div class="big">'+$(ing.efectivo)+'</div>'+(ing.cuenta ? '<div class="nota">'+ing.cuenta+'</div>' : '')+'</div>';
-  const abonosD = r.abonos_det || [];
-  if(totAbonos>0) {
-    h += '<div class="dash"></div><div class="b">ABONOS DE HOY'+cant(numAbonos)+'</div>';
-    abonosD.forEach(a => {
-      h += fila('<span class="sub">• '+a.c+' · '+nomMet(a.m)+'</span>', $(a.v));
-      if(a.p) h += '<div class="sub nota" style="padding-left:22px;margin-bottom:3px;">Por: '+a.p+'</div>';
+  seccionesCierre(r).forEach(x => {
+    h += '<div class="dash"></div><div class="b">'+x.t+cant(x.n)+'</div>';
+    x.l.forEach(y => {
+      h += '<div class="it">'+fila('<span class="sub">• '+_escH(y.c)+(y.m ? ' · '+y.m : '')+'</span>', $(y.v));
+      if(y.d) h += '<div class="nota det">'+_escH(y.d)+'</div>';
+      if(y.t) {
+        h += '<div class="nota det">Valor total '+$(y.t)+'. Ya había abonado:</div>';
+        (y.ab||[]).forEach(a => { h += '<div class="nota det">- '+a.t+': '+$(a.v)+'</div>'; });
+      }
+      h += '</div>';
     });
-    h += fila('TOTAL ABONOS', $(totAbonos), 'b');
-  }
-  if(Number(r.tot_accesorios||0) > 0) {
-    h += '<div class="dash"></div><div class="b">ACCESORIOS DE HOY'+cant(r.num_accesorios)+'</div>';
-    (r.acc_det||[]).forEach(d => { h += fila('<span class="sub">• '+d.c+' x '+d.n+'</span>', $(d.v)); });
-    h += fila('TOTAL ACCESORIOS', $(r.tot_accesorios), 'b');
-  }
-  if(totAplic>0) {
+    h += fila(x.tt, $(x.v), 'b');
+  });
+  if(totAplic>0 && !(r.serv_det && r.most_det)) {
     // Sin recuadro ni total: esa plata ya se contó el día que la abonaron.
     const pagD = r.pagados_det || [];
     h += '<div class="dash"></div><div class="b">ENTREGADOS QUE YA HABÍAN ABONADO'+(pagD.length ? cant(pagD.length) : '')+'</div>';
     h += '<div class="nota">Solo para consultar. En el total de hoy está lo que pagaron hoy.</div>';
     pagD.forEach(x => {
-      h += '<div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
+      h += '<div class="it"><div style="margin-top:6px;" class="b">'+x.o+(x.c ? ' · '+x.c : '')+'</div>';
       if(x.p) h += '<div class="nota">'+x.p+'</div>';
       h += fila('<span class="sub">Valor total</span>', $(x.t));
       h += '<div class="sub">Ya había abonado:</div>';
       (x.ab||[]).forEach(a => { h += fila('<span class="sub">&nbsp;&nbsp;'+a.t+'</span>', $(a.v)); });
       if(Number(x.h) > 0) h += fila('<span class="sub">Pagó hoy'+(x.hm ? ' ('+x.hm+')' : '')+'</span>', $(x.h));
-      h += '<div class="sub b">✓ PAGADO COMPLETO</div>';
+      h += '<div class="sub b">✓ PAGADO COMPLETO</div></div>';
     });
   }
   h += '<div class="dash"></div>'+cajaTotal;
@@ -11301,6 +11362,8 @@ async function reimprimir(id) {
   let resumen = {};
   try { const raw = rows[0].concepto||''; resumen = JSON.parse(raw.startsWith('CIERRE:') ? raw.slice(7) : raw); } catch(e) {}
   if(!resumen.cerrado_por) resumen.cerrado_por = rows[0].created_by || '';
+  const cHist = _hcCierres.find(c => String(c.id) === String(id));
+  if(cHist) resumen = await completarDetalleCierre(resumen, cHist._desde, cHist.fecha);
   hojaReciboCierre(resumen, false);
 }
 
