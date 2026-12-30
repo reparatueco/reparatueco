@@ -785,6 +785,45 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
 .sr-item{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#e2e8f0!important}.sr-item span{flex:1}.sr-item b{font-family:var(--mono);color:#4ade80!important}
 .sr-total{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;color:#94a3b8!important}.sr-total b{font-family:var(--mono);font-size:22px;color:#4ade80!important}.sr-total small{font-size:11px}
 .vt-recibo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:-6px 0 16px;cursor:pointer}.vt-recibo input{width:18px;height:18px}
+/* ===== Agenda de citas ===== */
+@keyframes agLate{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(251,191,36,.28)}}
+@keyframes agLateR{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(248,113,113,.32)}}
+.ag-late{animation:agLate 1.6s ease-in-out infinite}.ag-late.rojo{animation-name:agLateR}
+/* Las cajas grandes solo laten en el borde, para que el texto se lea bien */
+@keyframes agBorde{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 0 4px rgba(251,191,36,.4)}}
+@keyframes agBordeR{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 0 4px rgba(248,113,113,.45)}}
+.ag-caja.ag-late,.ag-home.ag-late{animation-name:agBorde}.ag-caja.ag-late.rojo,.ag-home.ag-late.rojo{animation-name:agBordeR}
+.ag-num{margin-left:auto;background:#fbbf24!important;color:#1c1400!important;border-radius:999px;font-size:11px;font-weight:800;min-width:20px;padding:2px 6px;text-align:center}.ag-num.rojo{background:#f87171!important;color:#2a0505!important}
+.nav-item.ag-punto{position:relative}.nav-item.ag-punto::after{content:'';position:absolute;top:6px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#fbbf24;animation:agLate 1.6s ease-in-out infinite}.nav-item.ag-punto.rojo::after{background:#f87171;animation-name:agLateR}
+.ag-home{display:flex;align-items:center;gap:12px;background:#111827!important;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.ag-home.ag-late{border-color:rgba(251,191,36,.55)}.ag-home.ag-late.rojo{border-color:rgba(248,113,113,.6)}
+.ag-home-ico{width:40px;height:40px;border-radius:11px;background:rgba(56,189,248,.14)!important;color:#38bdf8!important;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ag-home-t{flex:1;min-width:0}.ag-home-t b{display:block;font-size:14.5px;color:#f1f5f9!important}.ag-home-t>span{font-size:12px;color:#94a3b8!important}
+.ag-home-al{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.ag-al{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:#fbbf24!important;background:rgba(251,191,36,.14)!important}.ag-al.rojo{color:#f87171!important;background:rgba(248,113,113,.14)!important}
+.ag-barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.ag-barra .ad-btn{flex:1}.ag-barra .ad-btn2:disabled{cursor:default;opacity:.8}
+.ag-caja{border:1px solid rgba(251,191,36,.5);background:#111a2e!important;border-radius:14px;padding:12px;margin-bottom:14px}.ag-caja.rojo{border-color:rgba(248,113,113,.55)}
+.ag-caja-t{font-size:14px;font-weight:800;color:#fbbf24!important;margin-bottom:8px}.ag-caja.rojo .ag-caja-t{color:#fca5a5!important}
+.ag-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0b1222!important;border-radius:10px;padding:10px;margin-top:7px;cursor:pointer}
+.ag-info{flex:1;min-width:140px}.ag-info b{display:flex;align-items:center;gap:7px;font-size:14px;color:#e2e8f0!important}.ag-info small{display:block;font-size:12px;color:#94a3b8!important;margin-top:2px}
+.ag-bola{width:9px;height:9px;border-radius:50%;background:#fbbf24!important;flex-shrink:0}.ag-bola.rojo{background:#f87171!important}
+.ag-bts{display:flex;gap:6px;flex-wrap:wrap}.ag-bts .ad-btn2{padding:8px 11px;font-size:12.5px}
+.ag-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(37,211,102,.14)!important;border:1px solid rgba(37,211,102,.45);color:#4ade80!important;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.ag-wa svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.ag-sem{display:flex;align-items:stretch;gap:6px;margin-bottom:12px}.ag-flecha{background:none!important;border:none;color:#67e8f9!important;font-size:26px;width:26px;flex-shrink:0;cursor:pointer;padding:0}
+.ag-dias{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;min-width:0}
+.ag-dia{background:#111a2e!important;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:8px 0;font-family:var(--sans);cursor:pointer;min-width:0}
+.ag-dia span{display:block;font-size:11px;font-weight:700;color:#94a3b8!important}.ag-dia b{display:block;font-size:18px;color:#e2e8f0!important;line-height:1.3}.ag-dia small{font-size:11px;font-weight:700;color:#4ade80!important}
+.ag-dia.lleno small{color:#f87171!important}.ag-dia.dom:not(.on){opacity:.5}.ag-dia.on{border-color:#38bdf8;background:rgba(56,189,248,.16)!important}
+.ag-dia-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 9px}.ag-dia-t b{font-size:15px;color:#e2e8f0!important}.ag-dia-t span{font-size:12px;color:#94a3b8!important}
+.ag-cita{display:flex;align-items:center;gap:12px;background:#111a2e!important;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer}.ag-cita.hecha{opacity:.65}
+.ag-hora{width:62px;flex-shrink:0;font-family:var(--mono);font-size:16px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ag-hora small{display:block;font-family:var(--sans);font-size:11px;font-weight:600;color:#94a3b8!important}
+.ag-llego{padding:10px 14px!important;font-size:13px!important}
+.ag-det>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.ag-det span{color:#94a3b8!important}.ag-det b{color:#e2e8f0!important;text-align:right}
+.ag-det-b{display:flex;flex-direction:column;gap:9px;margin-top:14px}.ag-det-b .ag-wa{padding:11px;font-size:13.5px}
+.ag-det-b .iv-check{display:flex;padding:4px 0}
+.ag-lbl{display:flex;flex-direction:column;gap:8px;font-size:13.5px;font-weight:700;color:#cbd5e1!important}
+.ag-ayuda{font-size:12.5px;line-height:1.5;color:#94a3b8!important;margin:2px 0}.ag-ayuda.lleno{color:#fbbf24!important;font-weight:700}.ag-ayuda.ok{color:#4ade80!important;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ag-late,.nav-item.ag-punto::after{animation:none!important}}
 /* ===== Cotizaciones ===== */
 .ct-num{width:64px;flex-shrink:0;font-family:var(--mono);font-size:13px;font-weight:800;color:#67e8f9!important;line-height:1.2}.ct-num small{display:block;font-family:var(--sans);font-size:10.5px;font-weight:600;color:#94a3b8!important}
 .ct-est{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;vertical-align:middle}
@@ -1162,6 +1201,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
       <button class="sidebar-nav-item" id="nav-panel" onclick="goScreen('panel',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Órdenes
       </button>
+      <button class="sidebar-nav-item" id="nav-agenda" onclick="goScreen('agenda',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>Agenda <span class="ag-num" id="ag-badge" style="display:none"></span>
+      </button>
       <button class="sidebar-nav-item" id="nav-cotizaciones" onclick="goScreen('cotizaciones',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M14.5 12.2c-.4-.7-1.3-1-2.5-1-1.4 0-2.3.6-2.3 1.5 0 2.2 4.8 1.2 4.8 3.4 0 .9-1 1.6-2.5 1.6-1.2 0-2.1-.4-2.6-1.1"/></svg>Cotizaciones
       </button>
@@ -1279,6 +1321,9 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
         <button type="button" id="home-busca-x" onclick="const i=document.getElementById('home-busca-input');i.value='';buscarOrdenHome('');i.focus();" aria-label="Borrar">✕</button>
       </div>
       <div id="home-busca-res"></div>
+
+      <!-- Agenda: citas de hoy y alertas que parpadean -->
+      <div id="home-agenda"></div>
 
       <!-- Anotar un gasto mío (solo administrador) -->
       <div id="home-gasto"></div>
@@ -1631,6 +1676,15 @@ body.recepcion-mode .sb-items.solo-admin{display:none!important}
         </button>
       </div>
       <div id="inventario-contenido"></div>
+    </div>
+
+    <!-- AGENDA -->
+    <div id="screen-agenda" class="screen">
+      <div style="padding-top:4px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <button onclick="goScreen('home',document.getElementById('nav-home'))" class="ad-volver">‹ Inicio</button>
+        <div class="section-title" style="margin:0;">Agenda de citas</div>
+      </div>
+      <div id="agenda-contenido"></div>
     </div>
 
     <!-- COTIZACIONES -->
@@ -2694,6 +2748,7 @@ function goScreen(name, el) {
   if(name==='admin'){ renderAdmin(); }
   if(name==='inventario'){ renderScreenInventario(); }
   if(name==='cotizaciones'){ renderCotizaciones(); }
+  if(name==='agenda'){ renderAgenda(); }
   abrirGrupoDe(el);
   if(name==='config'){
     const sc = document.getElementById('screen-config');
@@ -3089,6 +3144,7 @@ async function guardarOrden() {
     if(error){ showToast('❌ '+error.message); btn.textContent='Guardar orden'; btn.disabled=false; prog.style.display='none'; return; }
     // Registrar cliente — silencioso, nunca bloquea el guardado
     try { await registrarCliente({nombre, apellido, tel, documento}); } catch(e) { console.warn('Cliente:', e.message); }
+    if(_citaParaOrden) { const cita = _citaParaOrden; _citaParaOrden = null; document.getElementById('rec-cita-aviso')?.remove(); await agUnirOrden(cita, ordenNum); }
     if(cotOrigen) { await cotMarcarOrden(cotOrigen, ordenNum); _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
     document.querySelector('#rec-gar-aviso .ad-x')?.remove(); // ya quedó unida: no se puede quitar
     actualizarBadge();
@@ -3117,6 +3173,317 @@ async function guardarOrden() {
   }
 }
 
+
+// ===== AGENDA DE CITAS =====
+// Tabla citas (supabase/15_agenda.sql). Los mensajes salen por WhatsApp con un toque; no se envía nada solo.
+// Alertas (parpadean hasta atenderlas): amarillo = falta recordar la cita; rojo = no vino y falta escribirle.
+const AG_ESPERA_DIAS = 3;      // días de espera entre el primer mensaje a quien no vino y el último intento
+const AG_HORA_INI = 9, AG_HORA_FIN = 19;
+const _AG_DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const _AG_MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let agCitas = [], agCupos = 5, agDia = null, agDesde = null, _agGuardando = false, _citaParaOrden = null, _agError = '';
+const _agHoy = () => new Date(Date.now() - 5*3600e3).toISOString().slice(0, 10);   // fecha de Colombia
+const _agD = f => new Date(f+'T12:00:00Z');
+const _agMas = (f, n) => { const d = _agD(f); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const _agFechaTxt = f => { const d = _agD(f); return _AG_DIA[d.getUTCDay()]+' '+d.getUTCDate()+' de '+_AG_MES[d.getUTCMonth()]; };
+const _agHora = h => { if(!h) return ''; const [a, m] = h.split(':').map(Number); return ((a % 12) || 12)+':'+String(m).padStart(2, '0')+(a < 12 ? ' a. m.' : ' p. m.'); };
+const _agHace = t => t ? Math.floor((Date.now() - new Date(t).getTime()) / 864e5) : null;
+const _agVeh = c => [c.marca, c.referencia].filter(Boolean).join(' ');
+const _agPuede = () => esAdminActual() || esRecepcionActual();
+// Próximo día de trabajo: el sábado se recuerda a los del lunes (domingo no se abre)
+const _agProximo = () => { const m = _agMas(_agHoy(), 1); return _agD(m).getUTCDay() === 0 ? _agMas(m, 1) : m; };
+function _agPorRecordar(c) {
+  // Si la cita se dio hoy mismo, el cliente ya sabe la fecha: no hace falta recordarle.
+  return c.estado === 'agendada' && !c.recordatorio_at && !!c.tel && c.fecha > _agHoy() && c.fecha <= _agProximo()
+    && new Date(new Date(c.agendada_at).getTime() - 5*3600e3).toISOString().slice(0, 10) < _agHoy();
+}
+const _agNoVino = c => c.estado === 'agendada' && c.fecha < _agHoy() && !(c.seguimiento2_at && _agHace(c.seguimiento2_at) >= AG_ESPERA_DIAS);
+const _agNoVinoTarea = c => _agNoVino(c) && (!c.seguimiento1_at || (!c.seguimiento2_at && _agHace(c.seguimiento1_at) >= AG_ESPERA_DIAS));
+
+async function agCargar() {
+  const H = {headers:{apikey:SUPA_KEY, Authorization:'Bearer '+SUPA_KEY}};
+  const [rc, ra] = await Promise.all([
+    fetchTodo(SUPA_URL+'/rest/v1/citas?select=*&fecha=gte.'+_agMas(_agHoy(), -90)+'&order=fecha.asc', H),
+    fetch(SUPA_URL+'/rest/v1/agenda_ajustes?select=cupos&id=eq.1', H)
+  ]);
+  if(!rc.ok) throw new Error(rc.status === 404 ? 'Falta crear la agenda en Supabase (archivo 15_agenda.sql)' : 'No se pudo leer la agenda (revisa el internet)');
+  agCitas = await rc.json();
+  if(ra.ok) { const a = await ra.json(); if(a[0]) agCupos = a[0].cupos; }
+}
+const _agOrden = l => l.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '99').localeCompare(b.hora || '99') || a.id - b.id);
+const _agDelDia = f => _agOrden(agCitas.filter(c => c.fecha === f && c.estado !== 'cancelada'));
+const agPorRecordar = () => _agOrden(agCitas.filter(_agPorRecordar));
+const agNoVinieron = () => _agOrden(agCitas.filter(_agNoVino));
+
+// ---------- Alertas: menú e Inicio ----------
+async function agActualizarAlertas() {
+  if(!_agPuede()) { agPintarAlertas(true); return; }
+  try { await agCargar(); agPintarAlertas(); } catch(e) { agPintarAlertas(true); }
+}
+function agPintarAlertas(ocultar) {
+  const nR = ocultar ? 0 : agPorRecordar().length, nN = ocultar ? 0 : agCitas.filter(_agNoVinoTarea).length;
+  const b = document.getElementById('ag-badge');
+  if(b) { b.style.display = nR + nN ? '' : 'none'; b.textContent = nR + nN; b.className = 'ag-num ag-late'+(nN ? ' rojo' : ''); }
+  // En el celular el menú está dentro de "Más"
+  const mas = document.getElementById('bn-mas'); if(mas) { mas.classList.toggle('ag-punto', nR + nN > 0); mas.classList.toggle('rojo', nN > 0); }
+  const el = document.getElementById('home-agenda'); if(!el) return;
+  if(ocultar) { el.innerHTML = ''; return; }
+  const hoy = agCitas.filter(c => c.fecha === _agHoy() && (c.estado === 'agendada' || c.estado === 'llego'));
+  const faltan = hoy.filter(c => c.estado === 'agendada').length;
+  el.innerHTML = '<div class="ag-home'+(nN ? ' ag-late rojo' : nR ? ' ag-late' : '')+'" onclick="goScreen(\'agenda\',document.getElementById(\'nav-agenda\'))">'
+    +'<div class="ag-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg></div>'
+    +'<div class="ag-home-t"><b>Agenda</b><span>'+(hoy.length ? 'Hoy: '+hoy.length+(hoy.length === 1 ? ' cita' : ' citas')+(faltan < hoy.length ? ' · '+(faltan ? 'faltan '+faltan : 'ya llegaron') : '') : 'Hoy no hay citas')+'</span>'
+    +(nR || nN ? '<div class="ag-home-al">'+(nN ? '<span class="ag-al rojo">'+nN+(nN === 1 ? ' no vino' : ' no vinieron')+'</span>' : '')+(nR ? '<span class="ag-al">'+nR+' por recordar</span>' : '')+'</div>' : '')+'</div>'
+    +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita()">＋ Cita</button></div>';
+}
+
+// ---------- Mensajes ----------
+function msgCita(tipo, c) {
+  const taller = cfg.nombre || 'ReparaTuEco', nom = String(c.nombre || '').trim().split(/\s+/)[0] || '';
+  const cuando = '*'+_agFechaTxt(c.fecha)+'*'+(c.hora ? ' a las *'+_agHora(c.hora)+'*' : '');
+  const datos = WA_LINEA+'\n📅 *Día:* '+_agFechaTxt(c.fecha)+'\n'+(c.hora ? '🕒 *Hora:* '+_agHora(c.hora)+'\n' : '')
+    +(_agVeh(c) ? '🛴 *Vehículo:* '+_agVeh(c)+'\n' : '')+(c.servicio ? '🔧 *Servicio:* '+c.servicio+'\n' : '')
+    +(cfg.dir ? '📍 *Dirección:* '+cfg.dir+'\n' : '')+WA_LINEA+'\n\n';
+  if(tipo === 'confirmacion') return '¡Hola '+nom+'! 👋\n\nTu cita en *'+taller+'* quedó agendada ✅\n'+datos+'Si no puedes venir, avísanos por aquí y te damos otra fecha. ¡Te esperamos! ⚡';
+  if(tipo === 'recordatorio') return '¡Hola '+nom+'! 👋\n\nTe recordamos tu cita en *'+taller+'*:\n'+datos+'¿Nos confirmas que vienes? Responde *SÍ*, o escríbenos si necesitas cambiar la fecha. 🙌';
+  if(tipo === 'seguimiento1') return '¡Hola '+nom+'! 👋\n\nTe esperábamos en *'+taller+'* el '+cuando+' y no te vimos. ¿Todo bien?\n\nSi todavía necesitas el servicio, dinos qué día te queda bien y te agendamos de nuevo. 🛴⚡';
+  return '¡Hola '+nom+'! 👋\n\nSeguimos pendientes de tu cita en *'+taller+'*. Si quieres que te guardemos un nuevo cupo, respóndenos por aquí. Si ya no lo necesitas, no hay problema. ¡Gracias! 🙌';
+}
+const _agUrlWa = (tipo, c) => 'https://api.whatsapp.com/send?phone='+_cotTel(c.tel)+'&text='+encodeURIComponent(msgCita(tipo, c));
+// Enlace de verdad (no window.open) para que el iPhone no lo bloquee
+const _agBotonWa = (tipo, c, txt, clase) => '<a class="ag-wa '+(clase || '')+'" href="'+_escA(_agUrlWa(tipo, c))+'" target="_blank" rel="noopener" onclick="event.stopPropagation();agMarcarEnviado(\''+tipo+'\','+c.id+')">'+_ICO_WA+txt+'</a>';
+async function _agCambiar(id, cambios) {
+  const r = await db.from('citas').update(cambios).eq('id', id).select();
+  if(r.error) throw r.error;
+  if(!r.data || !r.data.length) throw new Error('No se pudo guardar. Sal y vuelve a entrar con tu PIN.');
+  const i = agCitas.findIndex(c => c.id === id); if(i >= 0) agCitas[i] = r.data[0]; else agCitas.push(r.data[0]);
+  agRepintar();
+  return r.data[0];
+}
+function agRepintar() {
+  agPintarAlertas();
+  if(document.getElementById('screen-agenda')?.classList.contains('active')) agPintar();
+}
+function agMarcarEnviado(tipo, id) {
+  const col = {confirmacion:'confirmacion_at', recordatorio:'recordatorio_at', seguimiento1:'seguimiento1_at', seguimiento2:'seguimiento2_at'}[tipo];
+  // Espera un momento para no quitar el enlace mientras el celular abre WhatsApp
+  setTimeout(() => _agCambiar(id, {[col]: new Date().toISOString()}).catch(e => showToast('❌ '+(e.message || 'No se pudo guardar'))), 400);
+}
+
+// ---------- Pantalla ----------
+async function renderAgenda() {
+  const el = document.getElementById('agenda-contenido'); if(!el) return;
+  if(!agDia || agDia < _agHoy()) agDia = _agHoy();
+  agDesde = agDesde && agDesde >= _agHoy() ? agDesde : _agHoy();
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Cargando agenda...</div>';
+  try { await agCargar(); } catch(e) { el.innerHTML = '<div class="ad-vacio" style="color:#f87171">❌ '+_escA(e.message)+'</div>'; return; }
+  agRepintar();
+}
+function agVerDia(f) { agDia = f; if(f < agDesde || f > _agMas(agDesde, 6)) agDesde = f; agPintar(); }
+function agSemana(n) { const f = _agMas(agDesde, 7*n), h = _agHoy(); agDesde = n < 0 && f < h && agDesde > h ? h : f; agDia = agDesde; agPintar(); }
+function agPintar() {
+  const el = document.getElementById('agenda-contenido'); if(!el) return;
+  const hoy = _agHoy(), rec = agPorRecordar(), nov = agNoVinieron();
+  let h = '<div class="ag-barra"><button class="ad-btn" onclick="agAbrirCita()">＋ Nueva cita</button>'
+    +'<button class="ad-btn2" '+(esAdminActual() ? 'onclick="agAbrirCupos()"' : 'disabled')+'>'+agCupos+' citas por día'+(esAdminActual() ? ' · Cambiar' : '')+'</button></div>';
+  if(nov.length) {
+    const tarea = nov.some(_agNoVinoTarea);
+    h += '<div class="ag-caja rojo'+(tarea ? ' ag-late' : '')+'"><div class="ag-caja-t">No vinieron ('+nov.length+')</div>'
+      + nov.map(c => {
+        const t = _agNoVinoTarea(c), d = _agHace(c.seguimiento2_at || c.seguimiento1_at);
+        const est = c.seguimiento2_at ? 'Último mensaje '+_cliHace(c.seguimiento2_at) : c.seguimiento1_at ? 'Le escribiste '+_cliHace(c.seguimiento1_at)+(t ? ' y no ha vuelto' : '') : 'Falta escribirle';
+        return '<div class="ag-fila" onclick="agVer('+c.id+')"><div class="ag-info"><b>'+(t ? '<i class="ag-bola ag-late rojo"></i>' : '')+_escA(c.nombre)+'</b><small>Era el '+_agFechaTxt(c.fecha)+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small><small>'+est+'</small></div>'
+          +'<div class="ag-bts">'+(t && c.tel ? _agBotonWa(c.seguimiento1_at ? 'seguimiento2' : 'seguimiento1', c, c.seguimiento1_at ? 'Último intento' : 'Escribirle') : '')
+          +'<button class="ad-btn2" onclick="event.stopPropagation();agAbrirCita('+c.id+')">Otra fecha</button></div></div>';
+      }).join('')+'</div>';
+  }
+  if(rec.length) {
+    const dia = rec[0].fecha === _agMas(hoy, 1) ? 'Mañana' : 'El '+_AG_DIA[_agD(rec[0].fecha).getUTCDay()];
+    h += '<div class="ag-caja ag-late"><div class="ag-caja-t">'+dia+(rec.length === 1 ? ' viene 1 persona' : ' vienen '+rec.length+' personas')+': falta recordarles</div>'
+      + rec.map(c => '<div class="ag-fila" onclick="agVer('+c.id+')"><div class="ag-info"><b><i class="ag-bola ag-late"></i>'+_escA(c.nombre)+'</b><small>'+(_agHora(c.hora) || 'Sin hora fija')+(_agVeh(c) ? ' · '+_escA(_agVeh(c)) : '')+'</small></div><div class="ag-bts">'+_agBotonWa('recordatorio', c, 'Recordar')+'</div></div>').join('')+'</div>';
+  }
+  // Semana con cupos
+  h += '<div class="ag-sem"><button class="ag-flecha" onclick="agSemana(-1)" aria-label="Semana anterior">‹</button><div class="ag-dias">';
+  for(let i = 0; i < 7; i++) {
+    const f = _agMas(agDesde, i), n = _agDelDia(f).filter(c => c.estado !== 'cerrada').length, d = _agD(f);
+    h += '<button class="ag-dia'+(f === agDia ? ' on' : '')+(n >= agCupos ? ' lleno' : '')+(d.getUTCDay() === 0 ? ' dom' : '')+'" onclick="agVerDia(\''+f+'\')"><span>'+(f === hoy ? 'hoy' : _AG_DIA[d.getUTCDay()].slice(0, 3))+'</span><b>'+d.getUTCDate()+'</b><small>'+(n >= agCupos ? 'lleno' : n+'/'+agCupos)+'</small></button>';
+  }
+  h += '</div><button class="ag-flecha" onclick="agSemana(1)" aria-label="Semana siguiente">›</button></div>';
+  const l = _agDelDia(agDia), activas = l.filter(c => c.estado !== 'cerrada').length;
+  const t = _agFechaTxt(agDia);
+  h += '<div class="ag-dia-t"><b>'+(agDia === hoy ? 'Hoy, ' : '')+(agDia === hoy ? t : t[0].toUpperCase()+t.slice(1))+'</b><span>'+(activas >= agCupos ? 'Día lleno' : 'Quedan '+(agCupos - activas)+' cupos')+'</span></div>';
+  h += l.length ? l.map(agTarjeta).join('') : '<div class="ad-vacio">No hay citas este día.<br><button class="ad-btn2" style="margin-top:10px" onclick="agAbrirCita(null,\''+agDia+'\')">＋ Agendar aquí</button></div>';
+  el.innerHTML = h;
+}
+function agTarjeta(c) {
+  let tags = '';
+  if(c.estado === 'llego') tags += '<span class="iv-tag" style="color:#4ade80!important;border-color:rgba(74,222,128,.45)">Llegó'+(c.orden_id ? ' · '+_escA(c.orden_id) : '')+'</span>';
+  else if(c.estado === 'cerrada') tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">No vino</span>';
+  else if(c.confirmo) tags += '<span class="iv-tag" style="color:#4ade80!important;border-color:rgba(74,222,128,.45)">Confirmó que viene</span>';
+  else if(c.recordatorio_at) tags += '<span class="iv-tag amb">Recordado, sin respuesta</span>';
+  else if(!c.confirmacion_at) tags += '<span class="iv-tag">Sin avisarle la cita</span>';
+  if(c.veces_no_vino) tags += '<span class="iv-tag" style="color:#f87171!important;border-color:rgba(248,113,113,.5)">Ya faltó '+c.veces_no_vino+(c.veces_no_vino === 1 ? ' vez' : ' veces')+'</span>';
+  return '<div class="ag-cita'+(c.estado === 'agendada' ? '' : ' hecha')+'" onclick="agVer('+c.id+')"><div class="ag-hora">'+(c.hora ? _agHora(c.hora).replace(' ', '<small> ')+'</small>' : '<small>Sin hora</small>')+'</div>'
+    +'<div class="ag-info"><b>'+_escA(c.nombre)+'</b><small>'+_escA([_agVeh(c), c.servicio].filter(Boolean).join(' · ') || 'Sin detalles')+'</small><div class="iv-tags">'+tags+'</div></div>'
+    +(c.estado === 'agendada' && c.fecha <= _agHoy() ? '<button class="ad-btn ag-llego" onclick="event.stopPropagation();agLlego('+c.id+')">Llegó</button>' : '')+'</div>';
+}
+
+// ---------- Detalle ----------
+function agVer(id) {
+  const c = agCitas.find(x => x.id === id); if(!c) return;
+  const abierta = c.estado === 'agendada', paso = c.fecha < _agHoy();
+  let h = _invCab(_escA(c.nombre));
+  h += '<div class="ag-det"><div><span>Cuándo</span><b>'+_agFechaTxt(c.fecha)+(c.hora ? ', '+_agHora(c.hora) : '')+'</b></div>'
+    +(c.tel ? '<div><span>Teléfono</span><b>'+_escA(c.tel)+'</b></div>' : '')+(_agVeh(c) ? '<div><span>Vehículo</span><b>'+_escA(_agVeh(c))+'</b></div>' : '')
+    +(c.servicio ? '<div><span>Servicio</span><b>'+_escA(c.servicio)+'</b></div>' : '')+(c.nota ? '<div><span>Nota</span><b>'+_escA(c.nota)+'</b></div>' : '')
+    +(c.orden_id ? '<div><span>Orden</span><b>'+_escA(c.orden_id)+'</b></div>' : '')+'</div>';
+  if(c.orden_id) h += '<div class="iv-pie"><button class="ad-btn2" onclick="document.getElementById(\'ag-ver\').remove();abrirModalTecnico(\''+_escA(c.orden_id)+'\')">Abrir la orden</button></div>';
+  if(abierta) {
+    h += '<div class="ag-det-b">';
+    if(c.fecha <= _agHoy()) h += '<button class="ad-btn" onclick="agLlego('+id+')">Llegó: crear la orden</button>';
+    if(!paso) h += '<label class="iv-check"><input type="checkbox" '+(c.confirmo ? 'checked' : '')+' onchange="agConfirmo('+id+',this.checked)"> El cliente confirmó que viene</label>';
+    if(c.tel && !paso) h += _agBotonWa('confirmacion', c, c.confirmacion_at ? 'Enviar otra vez la cita' : 'Avisarle la cita')
+      + (c.fecha > _agHoy() ? _agBotonWa('recordatorio', c, c.recordatorio_at ? 'Recordar otra vez' : 'Enviar recordatorio') : '');
+    if(c.tel) h += '<a class="ad-btn2" style="text-align:center;text-decoration:none" href="tel:'+_escA(c.tel)+'">Llamar</a>';
+    h += '<button class="ad-btn2" onclick="agAbrirCita('+id+')">Cambiar fecha o datos</button>'
+      +'<button class="ad-btn2" onclick="agTerminar('+id+',\'llego\')">Sí vino, sin crear orden</button>'
+      +'<button class="ad-btn2 ct-no" onclick="agTerminar('+id+',\''+(paso ? 'cerrada' : 'cancelada')+'\')">'+(paso ? 'No vino, no insistir más' : 'Cancelar la cita')+'</button></div>';
+  }
+  invModal(h, '', 'ag-ver');
+}
+async function agConfirmo(id, si) { try { await _agCambiar(id, {confirmo: si}); showToast(si ? '✅ Confirmado' : 'Quitado'); } catch(e) { showToast('❌ '+e.message); } }
+async function agTerminar(id, estado) {
+  try { await _agCambiar(id, {estado}); document.getElementById('ag-ver')?.remove(); showToast('✅ Guardado'); } catch(e) { showToast('❌ '+e.message); }
+}
+
+// ---------- Cupos ----------
+function agAbrirCupos() {
+  invModal(_invCab('Citas por día')+'<label class="ag-lbl">¿Cuántas citas quieren dar cada día?<input id="ag-cupos" class="iv-in" type="number" inputmode="numeric" min="1" max="100" value="'+agCupos+'"></label>'
+    +'<div class="ag-ayuda">Deja espacio para los que llegan sin cita. Si el día se llena, la app avisa, pero te deja agendar si tú quieres.</div>'
+    +'<div class="iv-pie"><button class="ad-btn" onclick="agGuardarCupos()">Guardar</button></div>', '', 'ag-cupos-ov');
+}
+async function agGuardarCupos() {
+  const n = parseInt(document.getElementById('ag-cupos').value, 10);
+  if(!(n >= 1 && n <= 100)) { showToast('⚠ Escribe un número entre 1 y 100'); return; }
+  const r = await db.from('agenda_ajustes').update({cupos:n}).eq('id', 1).select();
+  if(r.error || !r.data || !r.data.length) { showToast('❌ No se pudo guardar'); return; }
+  agCupos = n; document.getElementById('ag-cupos-ov')?.remove(); agRepintar(); showToast('✅ '+n+' citas por día');
+}
+
+// ---------- Nueva cita / cambiar ----------
+let _agTelT = null, _agSobrecupo = '';
+function agAbrirCita(id, fecha) {
+  document.getElementById('ag-ver')?.remove();
+  const c = id ? agCitas.find(x => x.id === id) : null; _agSobrecupo = '';
+  const f = c ? (c.fecha < _agHoy() ? '' : c.fecha) : (fecha || (document.getElementById('screen-agenda')?.classList.contains('active') ? agDia : ''));
+  let horas = '<option value="">Sin hora fija</option>';
+  for(let m = AG_HORA_INI*60; m <= AG_HORA_FIN*60; m += 30) { const v = String(Math.floor(m/60)).padStart(2, '0')+':'+String(m%60).padStart(2, '0'); horas += '<option value="'+v+'"'+(c && c.hora && c.hora.slice(0, 5) === v ? ' selected' : '')+'>'+_agHora(v)+'</option>'; }
+  const serv = c && c.servicio && !SERVICIOS_TALLER.includes(c.servicio) ? [c.servicio].concat(SERVICIOS_TALLER) : SERVICIOS_TALLER;
+  const v = k => c ? _escA(c[k]) : '';
+  invModal(_invCab(c ? 'Cambiar la cita' : 'Nueva cita')
+    +'<div class="iv-form"><label class="iv-full">Teléfono / WhatsApp<input id="ag-tel" class="iv-in" type="tel" inputmode="numeric" placeholder="3001234567" value="'+v('tel')+'" oninput="agAutollenar(this.value)"></label>'
+    +'<div id="ag-cli" class="iv-full" style="display:none"></div>'
+    +'<label class="iv-full">Nombre<input id="ag-nombre" class="iv-in" maxlength="80" placeholder="Ej: María García" value="'+v('nombre')+'"></label>'
+    +'<label>Marca<input id="ag-marca" class="iv-in" maxlength="60" placeholder="Opcional" value="'+v('marca')+'"></label>'
+    +'<label>Referencia<input id="ag-ref" class="iv-in" maxlength="60" placeholder="Opcional" value="'+v('referencia')+'"></label>'
+    +'<label class="iv-full">Servicio<select id="ag-serv" class="iv-in"><option value="">Por definir</option>'+serv.map(s => '<option'+(c && c.servicio === s ? ' selected' : '')+'>'+_escA(s)+'</option>').join('')+'</select></label>'
+    +'<label>Día<input id="ag-fecha" class="iv-in" type="date" min="'+_agHoy()+'" value="'+f+'" onchange="agAvisoDia()"></label>'
+    +'<label>Hora<select id="ag-hora" class="iv-in">'+horas+'</select></label>'
+    +'<div id="ag-dia-av" class="iv-full ag-ayuda"></div>'
+    +'<label class="iv-full">Nota<input id="ag-nota" class="iv-in" maxlength="200" placeholder="Ej: Dice que no prende" value="'+v('nota')+'"></label></div>'
+    +'<div class="iv-pie"><button class="ad-btn" id="ag-guardar" onclick="agGuardar('+(c ? c.id : 'null')+')">Guardar cita</button></div>', '', 'ag-form');
+  agAvisoDia();
+}
+function agAvisoDia() {
+  const f = document.getElementById('ag-fecha').value, el = document.getElementById('ag-dia-av'); if(!el) return;
+  document.getElementById('ag-guardar').textContent = _agSobrecupo && _agSobrecupo === f ? 'Agendar de todas formas' : 'Guardar cita';
+  if(!f) { el.textContent = ''; return; }
+  const n = agCitas.filter(c => c.fecha === f && (c.estado === 'agendada' || c.estado === 'llego')).length, t = _agFechaTxt(f);
+  el.className = 'iv-full ag-ayuda'+(n >= agCupos ? ' lleno' : '');
+  el.textContent = t[0].toUpperCase()+t.slice(1)+': '+(n >= agCupos ? 'ya está lleno ('+n+' de '+agCupos+').' : 'quedan '+(agCupos - n)+' cupos de '+agCupos+'.')+(_agD(f).getUTCDay() === 0 ? ' Ojo: es domingo.' : '');
+}
+function agAutollenar(valor) {
+  clearTimeout(_agTelT);
+  const el = document.getElementById('ag-cli'); if(telLimpio(valor).length < 7) { if(el) el.style.display = 'none'; return; }
+  _agTelT = setTimeout(async () => {
+    try {
+      const r = await cliBuscarPorTel(valor), t = telLimpio(valor);
+      if(!document.getElementById('ag-tel') || telLimpio(document.getElementById('ag-tel').value) !== t) return;
+      const otra = agCitas.find(c => c.tel === t && c.estado === 'agendada' && c.fecha >= _agHoy());
+      const set = (id, v) => { const e = document.getElementById(id); if(e && !e.value.trim() && v) e.value = v; };
+      let h = '';
+      if(r) {
+        if(_cliNombre(r.cli) !== 'Sin nombre') set('ag-nombre', _cliNombre(r.cli));
+        const o = r.ordenes[0]; if(o && !document.getElementById('ag-marca').value && !document.getElementById('ag-ref').value) { set('ag-marca', o.marca); set('ag-ref', o.referencia); }
+        const n = r.ordenes.filter(x => x.estado !== 'cancelada').length;
+        h = '✅ Cliente conocido'+(n ? ': ha venido '+n+(n === 1 ? ' vez' : ' veces') : '');
+      }
+      if(otra) h += (h ? '<br>' : '')+'⚠ Ya tiene cita el '+_agFechaTxt(otra.fecha);
+      el.innerHTML = h; el.className = 'iv-full ag-ayuda'+(otra ? ' lleno' : ' ok'); el.style.display = h ? '' : 'none';
+    } catch(e) {}
+  }, 400);
+}
+async function agGuardar(id) {
+  if(_agGuardando) return;
+  const v = k => (document.getElementById(k)?.value || '').trim();
+  const d = {nombre:v('ag-nombre'), tel:telLimpio(v('ag-tel')), marca:v('ag-marca'), referencia:v('ag-ref'), servicio:v('ag-serv'), fecha:v('ag-fecha'), hora:v('ag-hora') || null, nota:v('ag-nota')};
+  if(!d.nombre) { showToast('⚠ Escribe el nombre'); return; }
+  if(d.tel.length !== 10) { showToast('⚠ El teléfono debe tener 10 números'); return; }
+  if(!d.fecha) { showToast('⚠ Escoge el día'); return; }
+  if(d.fecha < _agHoy()) { showToast('⚠ Ese día ya pasó'); return; }
+  const antes = id ? agCitas.find(c => c.id === id) : null, mueve = !antes || antes.fecha !== d.fecha || (antes.hora || '').slice(0, 5) !== (d.hora || '');
+  const b = document.getElementById('ag-guardar');
+  _agGuardando = true; b.disabled = true;
+  try {
+    await agCargar(); // otra persona pudo agendar mientras tanto
+    const n = agCitas.filter(c => c.id !== id && c.fecha === d.fecha && (c.estado === 'agendada' || c.estado === 'llego')).length;
+    if(mueve && (!antes || antes.fecha !== d.fecha) && n >= agCupos && _agSobrecupo !== d.fecha) {
+      _agSobrecupo = d.fecha; agAvisoDia(); showToast('⚠ Ese día ya está lleno'); return;
+    }
+    if(antes && mueve) {
+      Object.assign(d, {agendada_at:new Date().toISOString(), confirmo:false, confirmacion_at:null, recordatorio_at:null, seguimiento1_at:null, seguimiento2_at:null});
+      if(antes.fecha < _agHoy()) d.veces_no_vino = (antes.veces_no_vino || 0) + 1;
+    }
+    let c;
+    if(id) c = await _agCambiar(id, d);
+    else {
+      const r = await db.from('citas').insert(Object.assign({creado_por:usuarioActual?.nombre || ''}, d)).select();
+      if(r.error) throw r.error;
+      c = r.data[0]; agCitas.push(c); agRepintar();
+    }
+    document.getElementById('ag-form')?.remove();
+    if(document.getElementById('screen-agenda')?.classList.contains('active')) agVerDia(c.fecha);
+    if(mueve) hojaReciboPago({ok:true, titulo:'Cita guardada', sub:_escA(c.nombre)+'<br><b>'+_agFechaTxt(c.fecha)+(c.hora ? ', '+_agHora(c.hora) : '')+'</b>', pregunta:'Avísale al cliente que quedó agendado',
+      tel:c.tel, mensaje:msgCita('confirmacion', c), waQue:'la confirmación', waBtn:'Enviar confirmación por WhatsApp', alEnviar:() => _agCambiar(c.id, {confirmacion_at:new Date().toISOString()})});
+    else showToast('✅ Cita guardada');
+  } catch(e) { showToast('❌ '+(e.message || 'No se pudo guardar')); }
+  finally { _agGuardando = false; b.disabled = false; }
+}
+
+// ---------- Llegó: abre Nueva orden con los datos ----------
+function agLlego(id) {
+  const c = agCitas.find(x => x.id === id); if(!c) return;
+  document.getElementById('ag-ver')?.remove();
+  resetRecepcion();
+  _citaParaOrden = c;
+  const set = (k, v) => { const e = document.getElementById(k); if(e) e.value = v || ''; };
+  // Nombre y apellido van separados: si no, el autollenado por teléfono repetiría el apellido
+  const nom = c.nombre.trim().split(/\s+/);
+  set('r-tel', c.tel); set('r-nombre', nom[0]); set('r-apellido', nom.slice(1).join(' ')); set('r-marca', c.marca); set('r-referencia', c.referencia); set('r-desc', c.nota);
+  const otro = c.servicio && !SERVICIOS_TALLER.includes(c.servicio);
+  set('r-servicio', otro ? 'Otro' : c.servicio); if(otro) set('r-servicio-otro', c.servicio);
+  mostrarBadgeServicio(otro ? 'Otro' : c.servicio);
+  const d = document.createElement('div'); d.id = 'rec-cita-aviso'; d.className = 'ct-aviso';
+  d.innerHTML = '<span>📅 Viene de la cita de <b>'+_escA(c.nombre)+'</b>. Al guardar la orden, la cita queda como "Llegó".</span><button type="button" class="ad-x" onclick="_citaParaOrden=null;this.parentNode.remove()">Quitar</button>';
+  const p1 = document.getElementById('rec-p1'); p1.parentNode.insertBefore(d, p1);
+  goScreen('recepcion', document.getElementById('nav-recepcion'));
+  buscarClientePorTel(c.tel); pintarColoresRec(); revisarFaltantesRec();
+  showToast('Completa el color y las fotos, y guarda la orden');
+}
+async function agUnirOrden(cita, ordenId) {
+  try { await _agCambiar(cita.id, {estado:'llego', orden_id:ordenId}); }
+  catch(e) { showToast('⚠ La orden quedó guardada, pero la cita no se marcó como "Llegó"'); }
+}
 
 // ===== CLIENTES =====
 // La tabla clientes se llena sola: cada orden nueva crea su cliente (trigger en Supabase, archivo 07_clientes.sql).
@@ -3593,6 +3960,7 @@ function mostrarBadgeServicio(val) {
 }
 
 function resetRecepcion() {
+  _citaParaOrden = null; document.getElementById('rec-cita-aviso')?.remove();
   if(typeof _cotizParaOrden !== 'undefined') { _cotizParaOrden = null; document.getElementById('rec-cot-aviso')?.remove(); }
   _garantiaOrig = null; document.getElementById('rec-gar-aviso')?.remove();
   ['r-nombre','r-apellido','r-tel','r-documento','r-marca','r-referencia','r-color','r-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -6656,8 +7024,13 @@ async function renderPanel() {
     }
 
     const nAprob = esperandoAdmin.length, nAvisar = listasParaAviso.length, nAutz = autzPend.length;
-    const nTareas = nAprob + nAvisar + nAutz + nQuietas;
+    if(_agPuede()) { try { await agCargar(); agPintarAlertas(); } catch(e) {} }
+    const nCitaR = _agPuede() ? agPorRecordar().length : 0, nCitaN = _agPuede() ? agCitas.filter(_agNoVinoTarea).length : 0;
+    const nTareas = nAprob + nAvisar + nAutz + nQuietas + nCitaR + nCitaN;
     const partes = [];
+    if(nCitaN) partes.push(`<span class="tq-chip ag-late rojo" style="--pc:#f87171">${nCitaN===1?'1 no vino a su cita':nCitaN+' no vinieron a su cita'}</span>`);
+    if(nCitaR) partes.push(`<span class="tq-chip ag-late" style="--pc:#fbbf24">${nCitaR===1?'1 cita':nCitaR+' citas'} por recordar</span>`);
+    if(nCitaR + nCitaN) alertasHTML = `<button class="ad-btn2" style="width:100%;margin-bottom:12px" onclick="goScreen('agenda',document.getElementById('nav-agenda'))">Abrir la agenda para escribirles</button>` + alertasHTML;
     if(nAprob) partes.push(`<span class="tq-chip" style="--pc:#fb923c">${nAprob} por aprobar</span>`);
     if(nAutz) partes.push(`<span class="tq-chip" style="--pc:#fbbf24">${nAutz} repuesto${nAutz!==1?'s':''} por autorizar</span>`);
     if(nAvisar) partes.push(`<span class="tq-chip" style="--pc:#4ade80">${nAvisar} cliente${nAvisar!==1?'s':''} por avisar</span>`);
@@ -10030,6 +10403,7 @@ async function procesarCodigoBarras(codigo) {
 
 // ===== HOME SCREEN =====
 async function renderHome() {
+  agActualizarAlertas();
   actualizarBadgeCalif();
   // Saludo por hora
   const h = new Date().getHours();
